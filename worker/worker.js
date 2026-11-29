@@ -15,6 +15,7 @@ import { claudeLogic } from './claude.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST } from './guard.js';
+import { artisDraft } from './artis.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1214,6 +1215,24 @@ const deaCore = {
   }
 };
 
-export default wrapChatLog(deaCore);
+/* Draf profil artis (admin): rute terpisah, tidak lewat pencatat chat. Urutan model sama: Grok, Gemini, Groq. */
+async function artisLlm(system, user, env) {
+  const history = [{ role: 'user', content: user }], o = { temp: 0, maxTokens: 3000 };
+  const jobs = [];
+  if (env.GROK_API_KEY) jobs.push(() => callGrok(grokModel(env), history, system, env.GROK_API_KEY, [], 40000, o));
+  if (env.GEMINI_API_KEY) jobs.push(() => callGemini(history, system, env.GEMINI_API_KEY, [], 40000, o, gemModel(env)));
+  if (env.GROQ_API_KEY) jobs.push(() => callGroq(groqModel(env), history, system, env.GROQ_API_KEY, [], 40000, o));
+  let last = new Error('tanpa_kunci_model');
+  for (const job of jobs) { try { return await job(); } catch (e) { last = e; } }
+  throw last;
+}
+const chatApp = wrapChatLog(deaCore);
+export default {
+  ...chatApp,
+  fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/artis-draft') return artisDraft(request, env, { llm: artisLlm });
+    return chatApp.fetch(request, env, ctx);
+  }
+};
 
 export { needsInternet, asksNetAbility, makeTidy, thinkNote, callGeminiSearch, gemModel, groqModel, grokModel, pingSupabase, checkHealth, eventCards, cardsPrefix, plan, loadExamples, pickExamples, examplesContext, PROMPTS, pickKnowledge, pickMountains, pickPosts, siteContext, fold, wibToday, pickEvents, eventContext, cleanHistory, clip, tooLong, MAX_CHARS, cleanSources, sourcesFromEvents, sourceContext, cleanAttachments, groqMessages, geminiContents, sseText };
