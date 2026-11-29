@@ -67,6 +67,23 @@ export function pickLinks(name, sources) {
   return [...out.values()];
 }
 
+/* Tautan "belum pasti": bentuknya halaman profil yang sah, tetapi nama artis tidak tertulis di akun/judulnya (mis. akun pribadi personel,
+   atau nama akun beda dari nama band). Tidak pernah masuk draf otomatis; admin yang memutuskan setelah membuka tautannya. */
+export function linkCandidates(name, sources, picked) {
+  const have = new Set((picked || []).map((l) => l.platform)), out = new Map();
+  for (const s of sources) {
+    let u; try { u = new URL(s.url); } catch (e) { continue; }
+    const p = PLATFORM[u.hostname.replace(/^www\./, '').replace(/^(m|mobile)\./, '')];
+    if (!p || u.protocol !== 'https:' || have.has(p) || out.has(p)) continue;
+    if (p !== 'tiktok' && weakSource(s.url)) continue;
+    const seg = u.pathname.split('/').filter(Boolean), h = seg[0] || '';
+    const shape = p === 'instagram' || p === 'x' || p === 'linktree' ? seg.length === 1 : p === 'tiktok' ? seg.length === 1 && h.startsWith('@')
+      : p === 'youtube' ? (seg.length === 1 && h.startsWith('@')) || (seg.length === 2 && ['c', 'user', 'channel'].includes(h)) : seg.includes('artist');
+    if (shape) out.set(p, { platform: p, url: u.origin + u.pathname, judul: clean(s.title, 90) });
+  }
+  return [...out.values()];
+}
+
 /* Ringkasan Wikipedia (id + en) sebagai sumber tambahan: jauh lebih lengkap dari cuplikan mesin pencari. Tidak butuh kunci.
    Hanya halaman yang judulnya memuat nama artis; gagal = daftar kosong (tidak pernah melempar). */
 export async function wikiSources(name, f = fetch) {
@@ -177,27 +194,34 @@ export async function buildDraft(name, hint, env, deps) {
   const search = deps.search || searchInternet;
   const tail = hint ? ' ' + hint : '';
   const wiki = deps.wiki || ((n) => wikiSources(n, deps.fetch || fetch));
-  const qs = [
+  const umum = [
     '"' + name + '" band penyanyi Indonesia profil asal genre wikipedia' + tail,
     '"' + name + '" anggota personel gitaris vokalis bassis drummer diskografi single album lagu',
-    '"' + name + '" nama asli nama lain dikenal sebagai terbentuk bubar hiatus' + tail,
-    '"' + name + '" instagram resmi' + tail,
-    '"' + name + '" spotify artist',
-    '"' + name + '" youtube channel tiktok'
+    '"' + name + '" nama asli nama lain dikenal sebagai terbentuk bubar hiatus' + tail
   ];
-  const [wk, ...runs] = await Promise.all([Promise.resolve(wiki(name)).catch(() => []), ...qs.map((q) => search(q, env))]);
+  /* Pencarian umum jarang memunculkan halaman akun; tiga pencarian ini dibatasi ke domain platform (Tavily include_domains / Serper site:). */
+  const sosmed = [
+    ['"' + name + '" instagram' + tail, ['instagram.com']],
+    ['"' + name + '" spotify artist apple music', ['open.spotify.com', 'music.apple.com']],
+    ['"' + name + '" youtube tiktok channel', ['youtube.com', 'tiktok.com']]
+  ];
+  const [wk, ...runs] = await Promise.all([Promise.resolve(wiki(name)).catch(() => []), ...umum.map((q) => search(q, env)), ...sosmed.map(([q, d]) => search(q, env, { domains: d, max: 8 }))]);
   const all = [], seen = new Set();
   for (const x of (wk || [])) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
   for (const r of runs) for (const x of (r && r.ok ? r.results : [])) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
   /* Bukti: buang sumber lemah, lalu urutkan (Wikipedia > berita/akun resmi > sisanya; urutan asal dijaga). Tautan profil memakai daftar penuh. */
   const sources = all.map((x, i) => ({ x, i, r: rankSource(name, x) })).filter((o) => !weakSource(o.x.url)).sort((a, b) => a.r - b.r || a.i - b.i).map((o) => o.x).slice(0, 24);
   if (!all.length) return { ok: false, code: 'search', message: 'Pencarian tidak menghasilkan sumber (cek kunci/kuota pencarian).' };
-  if (!sources.length) return Object.assign({ ok: true, ragu: false, sources: [] }, validate(name, { fields: {} }, [], all)); // semua hasil lemah: model tidak dipanggil, hanya tautan profil
+  const kandidat = linkCandidates(name, all, pickLinks(name, all)).slice(0, 6);
+  if (!sources.length) return Object.assign({ ok: true, ragu: false, sources: [], kandidat }, validate(name, { fields: {} }, [], all)); // semua hasil lemah: model tidak dipanggil, hanya tautan profil
   const user = 'NAMA: ' + name + '\n\nSUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + s.title + '\n   ' + s.url + '\n   ' + s.snippet).join('\n');
-  const raw = parseJson(await deps.llm(SYSTEM, user, env));
-  if (!raw) return { ok: false, code: 'model', message: 'Jawaban model tidak bisa dibaca. Coba lagi.' };
-  if (raw.ragu) return { ok: true, ragu: true, draft: [], dropped: [], sources: sources.map((s) => ({ title: s.title, url: s.url })) };
-  return Object.assign({ ok: true, ragu: false, sources: sources.map((s) => ({ title: s.title, url: s.url })) }, validate(name, raw, sources, all));
+  let raw = null;
+  try { raw = parseJson(await deps.llm(SYSTEM, user, env)); } catch (e) { console.error('ARTIS_LLM_FAIL ' + String(e && e.message).slice(0, 120)); }
+  const src = sources.map((s) => ({ title: s.title, url: s.url }));
+  /* Model gagal / jawaban tak terbaca: tautan sosmed tidak butuh model, jadi tetap dikeluarkan. */
+  if (!raw) return Object.assign({ ok: true, ragu: false, modelGagal: true, sources: src, kandidat }, validate(name, { fields: {} }, [], all));
+  if (raw.ragu) return { ok: true, ragu: true, draft: [], dropped: [], sources: src, kandidat: [] };
+  return Object.assign({ ok: true, ragu: false, sources: src, kandidat }, validate(name, raw, sources, all));
 }
 
 /* Pemilik diperiksa di database memakai token orang itu sendiri (rpc is_owner). */

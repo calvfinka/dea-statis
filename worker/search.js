@@ -33,7 +33,9 @@ export function buildSearchQuery(history, today) {
 
 /* searchInternet(query, env) -> { ok:true, provider, answer, results:[{title,url,snippet}], sites:[host] } | { ok:false, reason, status?, provider? } */
 export async function searchInternet(query, env, o = {}) {
-  const q = clip(query, 200);
+  const doms = Array.isArray(o.domains) ? o.domains.filter((d) => /^[a-z0-9.-]+$/i.test(d)).slice(0, 4) : [], max = Math.min(Math.max(o.max | 0 || 5, 1), 10);
+  /* Serper tidak punya filter domain: pakai operator site:. Tavily memakai include_domains. */
+  const q = clip(doms.length && providerOf(env) === 'serper' ? (doms.length > 1 ? '(' + doms.map((d) => 'site:' + d).join(' OR ') + ') ' : 'site:' + doms[0] + ' ') + query : query, 220);
   const provider = providerOf(env);
   if (!provider) {
     console.error('SEARCH_NO_KEY: pencarian internet TIDAK aktif. Isi secret TAVILY_API_KEY atau SERPER_API_KEY di Cloudflare (Workers & Pages > dme-ai > Settings > Variables and Secrets), lalu deploy ulang.');
@@ -50,13 +52,13 @@ export async function searchInternet(query, env, o = {}) {
       res = await fetch('https://api.tavily.com/search', {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.TAVILY_API_KEY },
-        body: JSON.stringify({ query: q, search_depth: 'basic', max_results: 5, include_answer: true, topic: news ? 'news' : 'general' }),
+        body: JSON.stringify({ query: q, search_depth: 'basic', max_results: max, include_answer: true, topic: news ? 'news' : 'general', ...(doms.length ? { include_domains: doms } : {}) }),
       });
     } else {
       res = await fetch('https://google.serper.dev/search', {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', 'X-API-KEY': env.SERPER_API_KEY },
-        body: JSON.stringify({ q, gl: 'id', hl: 'id', num: 5 }),
+        body: JSON.stringify({ q, gl: 'id', hl: 'id', num: max }),
       });
     }
     if (!res.ok) {
@@ -75,7 +77,7 @@ export async function searchInternet(query, env, o = {}) {
       answer = clip(ab && (ab.answer || ab.snippet || ab.title), 500);
       results = ((j && j.organic) || []).map((r) => ({ title: clip(r && r.title, 120), url: clip(r && r.link, 300), snippet: clip(r && r.snippet, 450) }));
     }
-    results = results.filter((r) => r.title || r.snippet).slice(0, 5);
+    results = results.filter((r) => r.title || r.snippet).slice(0, max);
     if (!results.length && !answer) { console.error('SEARCH_EMPTY ' + provider + ': pencarian berhasil tapi tidak ada hasil'); return { ok: false, reason: 'empty', provider, results: [] }; }
     const sites = [];
     results.forEach((r) => { const h = host(r.url); if (h && !sites.includes(h)) sites.push(h); });

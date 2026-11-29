@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { wikiSources, validate, pickLinks, artisDraft, buildDraft, ADMIN_ORIGIN, weakSource, rankSource, SYSTEM } from "../worker/artis.js";
+import { linkCandidates, wikiSources, validate, pickLinks, artisDraft, buildDraft, ADMIN_ORIGIN, weakSource, rankSource, SYSTEM } from "../worker/artis.js";
 
 const S = [
   { title: ".Feast - profil", url: "https://contoh.id/feast", snippet: ".Feast adalah band rock asal Jakarta yang dibentuk 2012. Anggotanya Baskara Putra (vokal). Lagu: Peradaban." },
@@ -191,4 +191,25 @@ test("wikiSources: hanya halaman yang judulnya memuat nama; galat jaringan = kos
   const r = await wikiSources("Hindia", f);
   assert.ok(r.every((x) => /Hindia/.test(x.title)) && r.length >= 2 && r[0].url.startsWith("https://id.wikipedia.org/wiki/"));
   assert.deepEqual(await wikiSources("Hindia", async () => { throw new Error("x"); }), []);
+});
+
+test("pencarian sosmed dibatasi domain platform dan meminta lebih banyak hasil", async () => {
+  const calls = [];
+  await buildDraft("Hindia", "", {}, { wiki: async () => [], search: async (q, env, o) => { calls.push([q, o]); return { ok: true, results: [WIKI] }; }, llm: async () => '{"ragu":true,"fields":{}}' });
+  const dom = calls.filter((c) => c[1] && c[1].domains).map((c) => c[1].domains.join(","));
+  assert.deepEqual(dom, ["instagram.com", "open.spotify.com,music.apple.com", "youtube.com,tiktok.com"]);
+  assert.ok(calls.filter((c) => c[1] && c[1].domains).every((c) => c[1].max === 8));
+});
+test("model gagal atau jawabannya tak terbaca: tautan sosmed tetap keluar", async () => {
+  const IGR = { title: "Hindia (@hindia) • Instagram", url: "https://www.instagram.com/hindia/", snippet: "foto" };
+  for (const llm of [async () => { throw new Error("mati"); }, async () => "bukan json"]) {
+    const r = await buildDraft("Hindia", "", {}, { wiki: async () => [WIKI], search: async () => ({ ok: true, results: [IGR] }), llm });
+    assert.equal(r.ok, true); assert.equal(r.modelGagal, true);
+    assert.deepEqual(r.draft.map((d) => d.field), ["links"]);
+  }
+});
+test("kandidat tautan: bentuk profil sah tapi nama tidak cocok; platform yang sudah pasti tidak diulang", () => {
+  const src = [{ title: "Baskara Putra (@baskaraputra)", url: "https://www.instagram.com/baskaraputra/", snippet: "" }, { title: "x", url: "https://www.instagram.com/p/abc/", snippet: "" }, { title: "Akun lain", url: "https://www.tiktok.com/@akunlain", snippet: "" }, { title: "y", url: "https://www.youtube.com/@hindiamusic", snippet: "" }];
+  const k = linkCandidates("Hindia", src, pickLinks("Hindia", src));
+  assert.deepEqual(k.map((x) => x.platform), ["instagram", "tiktok"]);
 });
