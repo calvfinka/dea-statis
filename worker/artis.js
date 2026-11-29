@@ -43,24 +43,45 @@ export function rankSource(name, s) {
 /* Kota ditulis singkat: "Kota Bandung, Jawa Barat, Indonesia" -> "Bandung" */
 const shortCity = (v) => { const c = String(v).split(/[,;]/)[0].trim(); const m = /^(?:kota|kabupaten|kab\.?)\s+(.{3,})$/i.exec(c); return m ? m[1].trim() : c; };
 
+const END = /\b(bubar|membubarkan|dibubarkan|disband|disbanded|dissolved|berakhir|hiatus|vakum|pensiun|wafat|meninggal|hingga|sampai|until|ended|split)\b/;
 const CHANGE = /\b(digantikan|menggantikan|pengganti|mantan|eks|keluar|hengkang|resign|former|replaced|left)\b/;
 
-/* Tautan tidak pernah diambil dari model: hanya URL hasil pencarian yang jelas halaman profil artis tsb. */
+/* Tautan tidak pernah diambil dari model: hanya URL hasil pencarian yang jelas halaman profil artis tsb.
+   Satu tautan per platform; tiap tautan punya bukti sendiri (URL-nya sendiri), jadi admin bisa mencentang satu per satu. */
 export function pickLinks(name, sources) {
   const out = new Map(), k = key(name);
   for (const s of sources) {
     let u; try { u = new URL(s.url); } catch (e) { continue; }
-    const p = PLATFORM[u.hostname.replace(/^www\./, '')];
+    const p = PLATFORM[u.hostname.replace(/^www\./, '').replace(/^(m|mobile)\./, '')];
     if (!p || u.protocol !== 'https:' || out.has(p) || k.length < 3) continue;
-    const seg = u.pathname.split('/').filter(Boolean);
+    if (p !== 'tiktok' && weakSource(s.url)) continue;
+    const seg = u.pathname.split('/').filter(Boolean), t = has(s.title, name), h = seg[0] || '';
     let ok = false;
-    if (p === 'instagram' || p === 'x' || p === 'linktree') ok = seg.length === 1 && key(seg[0]).includes(k);
-    else if (p === 'tiktok') ok = seg.length === 1 && seg[0].startsWith('@') && key(seg[0]).includes(k);
-    else if (p === 'youtube') ok = (seg.length === 1 && seg[0].startsWith('@') && key(seg[0]).includes(k)) || (seg.length === 2 && (seg[0] === 'c' || seg[0] === 'user') && key(seg[1]).includes(k));
-    else ok = seg.includes('artist') && has(s.title, name);
+    if (p === 'linktree') ok = seg.length === 1 && key(h).includes(k);
+    else if (p === 'instagram' || p === 'x') ok = seg.length === 1 && (key(h).includes(k) || t);
+    else if (p === 'tiktok') ok = seg.length === 1 && h.startsWith('@') && (key(h).includes(k) || t);
+    else if (p === 'youtube') ok = (seg.length === 1 && h.startsWith('@') && (key(h).includes(k) || t)) || (seg.length === 2 && (h === 'c' || h === 'user') && key(seg[1]).includes(k)) || (seg.length === 2 && h === 'channel' && t);
+    else ok = seg.includes('artist') && t;
     if (ok) out.set(p, { platform: p, url: u.origin + u.pathname, is_primary: false });
   }
   return [...out.values()];
+}
+
+/* Ringkasan Wikipedia (id + en) sebagai sumber tambahan: jauh lebih lengkap dari cuplikan mesin pencari. Tidak butuh kunci.
+   Hanya halaman yang judulnya memuat nama artis; gagal = daftar kosong (tidak pernah melempar). */
+export async function wikiSources(name, f = fetch) {
+  const one = async (lang) => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const u = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exchars=1200&format=json&gsrsearch=' + encodeURIComponent(name + ' musik band penyanyi');
+      const r = await f(u, { signal: ctl.signal, headers: { 'User-Agent': 'GoWithDME-Dea/1.0 (admin.gowithdme.com)' } });
+      if (!r.ok) return [];
+      const j = await r.json(), pages = Object.values((j && j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      return pages.filter((g) => g && g.title && g.extract && has(g.title, name)).map((g) => ({ title: clean(g.title, 120) + ' - Wikipedia', url: 'https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(String(g.title).replace(/ /g, '_')), snippet: clean(g.extract, 1200) || String(g.extract).replace(/\s+/g, ' ').trim().slice(0, 1200) }));
+    } catch (e) { return []; } finally { clearTimeout(t); }
+  };
+  const r = await Promise.all([one('id'), one('en')]);
+  return [...r[0], ...r[1]];
 }
 
 /* 12 kata berurutan sama dengan sumber = salin-tempel */
@@ -76,27 +97,44 @@ export function validate(name, raw, sources, linkPool) {
   const src = (n) => { const s = Number.isInteger(n) ? sources[n - 1] : null; return s && !weakSource(s.url) && has(srcText(s), name) && /^https?:\/\/\S+$/.test(s.url) && s.url.length <= 300 ? s : null; };
   const add = (field, value, s, note) => draft.push({ field, nilai_baru: value, bukti_link: s.url, alasan: ('Draf Dea dari pencarian internet. ' + (note || '')).trim() });
 
-  const scalar = { genre: 80, kota_asal: 80, label: 80, tahun_aktif_mulai: 4 };
+  const scalar = { genre: 80, kota_asal: 80, label: 80, tahun_aktif_mulai: 4, tahun_aktif_selesai: 4 };
   for (const [field, max] of Object.entries(scalar)) {
     const it = f[field]; if (!it || !it.v) continue;
     const v = field === 'kota_asal' ? clean(shortCity(clean(it.v, 160)), max) : clean(it.v, max), s = src(it.s);
-    const yearOk = field !== 'tahun_aktif_mulai' || (/^(19|20)\d\d$/.test(v));
-    if (v && s && yearOk && has(srcText(s), v)) add(field, v, s); else dropped.push(field);
+    let yearOk = !field.startsWith('tahun_') || /^(19|20)\d\d$/.test(v);
+    /* Tahun selesai hanya bila sumber menyebut kata penutup (bubar, hiatus, hingga, dst.) dan tidak mendahului tahun mulai. */
+    if (field === 'tahun_aktif_selesai' && yearOk) {
+      const st = draft.find((d) => d.field === 'tahun_aktif_mulai');
+      yearOk = !!s && END.test(norm(srcText(s))) && (!st || Number(v) >= Number(st.nilai_baru));
+    }
+    if (v && s && yearOk && has(srcText(s), v)) add(field, v, s, field === 'tahun_aktif_selesai' ? 'Cek apakah masih aktif atau hanya vakum.' : ''); else dropped.push(field);
+  }
+  /* Nama asli: data pribadi, hanya dari Wikipedia/MusicBrainz/media berita. */
+  if (f.nama_asli && f.nama_asli.v) {
+    const v = clean(f.nama_asli.v, 120), s = src(f.nama_asli.s);
+    if (v && s && rankSource(name, s) <= 1 && key(v) !== key(name) && has(srcText(s), v)) add('nama_asli', v, s, 'Nama asli: pastikan sumbernya tepercaya.'); else dropped.push('nama_asli');
+  }
+  /* Nama panggung: hanya usulan penulisan (huruf besar/titik) yang tertulis persis di sumber; bukan ganti nama. */
+  if (f.nama_panggung && f.nama_panggung.v) {
+    const v = clean(f.nama_panggung.v, 80), s = src(f.nama_panggung.s);
+    if (v && s && v !== name && key(v) === key(name) && srcText(s).includes(v)) add('nama_panggung', v, s, 'Penulisan nama panggung: bandingkan dengan sumber.'); else dropped.push('nama_panggung');
   }
   if (f.bio_singkat && f.bio_singkat.v) {
     const v = clean(f.bio_singkat.v, 500), s = src(f.bio_singkat.s);
     const numsOk = s && (v.match(/\d{2,}/g) || []).every((n) => has(srcText(s), n) || has(name, n));
     if (v && s && numsOk && !copied(v, srcText(s))) add('bio_singkat', v, s, 'Biografi diringkas AI: WAJIB dibandingkan dengan sumber.'); else dropped.push('bio_singkat');
   }
-  for (const [field, req, max] of [['members', 'nama', 30], ['songs', 'judul', 5]]) {
+  for (const [field, req, max] of [['members', 'nama', 30], ['songs', 'judul', 5], ['alias', 'nama_lain', 10]]) {
     const rows = [], used = [], seen = new Set();
     for (const it of Array.isArray(f[field]) ? f[field] : []) {
       const v = clean(it && it[req], 80), s = it && src(it.s);
-      if (!v || !s || !has(srcText(s), v) || seen.has(key(v))) { if (v) dropped.push(field + ': ' + v); continue; }
+      if (!v || !s || !has(srcText(s), v) || seen.has(key(v)) || (field === 'alias' && key(v) === key(name))) { if (v) dropped.push(field + ': ' + v); continue; }
       seen.add(key(v));
       const row = { [req]: v };
       const peran = field === 'members' ? clean(it.peran, 60) : '';
       if (peran) row.peran = peran;
+      const ket = field === 'alias' ? clean(it.keterangan, 80) : '';
+      if (ket) row.keterangan = ket;
       rows.push(row); used.push(s);
     }
     if (rows.length) {
@@ -109,6 +147,7 @@ export function validate(name, raw, sources, linkPool) {
         if (w) notes.push('Sumber menyebut pergantian personel (kata "' + w[1] + '"): cek anggota aktif.');
         notes.push('Periksa peran tiap anggota.');
       }
+      if (field === 'alias') notes.push('Pastikan nama lain ini memang dipakai untuk artis yang sama.');
       const others = used.some((s) => s !== used[0]) ? 'Sumber lain: ' + [...new Set(used.slice(1).map((s) => s.url))].join(' ') : '';
       add(field, JSON.stringify(rows.slice(0, max)), used[0], [...notes, others].filter(Boolean).join(' ').slice(0, 420));
     }
@@ -124,8 +163,9 @@ export const SYSTEM = [
   'Dilarang memakai pengetahuanmu sendiri dan dilarang menebak. Tidak tertulis di sumber = jangan diisi.',
   'SUMBER diurutkan dari yang paling tepercaya (Wikipedia, media berita, akun resmi). Bila dua sumber berbeda soal anggota atau peran (mis. personel diganti), sertakan kedua nama dengan nomor sumbernya masing-masing; jangan memilih sendiri.',
   'Bila sumber tampak membahas orang/band lain yang namanya sama, balas {"ragu":true,"fields":{}}.',
-  'Balas HANYA JSON: {"ragu":false,"fields":{"genre":{"v":"","s":1},"kota_asal":{"v":"","s":1},"label":{"v":"","s":1},"tahun_aktif_mulai":{"v":"2012","s":1},"bio_singkat":{"v":"","s":1},"members":[{"nama":"","peran":"","s":1}],"songs":[{"judul":"","s":1}]}}',
-  's = nomor sumber. bio_singkat: Bahasa Indonesia, kalimat sendiri, maksimal 2 kalimat, tanpa opini. kota_asal: nama kota saja (mis. Bandung), tanpa provinsi atau negara. members: hanya nama panggung/publik dan perannya. songs: maksimal 5.'
+  'Balas HANYA JSON: {"ragu":false,"fields":{"nama_panggung":{"v":"","s":1},"nama_asli":{"v":"","s":1},"genre":{"v":"","s":1},"kota_asal":{"v":"","s":1},"label":{"v":"","s":1},"tahun_aktif_mulai":{"v":"2012","s":1},"tahun_aktif_selesai":{"v":"","s":1},"bio_singkat":{"v":"","s":1},"members":[{"nama":"","peran":"","s":1}],"alias":[{"nama_lain":"","keterangan":"","s":1}],"songs":[{"judul":"","s":1}]}}',
+  's = nomor sumber. bio_singkat: Bahasa Indonesia, kalimat sendiri, maksimal 2 kalimat, tanpa opini. kota_asal: nama kota saja (mis. Bandung), tanpa provinsi atau negara. members: hanya nama panggung/publik dan perannya. songs: maksimal 5.',
+  'nama_asli: nama lahir/asli penyanyi solo, hanya bila tertulis jelas. nama_panggung: isi hanya bila sumber menulis nama itu dengan ejaan/huruf berbeda dari NAMA; jangan mengganti nama. tahun_aktif_selesai: hanya bila sumber menyebut bubar/berhenti/hiatus berikut tahunnya; band yang masih aktif dikosongkan. alias: nama lain, singkatan, atau nama lama yang tertulis di sumber, keterangan singkat (mis. "nama lama"). Kosongkan yang tidak ada di sumber.'
 ].join('\n');
 
 export function parseJson(t) {
@@ -136,15 +176,21 @@ export function parseJson(t) {
 export async function buildDraft(name, hint, env, deps) {
   const search = deps.search || searchInternet;
   const tail = hint ? ' ' + hint : '';
-  const runs = await Promise.all([
+  const wiki = deps.wiki || ((n) => wikiSources(n, deps.fetch || fetch));
+  const qs = [
     '"' + name + '" band penyanyi Indonesia profil asal genre wikipedia' + tail,
     '"' + name + '" anggota personel gitaris vokalis bassis drummer diskografi single album lagu',
-    '"' + name + '" official instagram spotify youtube'
-  ].map((q) => search(q, env)));
+    '"' + name + '" nama asli nama lain dikenal sebagai terbentuk bubar hiatus' + tail,
+    '"' + name + '" instagram resmi' + tail,
+    '"' + name + '" spotify artist',
+    '"' + name + '" youtube channel tiktok'
+  ];
+  const [wk, ...runs] = await Promise.all([Promise.resolve(wiki(name)).catch(() => []), ...qs.map((q) => search(q, env))]);
   const all = [], seen = new Set();
+  for (const x of (wk || [])) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
   for (const r of runs) for (const x of (r && r.ok ? r.results : [])) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
   /* Bukti: buang sumber lemah, lalu urutkan (Wikipedia > berita/akun resmi > sisanya; urutan asal dijaga). Tautan profil memakai daftar penuh. */
-  const sources = all.map((x, i) => ({ x, i, r: rankSource(name, x) })).filter((o) => !weakSource(o.x.url)).sort((a, b) => a.r - b.r || a.i - b.i).map((o) => o.x);
+  const sources = all.map((x, i) => ({ x, i, r: rankSource(name, x) })).filter((o) => !weakSource(o.x.url)).sort((a, b) => a.r - b.r || a.i - b.i).map((o) => o.x).slice(0, 24);
   if (!all.length) return { ok: false, code: 'search', message: 'Pencarian tidak menghasilkan sumber (cek kunci/kuota pencarian).' };
   if (!sources.length) return Object.assign({ ok: true, ragu: false, sources: [] }, validate(name, { fields: {} }, [], all)); // semua hasil lemah: model tidak dipanggil, hanya tautan profil
   const user = 'NAMA: ' + name + '\n\nSUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + s.title + '\n   ' + s.url + '\n   ' + s.snippet).join('\n');

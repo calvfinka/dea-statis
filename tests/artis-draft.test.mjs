@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validate, pickLinks, artisDraft, buildDraft, ADMIN_ORIGIN, weakSource, rankSource, SYSTEM } from "../worker/artis.js";
+import { wikiSources, validate, pickLinks, artisDraft, buildDraft, ADMIN_ORIGIN, weakSource, rankSource, SYSTEM } from "../worker/artis.js";
 
 const S = [
   { title: ".Feast - profil", url: "https://contoh.id/feast", snippet: ".Feast adalah band rock asal Jakarta yang dibentuk 2012. Anggotanya Baskara Putra (vokal). Lagu: Peradaban." },
@@ -31,14 +31,14 @@ test("tautan hanya dari URL hasil pencarian yang cocok nama", () => {
   assert.deepEqual(pickLinks(".Feast", [{ title: "x", url: "https://www.instagram.com/p/feastabc", snippet: "" }]), []);
 });
 test("model ragu = draf kosong; pencarian gagal dilaporkan", async () => {
-  const r = await buildDraft(".Feast", "", {}, { search: async () => ({ ok: true, results: S }), llm: async () => '{"ragu":true,"fields":{}}' });
+  const r = await buildDraft(".Feast", "", {}, { wiki: async () => [], search: async () => ({ ok: true, results: S }), llm: async () => '{"ragu":true,"fields":{}}' });
   assert.equal(r.ragu, true); assert.equal(r.draft.length, 0);
-  assert.equal((await buildDraft("x1", "", {}, { search: async () => ({ ok: false }), llm: async () => "" })).code, "search");
+  assert.equal((await buildDraft("x1", "", {}, { wiki: async () => [], search: async () => ({ ok: false }), llm: async () => "" })).code, "search");
 });
 test("rute: hanya origin admin dan hanya Pemilik", async () => {
   const req = (origin) => new Request("https://w/artis-draft", { method: "POST", headers: { Origin: origin }, body: JSON.stringify({ name: ".Feast" }) });
   let called = 0;
-  const deps = { owner: async () => false, search: async () => { called++; return { ok: false }; }, llm: async () => "" };
+  const deps = { owner: async () => false, wiki: async () => [], search: async () => { called++; return { ok: false }; }, llm: async () => "" };
   assert.equal((await artisDraft(req("https://jahat.example"), {}, deps)).status, 403);
   assert.equal((await artisDraft(req(ADMIN_ORIGIN), {}, deps)).status, 403);
   assert.equal(called, 0);
@@ -76,7 +76,7 @@ test("1. buildDraft tidak mengirim sumber lemah ke model, tetapi tautan profil t
     mk("For Revenge (@forrevenge) • Instagram", "https://www.instagram.com/forrevenge/", "For Revenge band Bandung"),
   ];
   let prompt = "";
-  const r = await buildDraft(FR, "", {}, { search: async () => ({ ok: true, results }), llm: async (s, u) => { prompt = u; return '{"ragu":false,"fields":{}}'; } });
+  const r = await buildDraft(FR, "", {}, { wiki: async () => [], search: async () => ({ ok: true, results }), llm: async (s, u) => { prompt = u; return '{"ragu":false,"fields":{}}'; } });
   assert.ok(!prompt.includes("/popular/") && !prompt.includes("tiktok.com"));
   assert.ok(prompt.includes("instagram.com/forrevenge"));
   assert.deepEqual(r.draft.map((d) => d.field), ["links"]);
@@ -92,7 +92,7 @@ test("2. urutan sumber: Wikipedia, lalu berita/akun resmi, lalu sisanya", async 
   assert.equal(rankSource(FR, mk("x", "https://blograndom.example/a", "")), 2);
   const results = [mk("For Revenge blog", "https://blograndom.example/a", "For Revenge"), mk("For Revenge berita", "https://www.kompas.com/a", "For Revenge"), mk("For Revenge", "https://id.wikipedia.org/wiki/For_Revenge", "For Revenge")];
   let prompt = "";
-  await buildDraft(FR, "", {}, { search: async () => ({ ok: true, results }), llm: async (s, u) => { prompt = u; return '{"ragu":true,"fields":{}}'; } });
+  await buildDraft(FR, "", {}, { wiki: async () => [], search: async () => ({ ok: true, results }), llm: async (s, u) => { prompt = u; return '{"ragu":true,"fields":{}}'; } });
   const iW = prompt.indexOf("wikipedia.org"), iK = prompt.indexOf("kompas.com"), iB = prompt.indexOf("blograndom");
   assert.ok(iW > 0 && iW < iK && iK < iB);
 });
@@ -105,13 +105,14 @@ test("3. kota ditulis singkat: tanpa provinsi/negara/awalan Kota", () => {
   assert.match(SYSTEM, /kota saja/i);
 });
 
-test("4. pencarian lebih dalam tetap 3 kali: peran anggota dan diskografi masuk kueri", async () => {
+test("pencarian 6 kali: profil, anggota, nama asli/lain, Instagram, Spotify, YouTube/TikTok", async () => {
   const qs = [];
-  await buildDraft(FR, "", {}, { search: async (q) => { qs.push(q); return { ok: true, results: [mk("For Revenge", "https://id.wikipedia.org/wiki/For_Revenge", "For Revenge")] }; }, llm: async () => '{"ragu":true,"fields":{}}' });
-  assert.equal(qs.length, 3);
+  await buildDraft(FR, "", {}, { wiki: async () => [], search: async (q) => { qs.push(q); return { ok: true, results: [mk("For Revenge", "https://id.wikipedia.org/wiki/For_Revenge", "For Revenge")] }; }, llm: async () => '{"ragu":true,"fields":{}}' });
+  assert.equal(qs.length, 6);
   assert.ok(qs.some((q) => /gitaris/i.test(q) && /vokalis/i.test(q) && /drummer/i.test(q)));
   assert.ok(qs.some((q) => /diskografi/i.test(q) && /single/i.test(q)));
-  assert.ok(qs.some((q) => /instagram/i.test(q) && /spotify/i.test(q) && /youtube/i.test(q)));
+  assert.ok(qs.some((q) => /instagram/i.test(q))); assert.ok(qs.some((q) => /spotify/i.test(q))); assert.ok(qs.some((q) => /youtube/i.test(q) && /tiktok/i.test(q)));
+  assert.ok(qs.some((q) => /nama asli/i.test(q) && /bubar/i.test(q)));
   assert.ok(qs.some((q) => /wikipedia/i.test(q)));
 });
 
@@ -140,10 +141,54 @@ test("5. sumber berbeda ditandai: peran sama untuk dua nama, atau sumber menyebu
 
 test("semua hasil lemah: model tidak dipanggil, tautan profil tetap keluar bila ada", async () => {
   let llm = 0;
-  const deps = (results) => ({ search: async () => ({ ok: true, results }), llm: async () => { llm++; return "{}"; } });
+  const deps = (results) => ({ wiki: async () => [], search: async () => ({ ok: true, results }), llm: async () => { llm++; return "{}"; } });
   const weakOnly = [mk("For Revenge", "https://www.instagram.com/popular/for-revenge/", "For Revenge")];
   const a = await buildDraft(FR, "", {}, deps(weakOnly));
   assert.equal(a.ok, true); assert.deepEqual(a.draft, []); assert.equal(llm, 0);
   const b = await buildDraft(FR, "", {}, deps([...weakOnly, mk("For Revenge", "https://www.tiktok.com/@forrevenge", "")]));
   assert.deepEqual(b.draft.map((d) => d.field), ["links"]); assert.equal(JSON.parse(b.draft[0].nilai_baru)[0].platform, "tiktok"); assert.equal(llm, 0);
+});
+
+/* ---- isian baru sesuai formulir artis: nama asli, nama panggung, aktif sampai, nama lain; tautan; Wikipedia ---- */
+const WIKI = { title: "Hindia", url: "https://id.wikipedia.org/wiki/Hindia", snippet: "Hindia, nama asli Baskara Putra, adalah musisi asal Jakarta. Juga dikenal sebagai Baskara. Grup lamanya bubar pada 2019. Aktif sejak 2016." };
+const NEWSX = { title: "Profil Hindia", url: "https://www.kompas.com/hindia", snippet: "Hindia menulis namanya HINDIA di sampul." };
+const BLOG = { title: "Hindia blog", url: "https://blogku.example/hindia", snippet: "Hindia nama asli Baskara Putra." };
+test("nama asli, aktif sampai, nama lain diterima dari sumber kuat; nama asli dari blog dibuang", () => {
+  const r = validate("Hindia", { fields: { nama_asli: { v: "Baskara Putra", s: 1 }, tahun_aktif_mulai: { v: "2016", s: 1 }, tahun_aktif_selesai: { v: "2019", s: 1 }, alias: [{ nama_lain: "Baskara", keterangan: "nama panggilan", s: 1 }] } }, [WIKI]);
+  assert.equal(get(r, "nama_asli").nilai_baru, "Baskara Putra");
+  assert.equal(get(r, "tahun_aktif_selesai").nilai_baru, "2019");
+  assert.deepEqual(JSON.parse(get(r, "alias").nilai_baru), [{ nama_lain: "Baskara", keterangan: "nama panggilan" }]);
+  const b = validate("Hindia", { fields: { nama_asli: { v: "Baskara Putra", s: 1 } } }, [BLOG]);
+  assert.equal(get(b, "nama_asli"), undefined); assert.deepEqual(b.dropped, ["nama_asli"]);
+});
+test("aktif sampai: tanpa kata penutup atau lebih kecil dari tahun mulai dibuang; alias sama dengan nama dibuang", () => {
+  const S1 = { title: "Hindia", url: "https://id.wikipedia.org/wiki/H", snippet: "Hindia aktif sejak 2016 dan merilis album 2021." };
+  assert.equal(get(validate("Hindia", { fields: { tahun_aktif_selesai: { v: "2021", s: 1 } } }, [S1]), "tahun_aktif_selesai"), undefined);
+  assert.equal(get(validate("Hindia", { fields: { tahun_aktif_mulai: { v: "2016", s: 1 }, tahun_aktif_selesai: { v: "2010", s: 1 } } }, [WIKI]), "tahun_aktif_selesai"), undefined);
+  assert.equal(get(validate("Hindia", { fields: { alias: [{ nama_lain: "hindia", s: 1 }] } }, [WIKI]), "alias"), undefined);
+});
+test("nama panggung: hanya perbedaan penulisan yang tertulis persis di sumber", () => {
+  assert.equal(get(validate("Hindia", { fields: { nama_panggung: { v: "HINDIA", s: 1 } } }, [NEWSX]), "nama_panggung").nilai_baru, "HINDIA");
+  assert.equal(get(validate("Hindia", { fields: { nama_panggung: { v: "Baskara", s: 1 } } }, [NEWSX]), "nama_panggung"), undefined);
+});
+test("tautan: akun dengan nama di judul diterima; halaman postingan dan kanal acak tidak", () => {
+  const L = (url, title = "x") => pickLinks("Hindia", [{ title, url, snippet: "" }]);
+  assert.equal(L("https://www.instagram.com/baskaraputra/", "Hindia (@baskaraputra) • Instagram")[0].platform, "instagram");
+  assert.equal(L("https://www.tiktok.com/@hindiamusic")[0].platform, "tiktok");
+  assert.equal(L("https://www.youtube.com/channel/UCabc", "Hindia - YouTube")[0].platform, "youtube");
+  assert.deepEqual(L("https://www.instagram.com/popular/", "Hindia"), []);
+  assert.deepEqual(L("https://www.instagram.com/p/xyz/", "Hindia"), []);
+  assert.deepEqual(L("https://www.instagram.com/orang_lain/", "Orang Lain"), []);
+});
+test("Wikipedia masuk sebagai sumber teratas dan satu kali pencarian tambahan tidak menggandakan hasil", async () => {
+  let prompt = "";
+  const r = await buildDraft("Hindia", "", {}, { wiki: async () => [WIKI], search: async () => ({ ok: true, results: [WIKI] }), llm: async (_s, u) => { prompt = u; return JSON.stringify({ ragu: false, fields: { nama_asli: { v: "Baskara Putra", s: 1 } } }); } });
+  assert.equal(prompt.split("\n").filter((l) => /^\d+\. /.test(l)).length, 1);
+  assert.equal(get(r, "nama_asli").bukti_link, WIKI.url);
+});
+test("wikiSources: hanya halaman yang judulnya memuat nama; galat jaringan = kosong", async () => {
+  const f = async () => ({ ok: true, json: async () => ({ query: { pages: { 1: { index: 1, title: "Hindia", extract: "Musisi." }, 2: { index: 2, title: "Hindia Belanda", extract: "Wilayah." }, 3: { index: 3, title: "Band lain", extract: "x" } } } }) });
+  const r = await wikiSources("Hindia", f);
+  assert.ok(r.every((x) => /Hindia/.test(x.title)) && r.length >= 2 && r[0].url.startsWith("https://id.wikipedia.org/wiki/"));
+  assert.deepEqual(await wikiSources("Hindia", async () => { throw new Error("x"); }), []);
 });
