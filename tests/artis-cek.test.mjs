@@ -29,3 +29,31 @@ test("rute: asal dan pemilik diperiksa", async () => {
   const j = await (await artisCek(req(ADMIN_ORIGIN), {}, { owner: async () => true, fetch: res({ results: [{ artistName: "Reality Club" }] }) })).json();
   assert.equal(j.hasil[0].status, "salah");
 });
+
+import { pickLinks, subjek, saringTautan, mbSources, buildDraft } from "../worker/artis.js";
+test("halaman artis lain yang hanya menyebut nama ditolak", () => {
+  assert.deepEqual(pickLinks("Sal Priadi", [{ url: AM, title: "Sal Priadi & Reality Club on Apple Music" }, { url: "https://open.spotify.com/artist/aaaaaaaaaaaaaaaaaaaaaa", title: "Reality Club feat. Sal Priadi | Spotify" }]), []);
+  for (const t of ["Sal Priadi", "\u200eSal Priadi on Apple Music", "Sal Priadi | Spotify", "Sal Priadi (@salpriadi) • Instagram", "Sal Priadi - YouTube"]) assert.ok(subjek(t, "Sal Priadi"), t);
+});
+test("calon salah dibuang, yang cocok dipilih", async () => {
+  const c = ["a", "b", "c"].map((x) => ({ platform: "spotify", url: x }));
+  const r = await saringTautan("N", c, async (p, u) => ({ status: { a: "salah", b: "ragu", c: "cocok" }[u] }));
+  assert.deepEqual([r.links.map((l) => l.url), r.salah], [["c"], ["a"]]);
+});
+const ID = "11111111-1111-1111-1111-111111111111";
+const mbFetch = (arts) => async (u) => new Response(JSON.stringify(u.includes("query=") ? { artists: arts } : { type: "Person", "life-span": { begin: "1992-01-01" }, "begin-area": { name: "Malang" }, relations: [{ url: { resource: "https://www.instagram.com/salpriadi/" } }] }));
+test("MusicBrainz: hanya bila tunggal; tahun lahir tidak dipakai", async () => {
+  const a = { id: ID, name: "Sal Priadi", country: "ID" };
+  const r = await mbSources("Sal Priadi", mbFetch([a]), 0);
+  assert.equal(r.sources[0].snippet, "Sal Priadi. Asal: Malang.");
+  assert.equal((await mbSources("Sal Priadi", mbFetch([a, a]), 0)).sources.length, 0);
+  const d = await buildDraft("Sal Priadi", "", {}, { search: async () => ({ ok: true, results: [] }), wiki: () => [], mb: () => r, llm: async () => "{}" });
+  assert.equal(d.draft[0].field, "links");
+});
+
+import { dukungan } from "../worker/artis.js";
+test("dukungan: dihitung per situs berbeda", () => {
+  const s = (url) => ({ url, title: "Dewa 19", snippet: "band rock" });
+  assert.equal(dukungan("Dewa 19", "rock", [s("https://id.wikipedia.org/wiki/a"), s("https://en.wikipedia.org/wiki/a")]), 1);
+  assert.equal(dukungan("Dewa 19", "rock", [s("https://id.wikipedia.org/wiki/a"), s("https://musik.kompas.com/a")]), 2);
+});
