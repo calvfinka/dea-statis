@@ -16,6 +16,7 @@ const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST } from './guard.js';
 import { artisDraft } from './artis.js';
+import { artisCek } from './cek.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1231,6 +1232,7 @@ export default {
   ...chatApp,
   fetch(request, env, ctx) {
     if (new URL(request.url).pathname === '/artis-draft') return artisDraft(request, env, { llm: artisLlm });
+    if (new URL(request.url).pathname === '/artis-cek') return artisCek(request, env);
     return chatApp.fetch(request, env, ctx);
   }
 };
