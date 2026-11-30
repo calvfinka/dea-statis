@@ -1,299 +1,458 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Dea AI — teman ngobrol & asisten trip | GoWithDME</title>
-  <meta name="description" content="Dea, teman AI dari GoWithDME. Curhat, ngobrol, dan bantu rencana naik gunung, konser, atau trip. Pilih suasana ceria, galak, atau manja — tetap sopan." />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#f4efe6" />
-  <meta name="application-name" content="Dea" />
-  <link rel="canonical" href="https://ai.gowithdme.com/" />
-  <meta property="og:title" content="Dea AI — teman ngobrol GoWithDME" />
-  <meta property="og:description" content="Curhat, ngobrol, dan susun rencana gunung, konser, atau trip. Ceria, galak, atau manja — tetap sopan." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ai.gowithdme.com/" />
-  <meta property="og:image" content="https://ai.gowithdme.com/assets/og.jpg" />
-  <meta property="og:locale" content="id_ID" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,640;1,9..144,560&family=Outfit:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem("dea-theme");
-        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    })();
-  </script>
-</head>
-<body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="dea-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EC4899"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
-      <symbol id="l-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
-      <symbol id="l-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
-      <symbol id="l-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></symbol>
-      <symbol id="l-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
-      <symbol id="l-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
-      <symbol id="l-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-      <symbol id="l-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
-      <symbol id="l-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
-      <symbol id="l-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
-      <symbol id="l-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol>
-      <symbol id="l-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-      <symbol id="l-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-      <symbol id="l-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
-      <symbol id="l-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
-      <symbol id="l-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
-      <symbol id="l-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-      <symbol id="l-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
-      <symbol id="l-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
-      <symbol id="l-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-      <symbol id="l-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
-      <symbol id="l-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-      <symbol id="l-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
-      <symbol id="l-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
-      <symbol id="l-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
-      <symbol id="l-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-      <symbol id="l-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
-      <symbol id="l-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
-      <symbol id="l-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
-      <symbol id="l-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
-      <symbol id="l-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-      <symbol id="l-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
-      <symbol id="l-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
-      <symbol id="l-slides" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
-      <symbol id="l-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
-      <symbol id="l-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
-      <symbol id="l-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
-      <symbol id="l-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
-      <symbol id="l-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
-      <symbol id="l-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
-    </defs>
-  </svg>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel Admin — GoWithDME</title><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate, nocache"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet"><meta name="google" content="notranslate nositelinkssearchbox"><meta name="format-detection" content="telephone=no"><meta name="referrer" content="no-referrer"><meta name="author" content="Kalfin Agus Setiawan">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1412" media="(prefers-color-scheme: dark)"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DME Admin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/panel.css"><link rel="stylesheet" href="css/arsip.css"><link rel="stylesheet" href="css/admin-sponsor.css"><link rel="stylesheet" href="css/admin-template.css"><link rel="stylesheet" href="css/admin-artis.css"><link rel="stylesheet" href="css/admin-ads.css"><link rel="stylesheet" href="css/admin-pro.css"><link rel="stylesheet" href="css/admin-ui.css?v=20261129"><link rel="stylesheet" href="css/admin-login.css?v=4"><link rel="stylesheet" href="css/admin-access.css"><link rel="stylesheet" href="css/admin-mobile.css"><link rel="stylesheet" href="css/admin-quick.css?v=20261130a"><link rel="stylesheet" href="css/admin-complete.css"><link rel="stylesheet" href="css/admin-motion.css"><link rel="stylesheet" href="css/admin-avatar.css">
+<style>body.recovering #lock,body.recovering #panel,body.recovering #bnav{display:none!important}.bg-tgs{display:flex;flex-wrap:wrap;gap:6px}.bg-tgs:empty{display:none}.bg-tgs button{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:32px;cursor:pointer}.bg-tgs button b{margin-left:6px;color:var(--mute);font-weight:700}.bg-sug button{color:var(--mute);border-style:dashed}.bg-sug button:before{content:"+ "}</style>
+</head><body class="adm-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol><symbol id="i-mtn" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol><symbol id="i-grad" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol></svg>
+<header class="top adm-top"><div class="wrap adm-top-in">
+  <button class="adm-burger" id="admBurger" type="button" aria-label="Buka menu navigasi" aria-controls="admSide" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="logo" href="https://gowithdme.com/"><img src="assets/favicon.svg" alt=""><span>GoWithDME</span> <span class="badge adm">Admin</span></a>
+  <span class="adm-crumb" id="admSection">Beranda</span>
+  <span class="sp"></span>
+  <span class="meta adm-who" id="who"></span><span class="badge adm" id="rbRole" hidden></span>
+  <button class="btn pri sm adm-quick-new" data-v="form" type="button">+ Buat event</button>
+  <button class="ico-btn" id="theme" type="button" aria-label="Ganti tema terang atau gelap">
+    <svg class="i t-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="i t-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <a class="btn ghost sm" href="https://gowithdme.com/" target="_blank" rel="noopener">Lihat situs</a>
+  <a class="btn ghost sm" href="https://gowithdme.com/profil">Profil</a>
+  <button class="btn ghost sm adm-out" id="admOut" type="button">Keluar</button>
+  <button class="av-btn" id="avBtn" type="button" aria-label="Foto profil" aria-haspopup="true" aria-expanded="false" hidden><span></span></button>
+</div></header>
 
-  <div id="home" class="h-app">
-    <aside class="h-side" id="h-side" aria-label="Menu Dea">
-      <div class="h-side-top">
-        <a class="h-brand" href="#" aria-label="Dea AI">
-          <svg class="h-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path fill="#fff" fill-rule="evenodd" d="M9 7h6.2a9 9 0 0 1 0 18H9Zm4 4v10h2.2a5 5 0 0 0 0-10Z"/><path fill="#fff" d="M24.6 5.2c.3 1.6.8 2.1 2.4 2.4-1.6.3-2.1.8-2.4 2.4-.3-1.6-.8-2.1-2.4-2.4 1.6-.3 2.1-.8 2.4-2.4Z"/></svg>
-          <span>Dea</span>
-        </a>
-        <button type="button" class="h-ico" id="h-collapse" aria-label="Tutup sidebar"><svg class="lu"><use href="#l-panel"/></svg></button>
-      </div>
-      <nav class="h-menu">
-        <button type="button" class="h-item h-new" id="h-newchat"><svg class="lu"><use href="#l-pen"/></svg><span>New Chat</span><kbd>Ctrl I</kbd></button>
-        <a class="h-item" href="https://gowithdme.com/id/event" target="_blank" rel="noopener"><svg class="lu"><use href="#l-radio"/></svg><span>Live Event</span></a>
-        <button type="button" class="h-item" id="h-more" aria-expanded="false" aria-controls="h-more-list"><svg class="lu"><use href="#l-grid"/></svg><span>More</span><svg class="lu h-chev"><use href="#l-down"/></svg></button>
-        <div class="h-sub" id="h-more-list" hidden>
-          <button type="button" class="h-item sm" id="h-more-voice"><svg class="lu"><use href="#l-mic"/></svg><span>Ngobrol suara</span></button>
-          <button type="button" class="h-item sm" id="h-more-theme"><svg class="lu"><use href="#l-moon"/></svg><span>Gelap / terang</span></button>
-        </div>
-        <p class="h-label"><svg class="lu"><use href="#l-history"/></svg><span>History</span></p>
-        <div class="h-hist" id="h-hist"></div>
-      </nav>
-      <div class="h-side-foot">
-        <div class="h-me"><span class="h-avatar"><svg class="lu"><use href="#l-user"/></svg></span><span class="h-me-name" id="h-me-name">Tamu</span></div>
-        <button type="button" class="h-ico" id="theme-home" aria-label="Mode gelap"><svg class="lu i-m"><use href="#l-moon"/></svg><svg class="lu i-s"><use href="#l-sun"/></svg></button>
-        <button type="button" class="h-ico" id="h-settings" aria-label="Pengaturan"><svg class="lu"><use href="#l-sliders"/></svg></button>
-      </div>
-    </aside>
-    <div class="h-scrim" id="h-scrim" hidden></div>
-
-    <div class="h-main">
-      <header class="h-top">
-        <button type="button" class="h-ico" id="h-open" aria-label="Buka menu"><svg class="lu"><use href="#l-menu"/></svg></button>
-        <div class="h-top-r">
-          <a class="h-pill" href="#" data-soon="API segera hadir."><svg class="lu"><use href="#l-code"/></svg>API</a>
-          <a class="h-pill h-hide-sm" href="#" data-soon="Aplikasi segera hadir."><svg class="lu"><use href="#l-phone"/></svg>App</a>
-          <a class="h-pill h-dark" href="#" data-soon="Paket Pro segera hadir."><svg class="lu"><use href="#l-zap"/></svg>Upgrade</a>
-          <span class="h-pill h-login"><button type="button" data-auth>Login</button><span class="h-avatar sm"><svg class="lu"><use href="#l-user"/></svg></span></span>
-        </div>
-      </header>
-
-      <main class="h-center" id="atas">
-        <h1 class="h-title">Hai, aku Dea</h1>
-        <p class="h-sub-title">Semua jawaban. Semua teman jalan. Dalam satu tempat.</p>
-        <button type="button" class="h-badge" id="h-agent"><svg class="lu"><use href="#l-spark"/></svg><b>Dea Agent</b><span>Smarter AI Teman Jalan</span><svg class="lu"><use href="#l-right"/></svg></button>
-
-        <form class="h-box" id="demo-form" autocomplete="off">
-          <label class="sr" for="demo-input">Pesan untuk Dea</label>
-          <textarea id="demo-input" rows="2" placeholder="Tanya apa aja ke Dea..."></textarea>
-          <div class="h-bar">
-            <div class="h-bar-l">
-              <button type="button" class="h-round" id="h-plus" aria-label="Tambah lampiran"><svg class="lu"><use href="#l-plus"/></svg></button>
-              <button type="button" class="h-tool" id="h-create" hidden><svg class="lu"><use href="#l-spark"/></svg>Create</button>
-              <button type="button" class="h-tool icon" id="h-web" aria-pressed="true" aria-label="Cari di web"><svg class="lu"><use href="#l-globe"/></svg></button>
-            </div>
-            <div class="h-bar-r">
-              <button type="button" class="h-round plain" id="open-voice" aria-label="Mode suara"><svg class="lu"><use href="#l-mic"/></svg></button>
-              <span class="h-pro-l" hidden>Pro</span>
-              <button type="button" class="h-switch" id="h-pro" hidden role="switch" aria-checked="false" aria-label="Mode Pro"><i></i></button>
-              <button type="submit" class="h-send" aria-label="Kirim"><svg class="lu"><use href="#l-up"/></svg></button>
-            </div>
-          </div>
-        </form>
-        <div class="h-hint" id="h-hint"><span>💡 Dea bisa bantu cari konser &amp; teman jalan</span><button type="button" id="h-hint-x" aria-label="Tutup"><svg class="lu"><use href="#l-x"/></svg></button></div>
-
-        <div class="h-chips" id="h-chips">
-          <button type="button" class="h-chip" data-mode="konser" data-q="Cariin konser yang lagi ada bulan ini dong"><svg class="lu"><use href="#l-music"/></svg>Cari Konser</button>
-          <button type="button" class="h-chip" data-mode="trip" data-q="Bikinin itinerary trip 3 hari 2 malam dong"><svg class="lu"><use href="#l-map"/></svg>Buat Itinerary<em class="hot">Hot</em></button>
-          <button type="button" class="h-chip" data-mode="konser" data-q="Cariin teman jalan buat nonton konser bareng dong"><svg class="lu"><use href="#l-users"/></svg>Cari Teman Jalan<em class="new">New</em></button>
-          <button type="button" class="h-chip" data-mode="gunung" data-q="Rencanain hiking buat pemula, 2 hari 1 malam"><svg class="lu"><use href="#l-mountain"/></svg>Rencana Hiking<em class="new">New</em></button>
-          <button type="button" class="h-chip" data-mode="ngobrol" data-q="Tolong riset mendalam tentang "><svg class="lu"><use href="#l-search"/></svg>Deep Research</button>
-          <button type="button" class="h-chip icon" id="h-chip-more" aria-expanded="false" aria-label="Lainnya"><svg class="lu"><use href="#l-dots"/></svg></button>
-          <span class="h-chip-extra" id="h-chip-extra" hidden>
-            <button type="button" class="h-chip" data-mode="ngobrol" data-q="Aku mau curhat dong, lagi capek banget"><svg class="lu"><use href="#l-heart"/></svg>Curhat</button>
-            <button type="button" class="h-chip" data-mode="trip" data-q="Hitungin patungan trip buat 4 orang"><svg class="lu"><use href="#l-users"/></svg>Hitung Patungan</button>
-          </span>
-        </div>
-      </main>
-
-      <footer class="h-foot">
-        <p>&copy; 2026 GoWithDME</p>
-        <p class="h-foot-links"><a href="https://blog.gowithdme.com/teknologi" target="_blank" rel="noopener">Blog</a><a href="https://gowithdme.com/id/event" target="_blank" rel="noopener">Live Event</a><a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Terms</a><span>Indonesia</span></p>
-      </footer>
-    </div>
-
-    <!-- elemen lama yang masih dipakai js/app.js; disembunyikan, jangan dihapus -->
-    <div class="h-compat" hidden aria-hidden="true">
-      <span id="demo-meta"></span>
-      <p id="persona-quote"></p>
-      <div id="demo-log"></div>
-      <div id="persona-picks"></div>
-      <div id="mode-pills"></div>
-      <div id="mode-cards"></div>
-      <div id="demo-chips"></div>
-    </div>
+<div class="adm-frame">
+<div class="wrap" style="padding-top:14px">
+  <div id="msg" class="msg" hidden></div>
+  <div class="card narrow lg-card" id="lock" hidden>
+    <div class="lg-brand"><img src="assets/favicon.svg" alt="" width="44" height="44"><div><b>GoWithDME</b><span>Panel Admin</span></div></div>
+    <h3>Masuk</h3><p id="lockT" class="meta"></p>
+    <form id="lgForm" onsubmit="return false" novalidate>
+      <label class="f">Email<input id="lgEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nama@gowithdme.com"></label>
+      <label class="f">Kata sandi<span class="lg-pw"><input id="lgPass" type="password" autocomplete="current-password" placeholder="Kata sandi"><button class="lg-eye" id="lgEye" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="e-on"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><g class="e-off"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.7A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></g></svg></button></span></label>
+      <p id="lgMsg" role="alert" aria-live="polite"></p>
+      <button class="btn pri lg-go" id="lgGo" type="submit">Masuk</button>
+      <button class="btn ghost sm lg-out" id="lgOut" type="button" hidden>Keluar dari akun ini</button>
+    </form>
+    <p class="lg-note">Khusus pengelola GoWithDME</p>
   </div>
-
-  <div id="studio" hidden>
-    <aside class="rail" id="rail">
-      <div class="rail-top">
-        <button type="button" class="brand" data-open-home>
-          <svg class="h-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path fill="#fff" fill-rule="evenodd" d="M9 7h6.2a9 9 0 0 1 0 18H9Zm4 4v10h2.2a5 5 0 0 0 0-10Z"/><path fill="#fff" d="M24.6 5.2c.3 1.6.8 2.1 2.4 2.4-1.6.3-2.1.8-2.4 2.4-.3-1.6-.8-2.1-2.4-2.4 1.6-.3 2.1-.8 2.4-2.4Z"/></svg>
-          <strong>Dea</strong>
-        </button>
-        <button type="button" class="icon-btn rail-x" id="close-rail" aria-label="Tutup riwayat"><span class="i-x"></span></button>
-      </div>
-      <button type="button" class="btn btn-ghost wide r-new" id="new-chat"><svg class="lu"><use href="#l-pen"/></svg>New Chat</button>
-      <a class="r-link" href="https://gowithdme.com/id/event" target="_blank" rel="noopener"><svg class="lu"><use href="#l-radio"/></svg>Live Event</a>
-      <p class="r-label"><svg class="lu"><use href="#l-history"/></svg>History</p>
-      <div class="history" id="history"></div>
-      <div class="rail-foot">
-        <p class="label">Suasana Dea</p>
-        <div class="picks compact" id="persona-side" role="radiogroup" aria-label="Suasana di chat"></div>
-      </div>
-    </aside>
-    <div class="scrim" id="scrim" hidden></div>
-    <section class="stage">
-      <header class="stage-bar">
-        <button type="button" class="icon-btn only-mobile" id="open-rail" aria-label="Riwayat"><span class="i-menu"></span></button>
-        <div class="pills grow" id="mode-bar" role="radiogroup" aria-label="Mode chat"></div>
-        <button type="button" class="btn btn-ghost" id="stop" hidden>Berhenti</button>
-        <button type="button" class="s-pill s-accent" id="s-slide"><svg class="lu"><use href="#l-slides"/></svg><span class="s-long">Generate AI Slide</span><span class="s-short">Slide</span></button>
-        <button type="button" class="s-pill" id="s-share"><svg class="lu"><use href="#l-share"/></svg><span class="s-long">Share</span></button>
-        <div class="s-menu-wrap">
-          <button type="button" class="s-pill s-sq" id="s-more" aria-haspopup="menu" aria-expanded="false" aria-label="Menu lainnya"><svg class="lu"><use href="#l-dots"/></svg></button>
-          <div class="s-menu" id="s-menu" role="menu" hidden>
-            <button type="button" role="menuitem" data-act="docs" hidden><svg class="lu"><use href="#l-file"/></svg>Save to Dea Docs</button>
-            <button type="button" role="menuitem" data-act="drive" hidden><svg class="lu"><use href="#l-cloud"/></svg>Save to Google Drive</button>
-            <button type="button" role="menuitem" data-act="notion" hidden><svg class="lu"><use href="#l-book"/></svg>Save to Notion</button>
-            <button type="button" role="menuitem" data-act="download"><svg class="lu"><use href="#l-download"/></svg>Download</button>
-            <button type="button" role="menuitem" data-act="delete" class="danger"><svg class="lu"><use href="#l-trash"/></svg>Delete Thread</button>
-          </div>
-        </div>
-        <span class="s-login"><button type="button" data-auth>Login</button><span class="h-avatar sm"><svg class="lu"><use href="#l-user"/></svg></span></span>
-        <button type="button" class="icon-btn s-theme" id="theme-chat" aria-label="Mode gelap">
-          <span class="i-moon"></span><span class="i-sun"></span>
-        </button>
-      </header>
-      <div class="thread" id="thread"></div>
-      <div class="dock">
-        <form class="composer" id="chat-form">
-          <label class="sr" for="chat-input">Pesan untuk Dea</label>
-          <button type="button" class="icon-btn" id="c-plus" aria-label="Tambah lampiran"><svg class="lu"><use href="#l-plus"/></svg></button>
-          <textarea id="chat-input" rows="1" placeholder="Tulis pesan…"></textarea>
-          <button type="button" class="icon-btn" data-voice aria-label="Mode suara"><span class="i-mic"></span></button>
-          <button type="submit" class="send" aria-label="Kirim"><span class="i-send"></span></button>
-        </form>
-        <p class="fine center">Dea bisa keliru. Untuk gunung dan tiket, cek sumber resmi.</p>
-      </div>
-    </section>
-  </div>
-
-  <div class="voice" id="voice" hidden role="dialog" aria-modal="true" aria-label="Ngobrol suara dengan Dea">
-    <div class="voice-card">
-      <div class="voice-top">
-        <div>
-          <p class="kicker" id="voice-kicker">Suara</p>
-          <h2>Dea lagi di dekat kamu.</h2>
-        </div>
-        <button type="button" class="icon-btn" id="close-voice" aria-label="Tutup suara"><span class="i-x"></span></button>
-      </div>
-      <div class="orb" id="orb"><span class="i-mic"></span></div>
-      <p class="voice-note" id="voice-note" aria-live="polite">Tekan tombol, bicara dalam bahasa Indonesia, lalu diam.</p>
-      <div class="cta-row">
-        <button type="button" class="btn btn-mint grow" id="listen">Mulai bicara</button>
-        <button type="button" class="btn btn-ghost" id="voice-type">Ketik saja</button>
+  <div class="card narrow lg-card" id="pkCard" hidden>
+    <div class="lg-brand"><img src="assets/favicon.svg" alt="" width="44" height="44"><div><b>GoWithDME</b><span>Panel Admin</span></div></div>
+    <div class="pk-head">
+      <div class="pk-ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg></div>
+      <p class="pk-step">Langkah 2 dari 2</p>
+      <h3 id="pkTitle">Langkah Kedua: Verifikasi Passkey</h3>
+      <p id="pkText" class="meta"></p>
+    </div>
+    <p id="pkMsg" role="alert" aria-live="polite"></p>
+    <button class="btn pri lg-go" id="pkVerify" type="button">Gunakan Samsung Pass / Perangkat Ini</button>
+    <div class="pk-reg" id="pkRegBox" hidden>
+      <button class="pk-link" id="pkRegToggle" type="button">+ Daftarkan passkey baru</button>
+      <div class="pk-regform" id="pkRegForm" hidden>
+        <label class="f">Nama perangkat<input id="pkName" type="text" maxlength="60" autocomplete="off" value="Perangkat ini"></label>
+        <button class="btn ghost" id="pkReg" type="button">Daftarkan Passkey Baru</button>
       </div>
     </div>
+    <div class="pk-links">
+      <button class="pk-link" id="pkSkip" type="button" hidden>Lewati (mode uji)</button>
+      <button class="pk-link" id="pkOut" type="button">Keluar dari akun ini</button>
+    </div>
   </div>
-  <div class="voice" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="login-title">
-    <div class="voice-card login-card">
-      <div class="voice-top">
-        <div>
-          <h2 id="login-title">Masuk ke GoWithDME</h2>
-          <p class="fine" id="login-sub"></p>
+  <div class="card narrow" id="recCard" hidden><h3>Buat kata sandi baru</h3><p class="meta">Tautan reset diterima. Isi kata sandi baru untuk akun admin.</p>
+    <form id="recForm" onsubmit="return false" style="display:grid;gap:10px;margin-top:10px">
+      <label class="f">Kata sandi baru (min. 8 karakter)<input id="recPass" type="password" minlength="8" autocomplete="new-password"></label>
+      <label class="f">Ulangi kata sandi baru<input id="recPass2" type="password" minlength="8" autocomplete="new-password"></label>
+      <p id="recMsg" class="meta" role="status"></p>
+      <div class="row"><button class="btn pri" id="recGo" type="submit">Simpan kata sandi baru</button></div>
+    </form></div>
+</div>
+
+<div id="panel" class="adm-shell" hidden>
+<button class="adm-scrim" id="admScrim" type="button" tabindex="-1" aria-label="Tutup menu"></button>
+<aside class="adm-side" id="admSide" aria-label="Navigasi Admin">
+  <div class="adm-sgrp">
+    <div class="adm-slbl">Ringkasan</div>
+    <button data-v="dash" class="on" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Beranda</span></button>
+    <button data-v="stats" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg><span>Statistik</span></button>
+  </div>
+  <div class="adm-sgrp">
+    <div class="adm-slbl">Moderasi &amp; Keamanan</div>
+    <button data-v="review" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Pengajuan Event</span><b class="sdot" id="sPend" hidden>0</b></button>
+    <button data-v="forum" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Komunitas &amp; Grup</span><b class="sdot" id="sFrep" hidden>0</b></button>
+    <button data-v="words" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg><span>Filter Kata (ID)</span><b class="sdot" id="sWords" hidden>0</b></button>
+    <button data-v="sponsor" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Lead Sponsor</span><b class="sdot" id="sSpon" hidden>0</b></button>
+    <button data-v="iklan" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span>Iklan &amp; Lencana</span></button>
+  </div>
+  <div class="adm-sgrp">
+    <div class="adm-slbl">Konten &amp; Publikasi</div>
+    <button data-v="list" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Event &amp; Pendakian</span></button>
+    <button data-v="form" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Buat Event Baru</span></button>
+    <button data-v="blog" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>Artikel Blog</span></button>
+    <button data-v="arsip" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1zM10 12h4"/></svg><span>Arsip Blog</span></button>
+    <button data-v="template" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Kelola Template</span></button>
+    <button data-v="artis" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span>Artis</span><b class="sdot" id="sdArtis" hidden></b></button>
+  </div>
+  <div class="adm-sgrp">
+    <div class="adm-slbl">Pengaturan</div>
+    <button data-v="admins" id="admNavAdmins" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Admin &amp; Akses</span></button>
+    <button data-v="ai" id="admNavAi" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2.1L22 18l-2.3.9L19 21l-.7-2.1L16 18l2.3-.9z"/></svg><span>AI (Dea)</span></button>
+    <button data-v="email" id="admNavEmail" type="button" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Email</span></button>
+    <button data-v="push" id="admNavPush" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifikasi</span></button>
+  </div>
+  <div class="adm-sfoot" id="admSFoot">
+    <div class="adm-swho" id="admWhoM" hidden><b></b><span></span></div>
+    <a href="https://gowithdme.com/" target="_blank" rel="noopener">Lihat situs</a>
+    <a href="https://gowithdme.com/profil">Profil</a>
+    <button class="adm-out-m" id="admOutM" type="button">Keluar</button>
+  </div>
+</aside>
+
+<main class="adm-main">
+<section id="v_dash">
+  <div class="adm-hd"><div><h2>Beranda Admin</h2><p class="meta">Prioritas moderasi, keamanan kata terlarang Indonesia, dan ringkasan performa situs.</p></div></div>
+  <div class="card ok" id="allClear" hidden><h3>Semua antrean moderasi bersih</h3><p class="meta">Tidak ada pengajuan event atau laporan komunitas yang menunggu pemeriksaan.</p></div>
+  <div class="adm-alerts">
+    <div class="card adm-alert" id="fillCta" hidden><div><h3>Data event belum lengkap</h3><p class="meta"><b id="nFill">0</b> event mendatang masih kosong poster, line-up, harga, atau link tiketnya.</p></div><button class="btn pri sm" data-fillgo="1" type="button">Lengkapi sekarang</button></div>
+    <div class="card adm-alert" id="pendCta" hidden><div><h3>Pengajuan event menunggu</h3><p class="meta">Ada <b id="nPend2">0</b> pengajuan publik yang perlu diperiksa.</p></div><button class="btn pri sm" data-v="review" type="button">Periksa sekarang</button></div>
+    <div class="card adm-alert" id="artCta" hidden><div><h3>Usulan artis menunggu</h3><p class="meta">Ada <b id="nArt">0</b> usulan dari pengunjung artis.gowithdme.com: <span id="artDet"></span>.</p></div><button class="btn pri sm" data-v="artis" type="button">Periksa sekarang</button></div>
+    <div class="card adm-alert" id="fCta" hidden><div><h3>Laporan komunitas menunggu</h3><p class="meta">Ada <b id="nFrep">0</b> kiriman atau balasan forum yang dilaporkan.</p></div><button class="btn pri sm" data-v="forum" type="button">Moderasi forum</button></div>
+    <div class="card adm-alert" id="wCta" hidden><div><h3>Deteksi Filter Kata (ID)</h3><p class="meta">Tercatat <b id="nWordV">0</b> percobaan kata terlarang dengan User ID.</p></div><button class="btn ghost sm" data-v="words" type="button">Lihat log kata</button></div>
+  </div>
+  <h3 class="sh">Performa situs terkini</h3>
+  <div class="kps" id="kpiDash"></div>
+  <p class="meta"><button class="lnk" data-v="stats" type="button">Lihat statistik lengkap →</button></p>
+  <h3 class="sh">Mulai cepat</h3>
+  <div class="qs" id="qStart">
+    <button class="qs-res" id="qRes" type="button" hidden><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Lanjutkan draft terakhir</b><small></small></span></button>
+    <button data-new="konser" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><span>Konser</span></button>
+    <button data-new="naikgunung" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-mtn"/></svg></span><span>Pendakian</span></button>
+    <button data-new="pameran" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-bag"/></svg></span><span>Pameran</span></button>
+    <button data-new="festival" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-party"/></svg></span><span>Festival</span></button>
+    <button data-new="komedi" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg></span><span>Komedi</span></button>
+    <button data-new="seminar" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-grad"/></svg></span><span>Seminar</span></button>
+    <button data-new="meetup" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg></span><span>Meetup</span></button>
+    <button data-new="lainnya" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg></span><span>Lainnya</span></button>
+  </div>
+  <h3 class="sh">Aksi cepat</h3>
+  <div class="qa">
+    <button data-new="konser" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><span>Buat konser baru</span></button>
+    <button data-new="naikgunung" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-mtn"/></svg></span><span>Buat pendakian</span></button>
+    <button data-v="blog" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg></span><span>Tulis artikel blog</span></button>
+    <button data-v="words" type="button"><span class="qa-ic"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span>Filter kata Indonesia</span></button>
+  </div>
+  <div class="card"><h3>Event terdekat</h3><p class="meta">Lima event terbit berikutnya.</p><div id="soon"></div></div>
+  <h3 class="sh">Ringkasan inventaris konten</h3>
+  <div class="st5"><div><b id="nAll">0</b>Total</div><div><b id="nPub">0</b>Terbit</div><div><b id="nDr">0</b>Draft</div><div><b id="nKon">0</b>Konser</div><div><b id="nGun">0</b>Naik Gunung</div><div><b id="nPend">0</b>Menunggu</div></div>
+</section>
+
+<section id="v_review" hidden>
+  <div class="seg" data-g="tinjau"><button class="on" data-v="review" type="button">Pengajuan event <small id="tgRev">0</small></button><button data-v="forum" type="button">Laporan komunitas <small id="tgFor">0</small></button><button data-v="words" type="button">Filter kata ID</button><button data-v="sponsor" type="button">Lead sponsor</button><button data-v="iklan" type="button">Iklan &amp; lencana</button></div>
+  <div class="adm-hd"><div><h2>Persetujuan Event</h2><p class="meta">Periksa judul, tanggal, lokasi, kontak, dan poster sebelum menayangkan pengajuan publik.</p></div></div>
+  <div id="rev"></div>
+</section>
+
+<section id="v_forum" hidden>
+  <div class="seg" data-g="tinjau"><button data-v="review" type="button">Pengajuan event <small class="tgR">0</small></button><button class="on" data-v="forum" type="button">Laporan komunitas <small class="tgF">0</small></button><button data-v="words" type="button">Filter kata ID</button><button data-v="sponsor" type="button">Lead sponsor</button><button data-v="iklan" type="button">Iklan &amp; lencana</button></div>
+  <div class="adm-hd"><div><h2>Moderasi Komunitas &amp; Kota</h2><p class="meta">Kelola kiriman forum yang dilaporkan, blokir penulis bermasalah, serta buka atau atur grup kota.</p></div></div>
+  <div class="bar" id="fmTabs"><button class="tab on" data-ft="rep" type="button">Dilaporkan <small id="fmNRep">0</small></button><button class="tab" data-ft="new" type="button">Terbaru</button><button class="tab" data-ft="off" type="button">Disembunyikan / dihapus</button><button class="tab" data-ft="ban" type="button">Diblokir</button><button class="tab" data-ft="cfg" type="button">Grup &amp; kota</button></div>
+  <div id="fmList"></div>
+</section>
+
+<section id="v_words" hidden>
+  <div class="seg" data-g="tinjau"><button data-v="review" type="button">Pengajuan event <small class="tgR">0</small></button><button data-v="forum" type="button">Laporan komunitas <small class="tgF">0</small></button><button class="on" data-v="words" type="button">Filter kata ID</button><button data-v="sponsor" type="button">Lead sponsor</button><button data-v="iklan" type="button">Iklan &amp; lencana</button></div>
+  <div class="adm-hd"><div><h2>Filter Kata Terlarang (Wilayah Indonesia)</h2><p class="meta">Memblokir otomatis kata kasar, judi online, SARA, pornografi, dan penipuan pada seluruh formulir pengguna yang login sekaligus mencatat User ID.</p></div></div>
+  <div class="kps" id="wfKpi"></div>
+  <div class="g2s">
+    <div class="card sc">
+      <h3>Uji Deteksi Langsung</h3>
+      <p class="meta">Uji kalimat termasuk variasi leetspeak (<code>@nj1ng</code>, <code>sl0t g4c0r</code>) atau tanda baca tersamar.</p>
+      <label class="f" style="margin-top:8px"><input aria-label="Uji kalimat" id="wfTestInput" type="search" placeholder="Ketik kalimat untuk diuji…"></label>
+      <div id="wfTestOut"></div>
+    </div>
+    <div class="card sc">
+      <h3>Tambah Kata / Frasa Terlarang</h3>
+      <p class="meta">Aturan tambahan langsung aktif di browser dan disinkronkan ke Supabase bila skema filter terpasang.</p>
+      <form id="wfAddForm" style="margin-top:8px">
+        <div class="g2">
+          <label class="f">Kata atau frasa<input id="wfNewWord" type="text" maxlength="60" placeholder="contoh: slot gacor" required></label>
+          <label class="f">Kategori<select id="wfNewCat"><option value="custom">Aturan Khusus Admin</option><option value="judol">Judi Online &amp; Slot</option><option value="profanity">Kata Kasar</option><option value="sara">SARA &amp; Kebencian</option><option value="porn">Pornografi</option><option value="scam">Penipuan &amp; Spam</option></select></label>
         </div>
-        <button type="button" class="icon-btn" id="login-x" aria-label="Tutup"><span class="i-x"></span></button>
-      </div>
-      <p class="login-msg" id="login-msg" hidden></p>
-
-      <div id="login-main">
-        <div class="login-grid" id="login-providers" role="group" aria-label="Masuk dengan akun lain"></div>
-        <p class="login-or">atau pakai email</p>
-        <form id="login-form" novalidate>
-          <input type="email" id="login-email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nama@email.com" aria-label="Email" />
-          <input type="password" id="login-pass" autocomplete="current-password" placeholder="Password" aria-label="Password" />
-          <button type="submit" class="btn btn-mint">Masuk</button>
-          <div class="login-row">
-            <button type="button" class="btn btn-ghost" id="login-forgot">Lupa password</button>
-            <button type="button" class="btn btn-ghost" id="login-magic">Kirim link masuk</button>
-          </div>
-        </form>
-        <p class="fine center">Belum punya akun? <a href="https://gowithdme.com/login" target="_blank" rel="noopener">Daftar di gowithdme.com</a></p>
-        <p class="fine center">Dengan masuk, kamu menyetujui <a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Syarat</a> dan <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> GoWithDME.</p>
-      </div>
-
-      <form id="login-recovery" hidden>
-        <input type="password" id="login-newpass" minlength="8" autocomplete="new-password" placeholder="Password baru" aria-label="Password baru" />
-        <button type="submit" class="btn btn-mint">Simpan password</button>
+        <button class="btn pri sm" type="submit">Tambahkan ke Daftar Blokir</button>
       </form>
-
-      <div id="login-akun" hidden>
-        <button type="button" class="btn btn-ghost wide-btn" id="login-out">Keluar</button>
-      </div>
-      <div class="chatlog-set" id="chatlog-set">
-        <label class="chatlog-row" for="chatlog-toggle">
-          <span class="chatlog-txt"><b>Catat obrolan saya</b><small id="chatlog-state"></small></span>
-          <input type="checkbox" id="chatlog-toggle" role="switch" />
-        </label>
-        <p class="fine">Kalau menyala, pemilik Dea bisa membaca obrolanmu untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat personal@gowithdme.com.</p>
-      </div>
     </div>
   </div>
-  <script src="js/auth.js?v=9"></script>
-  <script src="js/chatlog.js?v=9"></script>
-  <script src="js/attach.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/home.js?v=9"></script>
-  <script src="js/thread.js?v=9"></script>
-  <script src="js/deeplink.js?v=10"></script>
-</body>
-</html>
+  <div class="card sc">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <div><h3>Log Percobaan Kata Terlarang (User ID)</h3><p class="meta">Setiap pengguna yang sudah login akan tercatat User ID dan cuplikannya saat mencoba mengirim kata terlarang.</p></div>
+      <button class="btn ghost sm" id="wfClearLogs" type="button">Bersihkan Log Lokal</button>
+    </div>
+    <div id="wfLogList"></div>
+  </div>
+  <div class="card sc">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <div><h3>Kamus Kata Terlarang Aktif</h3><p class="meta">Aturan khusus admin tampil otomatis; pilih kategori atau cari kata untuk melihat daftar bawaan.</p></div>
+      <button class="btn ghost sm" id="wfToggleAll" type="button">Lihat semua kata</button>
+    </div>
+    <div class="bar" style="margin-top:8px">
+      <div id="wfCatTabs" class="bar" style="margin-bottom:0"></div>
+      <input aria-label="Cari kata di kamus" id="wfSearch" type="search" placeholder="Cari kata di kamus…">
+    </div>
+    <div id="wfWordList"></div>
+  </div>
+</section>
+
+<section id="v_list" hidden>
+  <div class="seg" data-g="konten"><button class="on" data-v="list" type="button">Event &amp; pendakian</button><button data-v="blog" type="button">Blog</button><button data-v="arsip" type="button">Arsip</button><button data-v="template" type="button">Template</button></div>
+  <div class="adm-hd"><div><h2>Kelola Postingan</h2><p class="meta">Filter berdasarkan kategori, status tayang, kota, atau kata kunci judul.</p></div><div class="row" style="gap:8px"><button class="btn ghost sm" id="flCsv" type="button" title="Unduh daftar yang sedang tampil sebagai CSV">Unduh CSV</button><button class="btn pri sm" data-v="form" type="button">+ Event baru</button></div></div>
+  <div class="bar" id="flKind" hidden><button class="tab on" data-k="" type="button">Semua</button><button class="tab" data-k="konser" type="button"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Konser</button><button class="tab" data-k="naikgunung" type="button"><svg class="i" aria-hidden="true"><use href="#i-mtn"/></svg>Naik Gunung</button></div>
+  <div class="flt"><select id="flCat" aria-label="Kategori"><option value="">Semua kategori</option><option value="konser">Konser</option><option value="naikgunung">Naik Gunung</option><option value="festival">Festival</option><option value="pameran">Pameran</option><option value="komedi">Komedi</option><option value="seminar">Seminar</option><option value="meetup">Meetup</option><option value="lainnya">Lainnya</option></select><input id="flFrom" type="date" aria-label="Dari tanggal" title="Dari tanggal"><input id="flTo" type="date" aria-label="Sampai tanggal" title="Sampai tanggal"><select id="flStatus" aria-label="Status"><option value="">Semua status</option><option value="published">Terbit</option><option value="pending">Menunggu</option><option value="rejected">Ditolak</option><option value="draft">Draft</option></select><select id="flCity" aria-label="Kota"></select><input id="flQ" type="search" placeholder="Cari judul (typo kecil tetap ketemu)…"></div>
+  <div class="bar" id="flFill" role="group" aria-label="Kelengkapan data"><button class="tab on" data-f="" type="button">Semua</button><button class="tab" data-f="any" type="button">Perlu dilengkapi <b>0</b></button><button class="tab" data-f="poster" type="button">Tanpa poster <b>0</b></button><button class="tab" data-f="lineup" type="button">Tanpa line-up <b>0</b></button><button class="tab" data-f="harga" type="button">Tanpa harga <b>0</b></button><button class="tab" data-f="tiket" type="button">Tanpa tiket <b>0</b></button></div>
+  <p class="meta" id="flCount"></p>
+  <div id="items"></div>
+</section>
+
+<section id="v_blog" hidden>
+  <div class="seg" data-g="konten"><button data-v="list" type="button">Event &amp; pendakian</button><button class="on" data-v="blog" type="button">Blog</button><button data-v="arsip" type="button">Arsip</button><button data-v="template" type="button">Template</button></div>
+  <div class="adm-hd"><div><h2>Artikel Blog</h2><p class="meta">Tulisan editorial untuk folder <code>blog/&lt;kategori&gt;/</code>.</p></div><button class="btn pri sm" id="bgNew" type="button">+ Tulisan baru</button></div>
+  <div id="bgList"></div>
+  <form id="bgForm" hidden onsubmit="return false">
+    <h3 id="bgTitleH">Tulisan baru</h3>
+    <label class="f">Judul <i class="req">wajib</i><input id="bgTitle" type="text" maxlength="120" placeholder="contoh: 7 Tips Nonton Konser Sendirian"></label>
+    <div class="g2">
+      <label class="f">Kategori (folder)<select id="bgCat"></select></label>
+      <label class="f">Alamat halaman<input id="bgSlug" type="text" maxlength="80" placeholder="otomatis dari judul"></label>
+    </div>
+    <div class="f" id="bgTagBox"><span>Tag <i class="meta">opsional, maksimal 8</i></span>
+      <div class="bg-tgs" id="bgTagChips"></div>
+      <input aria-label="Tambah tag" id="bgTagIn" type="text" maxlength="30" placeholder="ketik tag, lalu koma atau Enter" enterkeyhint="done" autocomplete="off" autocapitalize="none">
+      <div class="meta" id="bgTagSugT" hidden>Saran otomatis dari isi tulisan (ketuk untuk menambah):</div>
+      <div class="bg-tgs bg-sug" id="bgTagSug"></div>
+    </div>
+    <div class="seg" id="bgMode"><button type="button" data-m="text" class="on">Teks</button><button type="button" data-m="html">HTML</button></div>
+    <label class="f">Isi tulisan <i class="cc" id="bgCc">0 karakter</i><textarea id="bgBody" rows="14" style="min-height:260px" placeholder="Tulis di sini…"></textarea></label>
+    <p class="meta" id="bgHelp"></p>
+    <div class="card" id="bgOrigBox"><h3 style="margin-top:0">Pemeriksa orisinalitas</h3><div id="bgOrig"></div>
+      <div class="g2"><label class="f">Sumber rujukan (jika ada)<input id="bgSrcName" type="text" maxlength="80" placeholder="contoh: Katadata"></label><label class="f">Tautan sumber<input id="bgSrcUrl" type="url" maxlength="300" placeholder="https://…"></label></div>
+      <label class="f" style="display:flex;gap:8px;align-items:flex-start"><input id="bgAck" type="checkbox" style="margin-top:4px"><span>Saya sudah menulis ulang dengan kata-kata sendiri dan mencantumkan sumber bila perlu.</span></label></div>
+    <h3>Pratinjau</h3><div class="card" id="bgPv" style="line-height:1.7"></div>
+    <div class="sticky"><button class="btn ghost" id="bgSaveD" type="button">Simpan draft</button><button class="btn pri" id="bgSaveP" type="button">Terbitkan</button></div>
+    <p style="text-align:center"><button class="lnk" id="bgCancel" type="button">Kembali</button> · <button class="lnk" id="bgDel" type="button" hidden>Hapus</button></p>
+  </form>
+</section>
+
+<section id="v_arsip" hidden>
+  <div class="seg" data-g="konten"><button data-v="list" type="button">Event &amp; pendakian</button><button data-v="blog" type="button">Blog</button><button class="on" data-v="arsip" type="button">Arsip</button><button data-v="template" type="button">Template</button></div>
+  <div class="adm-hd"><div><h2>Arsip Blog</h2><p class="meta">Impor cadangan Blogger/Blogspot (.xml / .atom / .zip Takeout) langsung ke Supabase untuk tampil di <a class="lnk" href="https://gowithdme.com/arsip" target="_blank" rel="noopener">/arsip</a>.</p></div></div>
+  <div class="card">
+    <h3>Unggah cadangan Blogger</h3>
+    <label class="ar-drop" for="arFile"><b>Pilih berkas cadangan (.xml / .atom / .zip)</b><span id="arFileInfo">Ketuk untuk memilih. Ukuran 200 MB pun aman.</span></label>
+    <input class="sr" aria-label="Berkas cadangan Blogger" id="arFile" type="file" accept=".xml,.atom,.zip,application/xml,text/xml,application/zip">
+    <label class="f">Nama koleksi (niche arsip)<input id="arKoleksi" type="text" maxlength="80" value="ISIBLOGPINDAHANDATIBLOGSPOT"></label>
+    <div class="ar-opt">
+      <label><input type="checkbox" id="arLive" checked> Terbitkan langsung (tulisan berstatus draft di Blogger tetap draft)</label>
+      <label><input type="checkbox" id="arHal" checked> Sertakan halaman statis (About, Kontak, dst.)</label>
+      <label><input type="checkbox" id="arKom" checked> Sertakan komentar</label>
+    </div>
+    <div class="bar"><button class="btn pri" id="arGo" type="button">Mulai impor</button><button class="btn ghost" id="arStop" type="button" hidden>Hentikan</button></div>
+    <div id="arProg" hidden>
+      <div class="ar-row"><span id="arStat"></span><span id="arPct">0%</span></div>
+      <div class="ar-track"><div class="ar-fill" id="arBar"></div></div>
+      <div class="ar-log" id="arLog"></div>
+      <p class="meta">Jangan tutup tab selama impor berjalan. Data yang sudah masuk tidak akan ganda.</p>
+    </div>
+  </div>
+  <h3 class="sh">Koleksi tersimpan</h3>
+  <div id="arList"></div>
+</section>
+
+<section id="v_template" hidden>
+  <div class="adm-hd"><div><h2>Kelola Template</h2><p class="meta">Rilis versi baru GWM Magazine. Halaman template.gowithdme.com langsung ikut berubah.</p></div><button class="btn ghost sm" id="tpRefresh" type="button">Muat ulang</button></div>
+  <form class="card tp-form" id="tpForm"><h3 id="tpTitle">Rilis baru</h3>
+    <div class="tp-two"><label class="f"><span>Nomor versi</span><input id="tpVer" placeholder="v10.3" maxlength="20" required autocomplete="off"></label>
+    <label class="f"><span>Tanggal rilis</span><input id="tpDate" type="date" required></label></div>
+    <label class="f"><span>Changelog (satu perubahan per baris)</span><textarea id="tpLog" rows="5" maxlength="4000" required></textarea></label>
+    <label class="f"><span id="tpFileLbl">File template (.xml, maks 5 MB)</span><input id="tpFile" type="file" accept=".xml,application/xml,text/xml"></label>
+    <label class="tp-check"><input id="tpLatest" type="checkbox" checked> Jadikan versi terbaru</label>
+    <p class="meta" id="tpMsg" role="status"></p>
+    <div class="row"><button class="btn pri" id="tpSave" type="submit">Terbitkan</button><button class="btn ghost" id="tpCancel" type="button" hidden>Batal edit</button></div>
+  </form>
+  <div id="tpList"></div>
+</section>
+<section id="v_artis" hidden>
+  <div class="adm-hd"><div><h2>Artis</h2><p class="meta">Periksa edit teks, foto, dan laporan dari pengunjung artis.gowithdme.com. Setuju = langsung tayang dan tercatat di riwayat.</p></div><button class="btn ghost sm" id="arRefresh" type="button">Muat ulang</button></div>
+  <div class="card" id="arDraf"><h3>Draf profil dari Dea</h3><p class="meta">Dea mencari biodata artis di internet dan menyusun draf berbukti. Anda centang yang benar, lalu masuk ke antrean Edit teks di sini. Khusus Pemilik.</p><a class="btn sm" href="draf-artis.html">Buka Draf Dea</a></div>
+  <div class="seg ar-tabs" id="arTabs"><button class="on" data-tab="edit" type="button">Edit teks <small id="arNE">0</small></button><button data-tab="foto" type="button">Foto <small id="arNF">0</small></button><button data-tab="lap" type="button">Laporan <small id="arNL">0</small></button><button data-tab="riw" type="button">Riwayat</button></div>
+  <p class="meta" id="arMsg" role="status"></p>
+  <div id="artList"></div>
+</section>
+<section id="v_sponsor" hidden>
+  <div class="seg" data-g="tinjau"><button data-v="review" type="button">Pengajuan event <small class="tgR">0</small></button><button data-v="forum" type="button">Laporan komunitas <small class="tgF">0</small></button><button data-v="words" type="button">Filter kata ID</button><button class="on" data-v="sponsor" type="button">Lead sponsor</button><button data-v="iklan" type="button">Iklan &amp; lencana</button></div>
+  <div class="adm-hd"><div><h2>Lead Sponsor</h2><p class="meta">Permintaan dari halaman Promote: hubungi, catat pembayaran manual, lalu aktifkan Featured. Waktu menurut WIB.</p></div><button class="btn ghost sm" id="spRefresh" type="button">Muat ulang</button></div>
+  <div id="spStats"></div>
+  <div class="sp-tools"><div class="bar" id="spTabs" style="margin:0"></div>
+  <label class="f"><span>Cari (nama, event, kode, WA, kota, invoice)</span><input id="spQ" type="search" maxlength="80" autocomplete="off"></label></div>
+  <div id="spList"></div>
+</section>
+<section id="v_iklan" hidden>
+  <div class="seg" data-g="tinjau"><button data-v="review" type="button">Pengajuan event <small class="tgR">0</small></button><button data-v="forum" type="button">Laporan komunitas <small class="tgF">0</small></button><button data-v="words" type="button">Filter kata ID</button><button data-v="sponsor" type="button">Lead sponsor</button><button class="on" data-v="iklan" type="button">Iklan &amp; lencana</button></div>
+  <div class="adm-hd"><div><h2>Iklan &amp; Lencana</h2><p class="meta">Pasang lencana iklan di gowithdme.com. Ketuk kotak bernomor di peta untuk memilih tempatnya, isi teks dan jadwal, lalu simpan. Tampil di situs dalam ±5 menit. Selalu berlabel (Iklan/Sponsor/Partner/Promo).</p></div><div class="row"><button class="btn ghost sm" id="adRefresh" type="button">Muat ulang</button><button class="btn pri sm adm-ad-edit" id="adNew" type="button">+ Lencana baru</button></div></div>
+  <div id="adStats"></div>
+  <h3 class="ad-h">Peta penempatan</h3>
+  <div id="adMap"></div>
+  <div id="adSlotInfo"></div>
+  <div class="sp-tools"><div class="bar" id="adTabs" style="margin:0"></div></div>
+  <div id="adList"></div>
+  <dialog id="adDlg" class="adlg" aria-labelledby="adDlgT"><form id="adForm" method="dialog" class="adf" novalidate onsubmit="return false">
+    <h3 id="adDlgT">Lencana baru</h3>
+    <div class="adf-pv" id="adPv" aria-live="polite"></div>
+    <label class="f">Tempat pemasangan<select id="adSlot"></select></label><p class="meta" id="adSlotHint"></p>
+    <label class="f">Judul (maks. 60)<input id="adTitle" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="f">Teks pendukung (opsional, maks. 140)<textarea id="adBody" rows="2" maxlength="140"></textarea></label>
+    <label class="f">Tautan tujuan (harus https://)<input id="adUrl" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>
+    <div class="adf-2"><label class="f">Label<select id="adLabel"></select></label><label class="f">Bobot tayang: <output id="adWOut">5</output><input id="adWeight" type="range" min="1" max="10" value="5"></label></div>
+    <div class="f">Warna<div class="adf-tones" id="adTones" role="radiogroup" aria-label="Warna"></div></div>
+    <label class="f">Khusus kota (opsional; tulis seperti nama kota di situs, mis. Bandung)<input id="adCity" type="text" maxlength="60" placeholder="kosong = semua kota"></label>
+    <div class="adf-2"><label class="f">Tayang mulai<input id="adStart" type="date"></label><label class="f">Tayang sampai<input id="adEnd" type="date"></label></div>
+    <label class="sp-pay"><input id="adActive" type="checkbox" checked> Aktif (tayang sesuai jadwal)</label>
+    <p class="meta">Bobot: makin besar makin sering muncul bila satu tempat punya beberapa lencana.</p>
+    <p class="msg err" id="adErr" role="alert" hidden></p>
+    <div class="row"><button class="btn ghost sm" id="adCancel" type="button">Batal</button><button class="btn pri sm" id="adSave" type="button">Simpan</button></div>
+  </form></dialog>
+</section>
+<section id="v_stats" hidden>
+  <div class="adm-hd"><div><h2>Statistik Situs</h2><p class="meta">Pengunjung situs, pengguna terdaftar (OAuth &amp; email), serta sebaran konten. Tanggal menurut WIB.</p></div></div>
+  <div class="bar" id="stRange"><button class="tab" data-d="7" type="button">7 hari</button><button class="tab on" data-d="30" type="button">30 hari</button><button class="tab" data-d="90" type="button">90 hari</button></div>
+  <div class="seg" id="stTabs"><button class="on tab" data-t="visit" type="button">Pengunjung</button><button class="tab" data-t="users" type="button">Pengguna</button><button class="tab" data-t="content" type="button">Konten</button><button class="tab" data-t="browser" type="button">Browser</button><button class="tab" data-t="mod" type="button">Moderasi</button></div>
+  <div id="stBody"><p class="meta">Memuat…</p></div>
+</section>
+
+<section id="v_email" hidden>
+  <div class="adm-hd"><div><h2>Email</h2><p class="meta">Hanya Pemilik.</p></div></div>
+  <div id="mailBody"></div>
+</section>
+
+<section id="v_push" hidden>
+  <div class="adm-hd"><div><h2>Notifikasi Push</h2><p class="meta">Hanya Pemilik. Tes kirim ke akun sendiri, lihat langganan, dan bersihkan data uji. Tidak ada tombol yang mengirim ke pengguna lain.</p></div></div>
+  <div id="pushBody"><p class="meta">Memuat…</p></div>
+</section>
+<section id="v_ai" hidden>
+  <div class="adm-hd"><div><h2>AI (Dea)</h2><p class="meta">Pemakaian asisten di ai.gowithdme.com. Hanya Pemilik. Tab Percakapan menampilkan isi chat, nama, foto, kota, dan riwayat per orang; setiap pembukaan tercatat di log audit.</p></div></div>
+  <div class="seg" id="aiTabs"><button class="tab on" data-t="ringkas" type="button">Ringkasan</button><button class="tab" data-t="orang" type="button">Percakapan</button><button class="tab" data-t="tinjau" type="button">Tinjau jawaban</button><button class="tab" data-t="latih" type="button">Pelatihan</button><button class="tab" data-t="status" type="button">Status model</button></div>
+  <div class="bar" id="aiRange"><button class="tab" data-d="7" type="button">7 hari</button><button class="tab on" data-d="30" type="button">30 hari</button><button class="tab" data-d="90" type="button">90 hari</button></div>
+  <div id="aiBody"><p class="meta">Memuat…</p></div>
+</section>
+
+<section id="v_admins" hidden>
+  <div class="adm-hd"><div><h2>Admin &amp; Akses</h2><p class="meta">Tambah admin baru dan atur batas aksesnya. Hanya Pemilik yang bisa membuka halaman ini; batasan ditegakkan di database, bukan hanya disembunyikan di tampilan.</p></div></div>
+  <div class="card" id="stAdd" hidden>
+    <h3 id="stFormT">Tambah admin baru</h3>
+    <p class="meta">Akun harus sudah terdaftar di GoWithDME. Cari lewat email, lalu pilih peran atau centang izin satu per satu.</p>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label class="f" style="flex:1;min-width:200px;margin:0"><input id="stEmail" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="email akun yang akan dijadikan admin"></label><button class="btn pri sm" id="stFind" type="button">Cari akun</button></div>
+    <p class="meta" id="stFound"></p>
+    <div id="stBox" hidden>
+      <div class="meta">Akun: <b id="stWho"></b></div>
+      <label class="f">Peran<select id="stRole"></select></label>
+      <p class="meta" id="stRoleDesc"></p>
+      <div id="stPerms"></div>
+      <label class="f">Berlaku sampai (opsional, kosongkan = tanpa batas waktu)<input id="stExp" type="date"></label>
+      <label class="f">Catatan internal (opsional)<input id="stNote" type="text" maxlength="120" placeholder="mis. kontributor magang"></label>
+      <label class="st-p"><input id="stActive" type="checkbox" checked><span>Akun aktif</span></label>
+      <div class="row"><button class="btn pri" id="stSave" type="button">Simpan</button><button class="btn ghost" id="stCancel" type="button">Batal</button></div>
+    </div>
+    <p class="meta" id="stMsg" role="status"></p>
+  </div>
+  <h3 class="sh">Daftar admin</h3>
+  <div id="stList"></div>
+  <h3 class="sh">Riwayat perubahan akses</h3>
+  <div class="card" id="stAudit"></div>
+</section>
+
+<section id="v_form" hidden>
+  <div class="adm-hd"><div><h2 id="fTitle">Postingan baru</h2><p class="meta">Lengkapi detail di sebelah kiri dan cek pratinjau langsung di sebelah kanan.</p></div></div>
+  <div class="msg" id="rest" hidden>Ada isian yang belum disimpan. <button class="lnk" id="bRest" type="button">Pulihkan</button> · <button class="lnk" id="bDrop" type="button">Buang</button></div>
+  <form id="fEv"><div class="fgrid"><div>
+    <div class="kind"><button type="button" data-kind="konser"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Konser</button><button type="button" data-kind="naikgunung"><svg class="i" aria-hidden="true"><use href="#i-mtn"/></svg>Pendakian</button><button type="button" data-kind="pameran"><svg class="i" aria-hidden="true"><use href="#i-bag"/></svg>Pameran</button><button type="button" data-kind="festival"><svg class="i" aria-hidden="true"><use href="#i-party"/></svg>Festival</button><button type="button" data-kind="komedi"><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg>Komedi</button><button type="button" data-kind="seminar"><svg class="i" aria-hidden="true"><use href="#i-grad"/></svg>Seminar</button><button type="button" data-kind="meetup"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Meetup</button><button type="button" data-kind="lainnya"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Lainnya</button></div>
+    <fieldset class="fs"><legend>1. Poster</legend>
+      <label class="pv drop" id="pv" for="f_file">Tarik poster ke sini atau ketuk untuk memilih (JPG/PNG, otomatis dikecilkan)</label>
+      <input class="sr" id="f_file" type="file" accept="image/*">
+      <label class="f">atau tempel URL poster<input id="f_poster_url" type="url" placeholder="https://contoh.com/poster.jpg"></label>
+    </fieldset>
+    <fieldset class="fs"><legend>2. Info utama</legend>
+      <label class="f">Judul <i class="req">wajib</i><input id="f_title" type="text" maxlength="120" placeholder="contoh: Festival Musik Dago" required></label>
+      <div class="g2">
+        <label class="f">Kota <i class="req">wajib</i><select id="f_city_id" required></select></label>
+        <label class="f">Harga<input id="f_price_label" type="text" placeholder="Gratis / Mulai Rp75 rb"></label>
+        <label class="f">Tanggal mulai <i class="req">wajib</i><input id="f_event_date" type="date" required></label>
+        <label class="f">Tanggal selesai<input id="f_end_date" type="date"></label>
+      </div>
+      <label class="f" id="lVenue">Lokasi / venue<input id="f_venue" type="text" placeholder="Nama tempat"></label>
+      <label class="f">Penyelenggara <i class="req">wajib saat terbit</i><input id="f_organizer" type="text" maxlength="80" placeholder="Nama promotor / komunitas. Perorangan: tulis Perorangan"></label>
+    </fieldset>
+    <fieldset class="fs" data-for="konser"><legend>3. Detail konser</legend>
+      <label class="f">Genre<select id="f_genre"><option value="">Pilih genre</option><option>Pop</option><option>Rock</option><option>Indie</option><option>EDM</option><option>Hip-hop</option><option>Dangdut</option><option>Jazz</option><option>Festival campuran</option><option>Lainnya</option></select></label>
+      <label class="f">Line-up<textarea id="f_lineup" placeholder="Pisahkan dengan koma: Band A, Band B"></textarea></label>
+    </fieldset>
+    <fieldset class="fs" data-for="naikgunung" hidden><legend>3. Detail pendakian</legend>
+      <label class="f">Nama gunung<input id="f_mountain" type="text" maxlength="80" placeholder="ketik untuk mencari, contoh: Gunung Papandayan"></label>
+      <div class="g2">
+        <label class="f">Ketinggian (mdpl)<input id="f_altitude_mdpl" type="number" min="0" inputmode="numeric" placeholder="2665"></label>
+        <label class="f">Kesulitan<select id="f_difficulty"><option value="">Pilih</option><option value="pemula">Pemula</option><option value="menengah">Menengah</option><option value="sulit">Sulit</option></select></label>
+      </div>
+      <label class="f">Durasi<input id="f_duration" type="text" placeholder="contoh: 2 hari 1 malam"></label>
+      <label class="f">Kuota peserta<input id="f_quota" type="number" min="1" max="500" inputmode="numeric"></label>
+      <label class="f">WhatsApp penyelenggara (tampil publik)<input id="f_contact_wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+    </fieldset>
+    <fieldset class="fs"><legend>4. Deskripsi &amp; sumber</legend>
+      <label class="f">Deskripsi <i class="cc" id="ccDesc">0</i><textarea id="f_description" placeholder="Ringkasan, syarat, fasilitas, info penting"></textarea></label>
+      <label class="f">Link tiket / pendaftaran<input id="f_ticket_url" type="url" placeholder="https://…"></label>
+      <label class="f">Label sponsor (opsional)<input id="f_sponsor_label" type="text" placeholder="Partner resmi / Disponsori" maxlength="40"></label>
+      <label class="f">Featured sampai<input id="f_featured_until" type="date"></label>
+      <label class="f" style="display:flex;align-items:center;gap:8px"><input id="f_is_featured" type="checkbox" style="width:auto"> Tampilkan sebagai Featured / Disorot</label>
+      <label class="f">Boost score (0–100)<input id="f_boost_score" type="number" min="0" max="100" value="0"></label>
+      <label class="f">Akun IG sumber<input id="f_source_ig" type="text" placeholder="@akunresmi"></label>
+    </fieldset>
+  </div>
+  <aside class="prev"><h3>Pratinjau di situs</h3><div id="pvCard"></div><h3 style="margin-top:14px">Kelengkapan <span id="pvPct"></span></h3><ul class="ck" id="ck"></ul></aside></div>
+  <div class="sticky"><button class="btn ghost" data-save="draft" type="submit">Simpan draft</button><button class="btn pri" data-save="published" type="submit">Terbitkan</button></div>
+  <p style="text-align:center"><button class="lnk" id="bCancel" type="button">Batal</button></p>
+  </form>
+</section>
+</main>
+</div>
+</div>
+
+<button class="fab" id="fab" data-v="form" type="button" aria-label="Buat baru" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat</button>
+<nav class="bnav" id="bnav" hidden aria-label="Menu admin">
+  <button data-v="dash" class="on" type="button"><i><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></i><span>Beranda</span></button>
+  <button data-v="review" data-g="review,forum,words,sponsor,iklan" type="button"><i><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></i><span>Tinjau</span><b class="dot" id="bTinjau" hidden></b><b class="dot" id="bPend" hidden></b><b class="dot" id="bFrep" hidden></b></button>
+  <button data-v="list" data-g="list,blog,arsip,template,artis" type="button"><i><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></i><span>Konten</span></button>
+  <button data-v="stats" type="button"><i><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></i><span>Statistik</span></button>
+  <button data-v="form" type="button"><i><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></i><span>Buat</span></button>
+</nav>
+<div class="av-menu" id="avMenu" hidden><button type="button" id="avPick">Ganti foto</button><button type="button" id="avDel" hidden>Hapus foto</button></div>
+<input type="file" id="avFile" accept="image/*" hidden>
+<dialog class="av-dlg adm-dlg" id="avDlg" aria-labelledby="avTitle"><h3 id="avTitle">Atur posisi foto</h3>
+<div class="av-stage" id="avStage" tabindex="0" aria-label="Pratinjau foto. Geser dengan jari atau tombol panah."><canvas id="avCv" width="256" height="256"></canvas></div>
+<p>Geser foto untuk mengatur posisi.</p><label>Perbesar<input type="range" id="avZoom" min="1" max="4" step="0.01" value="1"></label>
+<div class="row"><button class="btn ghost" type="button" id="avCancel">Batal</button><button class="btn" type="button" id="avSave">Simpan foto</button></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/config.js"></script><script src="js/supa.js?v=5"></script><script src="js/rbac-core.js?v=email1"></script><script src="js/admin-access.js?v=email1"></script><script src="js/word-filter.js"></script><script src="js/gunung-data.js"></script><script src="js/admin-complete.js"></script><script src="js/admin-motion.js"></script><script src="js/admin.js?v=email1"></script><script src="js/admin-ux.js"></script><script src="js/admin-poster-extra.js"></script><script src="js/admin-kota.js"></script><script src="js/admin-forum.js"></script><script src="js/admin-orisinal.js"></script><script src="js/admin-blog.js"></script><script src="js/arsip-san.js"></script><script src="js/admin-arsip.js"></script><script src="js/admin-moderasi.js"></script><script src="js/admin-stats.js"></script><script src="js/admin-words.js"></script><script src="js/monetize-core.js"></script><script src="js/ads-core.js"></script><script src="js/admin-ads.js"></script><script src="js/admin-sponsor.js"></script><script src="js/ai-core.js"></script><script src="js/push-stats-core.js?v=1"></script><script src="js/admin-push.js?v=2"></script><script src="js/admin-ai.js?v=20261130a"></script><script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.1.0/dist/bundle/index.umd.min.js"></script><script>window.SimpleWebAuthnBrowser||document.write('<script src="https://unpkg.com/@simplewebauthn/browser@13.1.0/dist/bundle/index.umd.min.js"><\/script>')</script><script src="js/admin-passkey.js?v=6"></script><script src="js/admin-login.js?v=6"></script><script src="js/admin-chat.js?v=20261130"></script><script src="js/admin-ui.js?v=20261129"></script><script src="js/admin-mobile.js"></script><script src="js/admin-quick.js"></script><script src="js/admin-avatar.js"></script>
+<script src="js/admin-template.js"></script>
+<script src="js/artis-diff.js?v=1"></script>
+<script src="js/artis-batch.js?v=1"></script>
+<script src="js/admin-artis.js?v=7"></script><script src="js/link-cek.js?v=2"></script><script src="js/draf-info.js?v=2"></script>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/admin-email.js?v=1"></script>
+<script src="js/admin-mail.js?v=1"></script>
+<script src="js/artis-lengkap.js?v=1"></script>
+<script src="js/admin-ekspor.js?v=1"></script>
+<script src="js/admin-riwayat.js?v=1"></script>
+<script src="js/pwa.js"></script>
+</body></html>
