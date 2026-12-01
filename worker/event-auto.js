@@ -156,7 +156,7 @@ export function sameEvent(a, b) {
 export const cariDuplikat = (list, ev) => (list || []).find((x) => sameEvent(x, ev)) || null;
 
 /* ---------- halaman sumber: JSON-LD Event + gambar ---------- */
-const abs = (u, base) => { if (!u || typeof u !== 'string') return ''; try { const x = new URL(u, base); return x.protocol === 'https:' && x.href.length < 1000 ? x.href : ''; } catch (e) { return ''; } };
+export const abs = (u, base) => { if (!u || typeof u !== 'string') return ''; try { const x = new URL(u, base); return x.protocol === 'https:' && x.href.length < 1000 ? x.href : ''; } catch (e) { return ''; } };
 const pickStr = (v) => (Array.isArray(v) ? pickStr(v[0]) : v && typeof v === 'object' ? (v.url || v.name || '') : v == null ? '' : String(v));
 export function ldEvents(html, base) {
   const out = [];
@@ -180,7 +180,7 @@ export function ldEvents(html, base) {
   while ((m = re.exec(html))) { try { walk(JSON.parse(m[1].trim())); } catch (e) { /* JSON-LD rusak: abaikan */ } }
   return out;
 }
-const meta = (html, prop) => { const m = new RegExp('<meta[^>]+(?:property|name)=["\']' + prop + '["\'][^>]*>', 'i').exec(html), c = m && /content=["']([^"']+)["']/i.exec(m[0]); return c ? c[1].replace(/&amp;/g, '&') : ''; };
+export const meta = (html, prop) => { const m = new RegExp('<meta[^>]+(?:property|name)=["\']' + prop + '["\'][^>]*>', 'i').exec(html), c = m && /content=["']([^"']+)["']/i.exec(m[0]); return c ? c[1].replace(/&amp;/g, '&') : ''; };
 export function htmlText(html, max) {
   return String(html || '').replace(/<(script|style|noscript|svg|nav|footer|header)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#\d+;|&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
@@ -199,7 +199,7 @@ export async function safeGet(url, f = fetch, o = {}) {
     if (t.protocol !== 'https:' || blockedHost(t.hostname)) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), o.ms || 6000);
     try {
-      const r = await f(t.href, { redirect: 'manual', signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GoWithDME-Dea/1.0; +https://gowithdme.com)', Accept: o.accept || 'text/html,application/xhtml+xml' } });
+      const r = await f(t.href, { redirect: 'manual', signal: ctl.signal, headers: { 'User-Agent': o.ua || 'Mozilla/5.0 (compatible; GoWithDME-Dea/1.0; +https://gowithdme.com)', Accept: o.accept || 'text/html,application/xhtml+xml' } });
       if (r.status >= 300 && r.status < 400) { const loc = r.headers.get('location'); if (!loc) return null; u = new URL(loc, t.href).href; continue; }
       if (!r.ok) return null;
       const type = String(r.headers.get('content-type') || '').toLowerCase();
@@ -210,7 +210,7 @@ export async function safeGet(url, f = fetch, o = {}) {
   }
   return null;
 }
-const decode = (buf) => new TextDecoder('utf-8', { fatal: false }).decode(buf);
+export const decode = (buf) => new TextDecoder('utf-8', { fatal: false }).decode(buf);
 
 /* ---------- pencarian ---------- */
 export function buatQuery(today, kota, existing) {
