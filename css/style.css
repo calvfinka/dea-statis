@@ -788,3 +788,6 @@ span.tk { display: inline-block; }
 .h-badge { width: min(100%, 400px); justify-content: center; }
 .h-badge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .tk { transition: none; } .tk.out { transform: none; } }
+.tk.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--hp, currentColor); animation: tk-caret 1s steps(1) infinite; }
+@keyframes tk-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tk.typing::after { animation: none; } }

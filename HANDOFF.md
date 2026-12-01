@@ -6,7 +6,7 @@ Dea AI (ai.gowithdme.com) bergaya Felo.ai. Branding pink #EC4899 + ungu, Plus Ja
 ## Stack dan deploy
 Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis deploy Pages `dea-web` (index.html, css/, js/, assets/) dan Worker `dme-ai` (worker/). Login, riwayat, dan data belajar di Supabase (proyek sama dengan gowithdme.com). Tidak ada build/npm untuk situs.
 
-Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.css v15, app.js v13, auth.js v10, thread.js v14, home.js v11 (lihat berkas untuk angka pasti).
+Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.css v16, app.js v13, auth.js v10, thread.js v14, home.js v12 (lihat berkas untuk angka pasti).
 
 ## Status
 | Tahap | Isi | Status |
@@ -26,7 +26,7 @@ Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.cs
 | 13a | Tombol 👍/👎 di bawah jawaban | di kode: `js/thread.js` (tombol + menu alasan), `js/auth.js` `cloud.rate` → rpc `rate_message`, `js/app.js` menaruh `data-mid`. Hanya akun login. Butuh `learning.sql` + `privasi_v5.sql` di Supabase. Diuji headless dengan Supabase di-stub; belum diuji di produksi |
 | kredit | Logo + nama GoWithDME ("Dibuat oleh" di footer home, "Bagian dari" di sidebar home dan panel riwayat chat) | di kode (index.html + css). Logo digambar ulang dari screenshot (kotak hijau, G gelap, garis oranye); ganti bila pemilik kirim SVG asli. Dilaporkan sudah di-push |
 | 13b | Alat tinjau 👍/👎: `supabase/tinjau.sql` | diuji di Postgres 16 lokal (muat 2x, alur 👍/👎, izin). BELUM dijalankan di Supabase asli. ZIP `dea-tahap13b.zip` dikirim, belum dikonfirmasi di-push |
-| 13c | Teks bergantian di halaman awal (`js/home.js`) | sapaan (Hai/waktu/Halo), kalimat pembuka, petunjuk Dea Agent (ketuk = isi contoh pertanyaan + atur mode). Berhenti saat mengetik/disorot/tab tersembunyi; diam bila reduced-motion. Diuji headless lebar 360px; belum dilihat di HP asli. ZIP `dea-tahap13c.zip` dikirim, belum dikonfirmasi di-push |
+| 13c | Teks bergantian di halaman awal (`js/home.js`) | sapaan (Hai/waktu/Halo), kalimat pembuka, petunjuk Dea Agent (ketuk = isi contoh pertanyaan + atur mode). Kalimat pembuka memakai efek mengetik (typewriter) + kursor; sapaan dan petunjuk memudar. Berhenti saat mengetik/disorot (hanya perangkat berkursor)/tab tersembunyi. Gerak dikurangi (Samsung "Hapus animasi"): tetap bergilir tapi langsung ganti tanpa animasi. Perbaikan 1 Des: versi pertama sempat diam total di HP pemilik (reduced-motion mematikan semuanya, hover menempel di layar sentuh). Diuji headless: normal, reduced-motion, layar sentuh. ZIP `dea-tahap13c.zip` dikirim, belum dikonfirmasi di-push |
 
 ## Yang perlu dilakukan pemilik / dicek lebih dulu
 1. Pastikan 13b dan 13c sudah di-push (`git log --oneline | head`).

@@ -135,7 +135,7 @@
      Isi hanya hal yang benar-benar bisa dilakukan Dea; teks awal di HTML tetap jadi cadangan tanpa JS. */
   var tkLead = $("tk-lead"), tkSub = $("tk-sub"), tkHint = $("tk-hint");
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (tkLead && tkSub && tkHint && !reduce) {
+  if (tkLead && tkSub && tkHint) { // gerak dikurangi: tetap bergilir, tapi langsung ganti tanpa animasi
     var loggedIn = function () { return !!(window.DeaAuth && window.DeaAuth.user); };
     var hour = function () { return new Date().getHours(); };
     function waktu() { var h = hour(); return h < 4 ? "Malam" : h < 11 ? "Pagi" : h < 15 ? "Siang" : h < 18 ? "Sore" : "Malam"; }
@@ -163,24 +163,36 @@
     }
     var tkHold = false;
     [tkLead, tkSub, tkHint].forEach(function (n) {
-      n.addEventListener("mouseenter", function () { tkHold = true; });
-      n.addEventListener("mouseleave", function () { tkHold = false; });
-      n.addEventListener("focusin", function () { tkHold = true; });
+      // hanya untuk perangkat dengan kursor; di layar sentuh "hover" menempel setelah diketuk dan akan menghentikan teks selamanya
+      if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+        n.addEventListener("mouseenter", function () { tkHold = true; });
+        n.addEventListener("mouseleave", function () { tkHold = false; });
+      }
     });
-    function swap(node, text, after) {
+    // type = efek mengetik (typewriter) dengan kursor berkedip; selain itu memudar. Gerak dikurangi: langsung ganti.
+    function swap(node, text, after, type) {
       if (node.textContent === text) return;
+      if (reduce) { node.textContent = text; if (after) after(); return; }
       node.classList.add("out");
-      setTimeout(function () { node.textContent = text; node.classList.remove("out"); if (after) after(); }, 260);
+      setTimeout(function () {
+        node.classList.remove("out");
+        if (!type) { node.textContent = text; if (after) after(); return; }
+        var i = 0; node.textContent = ""; node.classList.add("typing");
+        var t = setInterval(function () {
+          i++; node.textContent = text.slice(0, i);
+          if (i >= text.length) { clearInterval(t); node.classList.remove("typing"); if (after) after(); }
+        }, 30);
+      }, 260);
     }
-    function ticker(node, items, every, start) {
+    function ticker(node, items, every, start, type) {
       var i = 0;
       setTimeout(function loop() {
-        if (!paused()) { var list = items(); i = (i + 1) % list.length; var it = list[i]; swap(node, typeof it === "string" ? it : it.t, typeof it === "string" ? null : function () { hintNow = it; }); }
+        if (!paused()) { var list = items(); i = (i + 1) % list.length; var it = list[i]; swap(node, typeof it === "string" ? it : it.t, typeof it === "string" ? null : function () { hintNow = it; }, type); }
         setTimeout(loop, every);
       }, start);
     }
     ticker(tkLead, leads, 9000, 5000);
-    ticker(tkSub, subs, 5500, 3500);
+    ticker(tkSub, subs, 6500, 3500, true);
     ticker(tkHint, function () { return HINTS; }, 7000, 6000);
     // Dea Agent: bila petunjuk yang tampil adalah contoh pertanyaan, ketukan mengisinya ke kotak ketik (mode ikut menyesuaikan)
     $("h-agent").addEventListener("click", function () {
