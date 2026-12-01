@@ -33,7 +33,10 @@ export function buildSearchQuery(history, today) {
 
 /* searchInternet(query, env) -> { ok:true, provider, answer, results:[{title,url,snippet}], sites:[host] } | { ok:false, reason, status?, provider? } */
 export async function searchInternet(query, env, o = {}) {
-  const doms = Array.isArray(o.domains) ? o.domains.filter((d) => /^[a-z0-9.-]+$/i.test(d)).slice(0, 4) : [], max = Math.min(Math.max(o.max | 0 || 5, 1), 10);
+  /* Pertanyaan tentang GoWithDME sendiri dikunci ke domain resmi, supaya tidak nyasar ke GoFundMe, lirik lagu, dsb. */
+  const BRAND = /gowithdme/i.test(String(query || ''));
+  const BRAND_DOMAINS = ['gowithdme.com', 'search.gowithdme.com', 'blog.gowithdme.com', 'docs.gowithdme.com'];
+  const doms = Array.isArray(o.domains) ? o.domains.filter((d) => /^[a-z0-9.-]+$/i.test(d)).slice(0, 4) : (BRAND ? BRAND_DOMAINS : []), max = Math.min(Math.max(o.max | 0 || 5, 1), 10);
   /* Serper tidak punya filter domain: pakai operator site:. Tavily memakai include_domains. */
   const q = clip(doms.length && providerOf(env) === 'serper' ? (doms.length > 1 ? '(' + doms.map((d) => 'site:' + d).join(' OR ') + ') ' : 'site:' + doms[0] + ' ') + query : query, 220);
   const provider = providerOf(env);

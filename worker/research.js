@@ -34,6 +34,13 @@ export async function researchSearch(topic, env, today) {
     }
   }
   if (!results.length) return { ok: false, reason: (all[0] && all[0].reason) || 'empty', results: [] };
+  /* Saring sumber yang tidak nyambung: minimal satu kata kunci topik (>=4 huruf) harus ada di judul, cuplikan, atau alamat.
+     Kalau penyaringan mengosongkan semuanya, pakai daftar asli (jangan sampai riset jadi kosong). */
+  const keys = String(topic || '').toLowerCase().replace(/[^a-z0-9\s.]/g, ' ').split(/\s+/).map((w) => w.replace(/\.(com|id|co|net|org)$/, '')).filter((w) => w.length >= 4);
+  if (keys.length) {
+    const rel = results.filter((r) => { const t = (r.title + ' ' + r.snippet + ' ' + r.url).toLowerCase(); return keys.some((k) => t.includes(k)); });
+    if (rel.length) { results.length = 0; rel.forEach((r) => results.push(r)); }
+  }
   const sites = [];
   results.forEach((r) => { try { const h = new URL(r.url).hostname.replace(/^www\./, ''); if (!sites.includes(h)) sites.push(h); } catch (e) {} });
   return { ok: true, answer: '', results, sites: sites.slice(0, 3) };
