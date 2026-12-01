@@ -49,9 +49,10 @@ tests/           chatlog.test.mjs
 
 | | Tamu (publik) | Login (user) |
 |---|---|---|
-| Jatah per hari (reset 00.00 WIB) | 40 | 200 |
+| Jatah per hari (reset 00.00 WIB) | 20 | 100 |
 | Permintaan per menit | 10 | 20 |
 
+Khusus akun login: Deep Research dan lampiran PDF (ditegakkan di Worker; tamu mendapat ajakan masuk, jatah tidak terpotong).
 Biaya: chat 1, buka tab Image/Video 1, Deep Research 3, foto/PDF 3. Tamu dihitung per alamat IP, user per akun.
 Ubah lewat `QUOTA_GUEST`, `QUOTA_USER`, `BURST_GUEST`, `BURST_USER` di `worker/wrangler.toml` (hapus tanda `#`), lalu push.
 

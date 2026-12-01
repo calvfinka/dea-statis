@@ -17,6 +17,8 @@ Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis 
 | 7 | Tombol + | foto terlihat jalan; PDF belum dikonfirmasi |
 | 8 | Sumber tersimpan di akun | sudah dipasang, belum diverifikasi |
 | 9 | Perapian | sudah dipasang, belum diverifikasi |
+| 10 | Batas tamu vs user | selesai di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login); belum diuji di produksi |
+| 11 | Sisa jatah di layar | selesai di kode (js/quota.js); belum diuji di produksi |
 
 ## Tahap berikutnya (satu per satu)
 

@@ -33,8 +33,17 @@ const num = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
 export function limitsFor(kind, env) {
   env = env || {};
   return kind === 'user'
-    ? { burst: num(env.BURST_USER, 20), dayMax: num(env.QUOTA_USER, 200) }
-    : { burst: num(env.BURST_GUEST, 10), dayMax: num(env.QUOTA_GUEST, 40) };
+    ? { burst: num(env.BURST_USER, 20), dayMax: num(env.QUOTA_USER, 100) }
+    : { burst: num(env.BURST_GUEST, 10), dayMax: num(env.QUOTA_GUEST, 20) };
+}
+
+/* Fitur khusus akun login (Tahap 10): Deep Research dan lampiran PDF. Penegakan di Worker, bukan hanya menyembunyikan tombol.
+   Mengembalikan pesan ramah untuk tamu, atau '' bila boleh lanjut. Chat biasa dan foto tetap terbuka untuk tamu. */
+export function loginOnly(kind, wantsResearch, hasPdf) {
+  if (kind === 'user') return '';
+  if (wantsResearch) return 'Deep Research khusus akun login ya. Masuk dulu (gratis), nanti kamu bisa riset mendalam dengan jatah lebih besar. Chat biasa tetap bisa tanpa login.';
+  if (hasPdf) return 'Lampiran PDF khusus akun login ya. Masuk dulu (gratis), atau tempel teksnya langsung ke chat. Foto dan chat biasa tetap bisa tanpa login.';
+  return '';
 }
 
 /* ---------- Alamat IP ---------- */

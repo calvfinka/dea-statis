@@ -146,7 +146,7 @@
       if (window.DeaQuota) window.DeaQuota.read(res);
       if (!res.ok) {
         // 429 (jatah/menit) dan 400 (pesan terlalu panjang) membawa pesan ramah dari Worker
-        if (res.status === 429 || res.status === 400 || res.status === 413) {
+        if (res.status === 429 || res.status === 400 || res.status === 413 || res.status === 403) {
           try { const d = await res.json(); if (d && d.message) return String(d.message); } catch (e) {}
         }
         return "";
