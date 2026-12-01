@@ -318,10 +318,7 @@
     var b = e.target.closest("button[data-act]"); if (!b) return;
     closeMenus();
     var act = b.getAttribute("data-act");
-    if (act === "docs") toast("Save to Dea Docs segera hadir.");
-    else if (act === "drive") toast("Save to Google Drive segera hadir.");
-    else if (act === "notion") toast("Save to Notion segera hadir.");
-    else if (act === "download") {
+    if (act === "download") {
       var c = chat(); if (!th.querySelector(".thread-inner > .msg")) { toast("Thread masih kosong."); return; }
       save("dea-thread.md", "# " + ((c && c.title) || "Obrolan Dea") + "\n\n" + threadText(true), "text/markdown");
     } else if (act === "delete") {

@@ -44,16 +44,15 @@
   }
   function paintHist() {
     var box = $("h-hist");
-    var list = chats().filter(function (c) { return c.msgs && c.msgs.length; }).slice(0, 5);
+    var list = chats().filter(function (c) { return (c.msgs && c.msgs.length) || c.cloud; }).slice(0, 5);
     box.innerHTML = "";
     if (!list.length) { var p = document.createElement("p"); p.textContent = "Belum ada obrolan."; box.appendChild(p); return; }
     list.forEach(function (c) {
       var b = document.createElement("button");
       b.type = "button"; b.textContent = c.title || "Obrolan"; b.title = c.title || "";
       b.addEventListener("click", function () {
-        var btns = document.querySelectorAll("#history .hist .open");
-        var all = chats(); var idx = all.findIndex(function (x) { return x.id === c.id; });
-        if (btns[idx]) btns[idx].click();
+        var row = document.querySelector('#history .hist[data-id="' + c.id + '"] .open');
+        if (row) row.click();
         closeDrawerIfNarrow();
       });
       box.appendChild(b);

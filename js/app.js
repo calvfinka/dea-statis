@@ -357,9 +357,11 @@
     thread.scrollTop = thread.scrollHeight;
     const hist = $("history");
     hist.innerHTML = "";
-    if (!state.chats.length) hist.appendChild(el("p", "fine", signedIn() ? "Belum ada riwayat. Percakapan tersimpan di akunmu." : "Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun."));
-    state.chats.forEach((c) => {
+    const shown = state.chats.filter((c) => c.msgs.length || c.cloud);
+    if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? "Belum ada riwayat. Percakapan tersimpan di akunmu." : "Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun."));
+    shown.forEach((c) => {
       const row = el("div", "hist" + (c.id === state.activeId ? " on" : ""));
+      row.setAttribute("data-id", c.id);
       const open = document.createElement("button");
       open.type = "button";
       open.className = "open";
@@ -582,9 +584,15 @@
   $("demo-form").addEventListener("submit", (e) => { e.preventDefault(); send($("demo-input").value); });
   $("chat-form").addEventListener("submit", (e) => { e.preventDefault(); send($("chat-input").value); });
   $("new-chat").addEventListener("click", () => {
-    const chat = { id: uid(), title: "Obrolan baru", persona: state.persona, mode: state.mode, msgs: [], updated: Date.now() };
-    state.chats.unshift(chat);
-    state.activeId = chat.id;
+    const cur = active();
+    if (cur && !cur.msgs.length && !cur.cloud) {
+      cur.persona = state.persona; cur.mode = state.mode;
+    } else {
+      state.chats = state.chats.filter((c) => c.msgs.length || c.cloud);
+      const chat = { id: uid(), title: "Obrolan baru", persona: state.persona, mode: state.mode, msgs: [], updated: Date.now() };
+      state.chats.unshift(chat);
+      state.activeId = chat.id;
+    }
     save();
     closeRail();
     show("chat");
