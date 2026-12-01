@@ -154,5 +154,4 @@ Bila chat tidak muncul di admin, cari `CHAT_LOG_FAIL` di Cloudflare > dme-ai > O
 
 ## Jangan dijalankan
 
-- `dea-patch-stream/apply.sh`: itu versi lama. Menjalankannya menimpa `worker/worker.js` dan `js/app.js` sehingga pencatat chat, Grok, dan persona saat ini hilang.
 - `PATCH-worker-chat-log.md` dari repo admin: cara lama, sudah digantikan `worker/chatlog.js`. Bila dipasang juga, chat tercatat dua kali.

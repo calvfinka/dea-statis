@@ -19,9 +19,10 @@ Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.cs
 | 7 | Tombol + | foto terlihat jalan; PDF belum dikonfirmasi |
 | 8 | Sumber tersimpan di akun | dipasang; butuh `supabase/sumber.sql`; belum diverifikasi |
 | 9 | Perapian | dipasang, belum diverifikasi |
-| 10 | Batas tamu vs user | di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login); belum diuji di produksi |
-| 11 | Sisa jatah di layar | di kode (`js/quota.js`); belum diuji di produksi |
-| 12, 14 | (tidak tercatat di sini) | lihat `git log`; jangan diasumsikan selesai atau tidak |
+| 10 | Batas tamu vs user | di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login). Terlihat jalan di HP pemilik 1 Des: tamu ditolak untuk Deep Research dengan ajakan masuk. Batas harian dan gerbang PDF diuji otomatis (Node, Worker tiruan), belum di produksi |
+| 11 | Sisa jatah di layar | di kode (`js/quota.js`, juga dipanggil dari `app.js` dan tab Image/Video di `thread.js`). Terlihat jalan di HP pemilik (98 dari 100, turun 3 setelah riset). Angka tidak disimpan di perangkat (menghindari angka basi saat ganti tamu/login) |
+| 12 | Tes dan bereskan | diuji otomatis di browser tanpa kepala (360px, Worker tiruan): sisa jatah, tab Image, 👍/👎 terender, riwayat tanpa obrolan kosong, gagal lalu Coba lagi, tanpa galat JS. BELUM dikonfirmasi pemilik: Simpan PDF, lampiran PDF sungguhan, tab Video asli, kartu sumber dibuka ulang dari History |
+| 14 | (tidak tercatat di sini) | lihat `git log`; jangan diasumsikan selesai atau tidak |
 | 15 | Label Indonesia, header ringkas di HP, judul 2 baris, status "lagi mengetik/lama", tombol Coba lagi; banner izin catat obrolan ikut tema gelap | sudah di-push pemilik (commit "tahap 15" dan "banner izin ikut tema gelap") |
 | 13a | Tombol 👍/👎 di bawah jawaban | di kode: `js/thread.js` (tombol + menu alasan), `js/auth.js` `cloud.rate` → rpc `rate_message`, `js/app.js` menaruh `data-mid`. Hanya akun login. Butuh `learning.sql` + `privasi_v5.sql` di Supabase. Diuji headless dengan Supabase di-stub; belum diuji di produksi |
 | kredit | Logo + nama GoWithDME ("Dibuat oleh" di footer home, "Bagian dari" di sidebar home dan panel riwayat chat) | di kode (index.html + css). Logo digambar ulang dari screenshot (kotak hijau, G gelap, garis oranye); ganti bila pemilik kirim SVG asli. Dilaporkan sudah di-push |
@@ -50,11 +51,11 @@ Detail di `docs/PEMBELAJARAN.md`. Jalur few-shot Worker ada di `worker/worker.js
 Urut kegunaan. Tanyakan pemilik mau yang mana; kerjakan satu per satu.
 2. **Riwayat di akun**: sekarang hanya 20 chat terakhir (`auth.js` `cloud.list`, limit 100 pesan per chat). Tambah pencarian riwayat, ganti nama chat, sematkan chat.
 3. **Bagikan jawaban lewat tautan publik**: sekarang hanya salin / Web Share. Perlu tabel Supabase kecil + RLS yang hati-hati (jangan bocorkan id pengguna).
-4. **Kualitas sumber**: penyaring tanggal dan domain di `worker/search.js` (sumber kadang tidak nyambung atau beda tanggal).
+4. **Kualitas sumber**: sebagian sudah: pertanyaan berisi "gowithdme" dikunci ke domain resmi (`worker/search.js`) dan Deep Research membuang sumber tanpa kata kunci topik (`worker/research.js`). Yang belum: penyaring tanggal.
 5. **Deep Research membaca halaman penuh**: sekarang hanya cuplikan; `worker/browse.js` sudah ada tapi belum dipakai untuk ini (butuh `BROWSER_LOG_SECRET`).
 6. **Slide jadi .pptx** (sekarang PDF/HTML, disusun di perangkat lewat `thread.js` `openDeck`).
-7. **Tahap 12, tes dan bereskan**: Simpan PDF, tab Image, lampiran PDF, kartu sumber dari akun, terang/gelap, tamu vs login, banner izin catat obrolan.
-8. **Perapian repo**: hapus `dea-patch-stream/`, `*.bak-chatlog`; pertimbangkan `*.zip` di `.gitignore` (ZIP kiriman menumpuk di folder Codespace, hanya file yang di-`git add` yang ikut push). Hapus Project Pages lama `dea-statis` setelah yakin.
+7. **Tahap 12, sisa uji oleh pemilik**: Simpan PDF, lampiran PDF, tab Video, kartu sumber dari History, banner izin catat obrolan (tutup dulu dengan Tidak/Boleh; banner menutupi kolom chat sampai dijawab).
+8. **Perapian repo**: `*.zip` sudah di `.gitignore`. Sisa lama (`dea-patch-stream/`, `*.bak-chatlog`, `apply-chatlog.mjs`) dihapus lewat `git rm` (lihat langkah di sesi 1 Des). Hapus Project Pages lama `dea-statis` setelah yakin.
 9. (Perlu repo admin) Tampilan tinjau 👍/👎 di panel admin; sekarang tinjauan lewat SQL Editor.
 
 ## Hal yang diketahui
@@ -63,7 +64,7 @@ Urut kegunaan. Tanyakan pemilik mau yang mana; kerjakan satu per satu.
 - Lampiran hanya dibaca pada pesan itu.
 - Penilaian 👍/👎 gagal bila jawaban belum tersimpan di akun (chat tamu, atau chat dibuat sebelum login): toast menjelaskannya. Tamu tidak bisa menilai.
 - `scrub_pii` (privasi_v5) menyamarkan email/telepon/angka panjang/tautan/@akun; `rate_message` versi privasi_v5 tidak menyimpan obrolan berisi sinyal usia <18 atau krisis. Penilaian yang belum disetujui dihapus otomatis setelah 90 hari.
-- File *.bak-chatlog dan dea-patch-stream/ adalah sisa lama. Jangan jalankan apply.sh.
+- Sisa lama (`dea-patch-stream/`, `*.bak-chatlog`, `apply-chatlog.mjs`) sudah dihapus bila langkah perapian 1 Des dijalankan; jika masih ada, jangan dijalankan.
 - Logo kredit adalah gambar ulang, bukan file resmi.
 
 ## Aturan
