@@ -50,7 +50,8 @@ head_sampling_rate = 1
 
 # Pemeriksaan model harian 08.00 WIB (01.00 UTC): mendeteksi model yang dimatikan penyedia sebelum pengguna kena
 [triggers]
-crons = ["0 1 * * *"]
+# */10: antrean draf artis (artis-antrean.js). Butuh secret SUPABASE_SERVICE_KEY. Batas harian: ARTIS_PER_HARI (bawaan 5).
+crons = ["0 1 * * *", "*/10 * * * *"]
 
 # Penghitung jatah per akun/tamu (guard.js). Durable Object = konsisten antar-isolate, berbeda dengan Map di memori.
 # new_sqlite_classes dipakai karena paket gratis hanya mendukung Durable Object berbasis SQLite.

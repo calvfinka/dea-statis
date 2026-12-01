@@ -17,6 +17,7 @@ import { plan } from './mind.js';
 import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artisCek, cekSatu } from './cek.js';
+import { prosesAntrean } from './artis-antrean.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1206,6 +1207,8 @@ const deaCore = {
   ,
   /* Cron harian (wrangler.toml): periksa model; bila ada yang mati, catat sebagai error dan kabari lewat webhook. */
   async scheduled(event, env, ctx) {
+    /* Cron 10 menit: satu artis dari antrean draf. Tugas harian di bawah tidak ikut dijalankan. */
+    if (event && event.cron === '*/10 * * * *') { await prosesAntrean(env, { llm: artisLlm, cek: cekSatu, mb: mbSources }); return; }
     const ping = pingSupabase(env); // keep-alive; hasilnya hanya dicatat di log bila gagal
     const purge = purgeUsage(env); // buang catatan pemakaian > 90 hari
     const purgeT = purgeTraining(env); // buang penilaian belajar yang belum disetujui > 90 hari
