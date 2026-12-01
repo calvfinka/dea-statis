@@ -17,6 +17,7 @@ import { plan } from './mind.js';
 import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artisCek, cekSatu } from './cek.js';
+import { eventAuto } from './event-auto.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1233,6 +1234,7 @@ export default {
   fetch(request, env, ctx) {
     if (new URL(request.url).pathname === '/artis-draft') return artisDraft(request, env, { llm: artisLlm, cek: cekSatu, mb: mbSources });
     if (new URL(request.url).pathname === '/artis-cek') return artisCek(request, env);
+    if (new URL(request.url).pathname === '/event-auto') return eventAuto(request, env, { llm: artisLlm });
     return chatApp.fetch(request, env, ctx);
   }
 };
