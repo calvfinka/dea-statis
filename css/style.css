@@ -669,6 +669,8 @@ sup.cite {
 .a-right { margin-left: auto; display: flex; gap: 2px; }
 .a-ico { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; color: var(--hm); border-radius: 10px; cursor: pointer; }
 .a-ico:hover { background: var(--hs); color: var(--ht); }
+.a-ico[aria-pressed="true"] { color: var(--hp); background: var(--hpsoft); }
+.a-right .a-wrap .s-menu { left: auto; right: 0; min-width: 230px; }
 #studio .empty h1 { font: 700 28px/1.25 var(--hf); letter-spacing: -0.01em; }
 #studio .prompt { background: var(--hb); border-color: var(--hl); color: var(--ht); }
 #studio .prompt:hover { border-color: var(--hp); background: var(--hpsoft); }

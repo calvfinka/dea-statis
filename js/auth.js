@@ -270,6 +270,23 @@
         });
       });
     },
+    /* Penilaian 👍/👎 (rpc rate_message di supabase/learning.sql). Menunggu antrean simpan pesan supaya jawabannya sudah ada di ai_messages.
+       Klien hanya mengirim id pesan + rating + alasan; teksnya dibaca server dari ai_messages. Hasil: { error: null | "pesan ramah" }. */
+    rate: function (mid, rating, reason) {
+      var p = queue.then(authed).then(function (sb) {
+        if (!sb) return { error: "Masuk dulu untuk menilai jawaban." };
+        return sb.rpc("rate_message", { p_message_id: mid, p_rating: rating, p_reason: reason || null }).then(function (r) {
+          if (!r.error) return { error: null };
+          var t = (String(r.error.message || "") + " " + String(r.error.code || "")).toLowerCase();
+          if (/pesan tidak ditemukan|isi kosong/.test(t)) return { error: "Jawaban ini belum tersimpan di akunmu, jadi belum bisa dinilai." };
+          if (/pgrst202|could not find the function|404/.test(t)) return { error: "Fitur penilaian belum aktif di server." };
+          if (/login diperlukan|28000|jwt/.test(t)) return { error: "Sesi berakhir. Silakan masuk kembali." };
+          return { error: friendly(r.error) };
+        });
+      }).catch(function (e) { return { error: friendly(e) }; });
+      queue = p.then(function () {}, function () {});
+      return p;
+    },
     remove: function (id) {
       enqueue(function () {
         return authed().then(function (sb) { if (sb) return sb.from("ai_chats").delete().eq("id", id); });

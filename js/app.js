@@ -236,6 +236,7 @@
   }
   function msgNode(m) {
     const art = el("article", "msg" + (m.role === "user" ? " user" : ""));
+    if (m.role !== "user" && m.id) art.dataset.mid = m.id; // dibaca thread.js untuk tombol 👍/👎
     art.appendChild(el("p", "who", m.role === "user" ? "Kamu" : "Dea"));
     const bubble = el("p", "bubble", m.content);
     if (m.src && m.src.length) bubble.dataset.src = JSON.stringify(m.src);

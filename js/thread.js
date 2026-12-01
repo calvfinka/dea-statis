@@ -229,9 +229,57 @@
     cp.addEventListener("click", function () { copy(plain(context(d).a), "Jawaban disalin."); });
     var sh = document.createElement("button"); sh.type = "button"; sh.className = "a-ico"; sh.setAttribute("aria-label", "Bagikan jawaban"); sh.innerHTML = ICON("share");
     sh.addEventListener("click", function () { var x = context(d); shareText(x.q + "\n\n" + plain(x.a)); });
-    r.appendChild(cp); r.appendChild(sh);
+    var up = rateBtn("Jawaban membantu", "thumbs-up"), dn = rateBtn("Jawaban kurang tepat", "thumbs-down");
+    up.dataset.rate = "1"; dn.dataset.rate = "-1";
+    up.addEventListener("click", function () { rate(d, 1); });
+    var dw = document.createElement("span"); dw.className = "a-wrap";
+    dw.appendChild(dn);
+    dw.appendChild(menuOf([
+      ["search", "Mengarang / tidak ada di sumber", function () { rate(d, -1, "ngarang"); }],
+      ["x", "Salah atau tidak akurat", function () { rate(d, -1, "salah"); }],
+      ["file", "Kurang lengkap", function () { rate(d, -1, "kurang"); }]
+    ]));
+    dn.addEventListener("click", function () { rate(d, -1, null, dw.lastChild); });
+    r.appendChild(up); r.appendChild(dw); r.appendChild(cp); r.appendChild(sh);
     d.appendChild(c); d.appendChild(e); d.appendChild(r);
     return d;
+  }
+
+  /* ---- penilaian 👍/👎 (tahap 13a): hanya akun login; disimpan lewat DeaAuth.cloud.rate ke Supabase ---- */
+  var RKEY = "dea-rate-v1";
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function rated() { try { return JSON.parse(localStorage.getItem(RKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function setRated(mid, v) {
+    try { var o = rated(), k = Object.keys(o); if (k.length > 300) delete o[k[0]]; o[mid] = v; localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function rateBtn(label, icon) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "a-ico"; b.setAttribute("aria-label", label);
+    b.setAttribute("aria-pressed", "false"); b.innerHTML = ICON(icon);
+    return b;
+  }
+  function midOf(d) { var a = d.previousElementSibling; return a && a.dataset ? a.dataset.mid || "" : ""; }
+  function syncRate(d) {
+    var v = rated()[midOf(d)] || 0;
+    d.querySelectorAll("[data-rate]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.rate === v)); });
+  }
+  function rate(d, val, reason, menu) {
+    var A = window.DeaAuth, mid = midOf(d);
+    if (!A || !A.user) { toast("Masuk dulu untuk menilai jawaban Dea."); return; }
+    if (!UUID.test(mid) || !A.cloud || !A.cloud.rate) { toast("Jawaban ini belum tersimpan di akunmu, jadi belum bisa dinilai."); return; }
+    var prev = rated()[mid] || 0;
+    // 👎 diketuk lagi tanpa alasan: cukup buka pilihan alasan; 👍 diketuk lagi: sudah tercatat
+    if (prev === val && !reason) {
+      if (menu) toggleMenu(menu); else toast("Penilaianmu sudah tercatat.");
+      return;
+    }
+    closeMenus();
+    setRated(mid, val); syncRate(d);
+    A.cloud.rate(mid, val, reason).then(function (r) {
+      if (r && r.error) { setRated(mid, prev); syncRate(d); toast(r.error); return; }
+      if (val === 1) toast("Makasih! Dea jadi tahu jawaban ini membantu.");
+      else if (reason) toast("Makasih, masukanmu dicatat.");
+      else { toast("Makasih. Boleh kasih tahu apa yang kurang?"); if (menu) toggleMenu(menu); }
+    });
   }
   function shareText(text) {
     if (navigator.share) navigator.share({ title: "Dea AI", text: text }).catch(function () {});
@@ -286,7 +334,8 @@
           : "Belum ada sumber yang dilampirkan di jawaban ini.";
         if (isAns && !ans.classList.contains("live")) {
           var nx = ans.nextElementSibling;
-          if (!nx || !nx.classList.contains("t-actions")) ans.after(buildActions());
+          if (!nx || !nx.classList.contains("t-actions")) { nx = buildActions(); ans.after(nx); }
+          syncRate(nx);
         }
       });
       if (th.scrollHeight - th.clientHeight < 120) setBar(false);

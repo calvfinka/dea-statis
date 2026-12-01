@@ -146,7 +146,7 @@ Tab Pelatihan menghitung jawaban yang dinilai 👍 pengguna lalu disetujui Pemil
   supabase functions deploy training-complete --no-verify-jwt
   supabase secrets set TRAINING_ADMIN_KEY=<kunci-panjang-acak>
   ```
-- Catatan: tombol 👍/👎 belum ada di antarmuka ini, jadi angka di tab Pelatihan akan tetap 0 sampai tombol itu ditambahkan.
+- Tombol 👍/👎 ada di bawah setiap jawaban (hanya akun login; `js/thread.js` → `DeaAuth.cloud.rate` → rpc `rate_message`). Butuh `supabase/learning.sql` sudah dijalankan. Jawaban 👎 bisa diberi alasan (mengarang / salah / kurang lengkap).
 
 ## Uji
 

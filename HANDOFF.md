@@ -19,6 +19,7 @@ Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis 
 | 9 | Perapian | sudah dipasang, belum diverifikasi |
 | 10 | Batas tamu vs user | selesai di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login); belum diuji di produksi |
 | 11 | Sisa jatah di layar | selesai di kode (js/quota.js); belum diuji di produksi |
+| 13a | Tombol 👍/👎 | selesai di kode (1 Des 2026): thread.js + auth.js `cloud.rate` + app.js `data-mid`; butuh `learning.sql` di Supabase; belum diuji di produksi |
 
 ## Tahap berikutnya (satu per satu)
 
