@@ -779,3 +779,12 @@ html.dark #chatlogBar a { color: #f472b6; }
 .gwd-credit b { color: var(--ht, currentColor); font-weight: 700; letter-spacing: -0.01em; }
 .gwd-credit b i { font-style: normal; color: #f26a2e; }
 .gwd-side { margin: 10px 0 0; padding: 0 4px; }
+
+/* teks bergantian di halaman awal (js/home.js): memudar pelan, ukuran tetap supaya tata letak tidak bergeser */
+.tk { transition: opacity .25s ease, transform .25s ease; }
+.tk.out { opacity: 0; transform: translateY(-4px); }
+span.tk { display: inline-block; }
+.h-sub-title { min-height: 2.9em; max-width: 34em; }
+.h-badge { width: min(100%, 400px); justify-content: center; }
+.h-badge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tk { transition: none; } .tk.out { transform: none; } }

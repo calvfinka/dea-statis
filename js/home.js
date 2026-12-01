@@ -130,4 +130,63 @@
     var b = $("h-chip-more"), open = b.getAttribute("aria-expanded") !== "true";
     b.setAttribute("aria-expanded", String(open)); $("h-chip-extra").hidden = !open;
   });
+  /* ---- teks bergantian (tahap 13c): sapaan, kalimat pembuka, dan petunjuk Dea Agent ----
+     Pelan dan tidak mengganggu: berhenti saat pengguna mengetik/menyorot, tab tersembunyi, atau gerak dikurangi.
+     Isi hanya hal yang benar-benar bisa dilakukan Dea; teks awal di HTML tetap jadi cadangan tanpa JS. */
+  var tkLead = $("tk-lead"), tkSub = $("tk-sub"), tkHint = $("tk-hint");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (tkLead && tkSub && tkHint && !reduce) {
+    var loggedIn = function () { return !!(window.DeaAuth && window.DeaAuth.user); };
+    var hour = function () { return new Date().getHours(); };
+    function waktu() { var h = hour(); return h < 4 ? "Malam" : h < 11 ? "Pagi" : h < 15 ? "Siang" : h < 18 ? "Sore" : "Malam"; }
+    function leads() { return ["Hai", waktu(), "Halo"]; }
+    function subs() {
+      var l = ["Semua jawaban. Semua teman jalan. Dalam satu tempat.",
+        "Cari konser, festival, dan teman nonton.",
+        "Susun itinerary dan hitung patungan trip.",
+        "Rencana naik gunung: jalur, checklist, dan persiapan.",
+        "Jawaban bersumber, lengkap dengan kartu sumbernya."];
+      if (hour() >= 20 || hour() < 4) l.push("Lagi capek atau pengen curhat? Dea dengerin.");
+      l.push(loggedIn() ? "Deep Research siap untuk topik yang butuh riset." : "Masuk untuk menyimpan riwayat dan memakai Deep Research.");
+      return l;
+    }
+    var HINTS = [
+      { t: "AI teman jalan yang lebih pintar" },
+      { t: "Coba: Itinerary Jogja 3 hari", q: "Itinerary Jogja 3 hari 2 malam", m: "trip" },
+      { t: "Coba: Budget nonton festival", q: "Budget nonton festival di Jakarta", m: "konser" },
+      { t: "Coba: Checklist naik gunung", q: "Checklist perlengkapan naik gunung", m: "gunung" },
+      { t: "Coba: Hitung patungan trip", q: "Hitung patungan trip 4 orang", m: "trip" }
+    ];
+    var hintNow = HINTS[0];
+    function paused() {
+      return document.hidden || app.hidden || ta.value.length > 0 || document.activeElement === ta || tkHold;
+    }
+    var tkHold = false;
+    [tkLead, tkSub, tkHint].forEach(function (n) {
+      n.addEventListener("mouseenter", function () { tkHold = true; });
+      n.addEventListener("mouseleave", function () { tkHold = false; });
+      n.addEventListener("focusin", function () { tkHold = true; });
+    });
+    function swap(node, text, after) {
+      if (node.textContent === text) return;
+      node.classList.add("out");
+      setTimeout(function () { node.textContent = text; node.classList.remove("out"); if (after) after(); }, 260);
+    }
+    function ticker(node, items, every, start) {
+      var i = 0;
+      setTimeout(function loop() {
+        if (!paused()) { var list = items(); i = (i + 1) % list.length; var it = list[i]; swap(node, typeof it === "string" ? it : it.t, typeof it === "string" ? null : function () { hintNow = it; }); }
+        setTimeout(loop, every);
+      }, start);
+    }
+    ticker(tkLead, leads, 9000, 5000);
+    ticker(tkSub, subs, 5500, 3500);
+    ticker(tkHint, function () { return HINTS; }, 7000, 6000);
+    // Dea Agent: bila petunjuk yang tampil adalah contoh pertanyaan, ketukan mengisinya ke kotak ketik (mode ikut menyesuaikan)
+    $("h-agent").addEventListener("click", function () {
+      if (!hintNow.q) return;
+      setMode(hintNow.m);
+      ta.value = hintNow.q; grow(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    });
+  }
 })();

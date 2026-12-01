@@ -20,6 +20,8 @@ Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis 
 | 10 | Batas tamu vs user | selesai di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login); belum diuji di produksi |
 | 11 | Sisa jatah di layar | selesai di kode (js/quota.js); belum diuji di produksi |
 | 13a | Tombol 👍/👎 | selesai di kode (1 Des 2026): thread.js + auth.js `cloud.rate` + app.js `data-mid`; butuh `learning.sql` di Supabase; belum diuji di produksi |
+| 13b | Alat tinjau 👍/👎 | `supabase/tinjau.sql` (1 Des 2026): ringkasan, setujui/tolak, penanda perlu dicek, bahan dari 👎; diuji di Postgres 16 lokal, belum dijalankan di Supabase asli |
+| 13c | Teks bergantian di halaman awal | js/home.js: sapaan (Hai/waktu/Halo), kalimat pembuka, petunjuk Dea Agent (ketuk = isi contoh pertanyaan); berhenti saat mengetik/disorot, ikut reduced-motion (1 Des 2026); belum diuji di HP asli |
 
 ## Tahap berikutnya (satu per satu)
 
