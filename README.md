@@ -11,11 +11,7 @@ Asisten Dea di **https://ai.gowithdme.com**: chat, jawaban bersumber, Deep Resea
 | Tampilan | Pages `dea-web` | `index.html`, `css/`, `js/*.js`, `assets/` |
 | Otak Dea | Worker `dme-ai` | `worker/` |
 
-Build command `dea-web` (output `dist`):
-
-```
-mkdir -p dist/css dist/js && cp index.html dist/ && cp css/style.css dist/css/ && cp js/*.js dist/js/ && cp -r assets dist/
-```
+Build command `dea-web`: `sh build.sh` (output directory `dist`). Skrip `build.sh` di repo menyalin `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `css/*.css`, `js/*.js`, `assets/`, `fitur/`, `tanya-jawab/`. Berkas baru di root atau folder baru harus ditambahkan ke `build.sh`, kalau tidak tidak ikut ter-deploy.
 
 GitHub Pages sudah dimatikan. DNS: CNAME `ai` -> `dea-web.pages.dev`. Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`.
 

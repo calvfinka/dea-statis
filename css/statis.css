@@ -1,0 +1,29 @@
+/* Halaman statis Dea AI (/fitur/, /tanya-jawab/, 404). Tanpa JavaScript. */
+:root { --bg:#fafafa; --card:#fff; --ink:#18181b; --mute:#52525b; --line:#e4e4e7; --pink:#EC4899; --violet:#8B5CF6; --soft:#fdf2f8; color-scheme: light; }
+html.dark { --bg:#0f0f12; --card:#17171b; --ink:#f4f4f5; --mute:#a1a1aa; --line:#2a2a31; --soft:#2a1424; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
+a { color: var(--violet); text-underline-offset: 3px; }
+html.dark a { color: #c4b5fd; }
+.s-wrap { width:min(760px, calc(100% - 32px)); margin-inline:auto; }
+.s-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; }
+.s-brand { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; }
+.s-logo { width:32px; height:32px; flex:none; }
+.s-go { background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff !important; text-decoration:none; font-weight:600; font-size:14px; padding:9px 16px; border-radius:999px; white-space:nowrap; }
+.s-nav { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; padding:0 0 8px; }
+.s-nav a { color:var(--mute); text-decoration:none; }
+.s-nav a[aria-current="page"] { color:var(--ink); font-weight:600; }
+h1 { font-size:clamp(28px,6vw,40px); line-height:1.2; margin:28px 0 12px; letter-spacing:-.02em; }
+h2 { font-size:22px; margin:36px 0 8px; letter-spacing:-.01em; }
+h3 { font-size:17px; margin:24px 0 4px; }
+p { margin:0 0 12px; color:var(--mute); }
+.s-lead { font-size:18px; color:var(--ink); }
+.s-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:12px 0; }
+.s-card h3 { margin-top:0; }
+.s-card p:last-child { margin-bottom:0; }
+.s-cta { display:inline-block; margin:8px 0 0; }
+.s-note { background:var(--soft); border-radius:12px; padding:12px 14px; font-size:15px; }
+ul { padding-left:20px; color:var(--mute); }
+li { margin:4px 0; }
+.s-foot { border-top:1px solid var(--line); margin-top:48px; padding:24px 0 40px; font-size:14px; color:var(--mute); }
+.s-foot a { color:var(--mute); margin-right:14px; }

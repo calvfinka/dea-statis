@@ -15,8 +15,30 @@
   <meta property="og:url" content="https://ai.gowithdme.com/" />
   <meta property="og:image" content="https://ai.gowithdme.com/assets/og.jpg" />
   <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Dea AI" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Dea AI, teman ngobrol dan asisten trip dari GoWithDME" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dea AI — teman ngobrol & asisten trip" />
+  <meta name="twitter:description" content="Curhat, ngobrol, dan susun rencana gunung, konser, atau trip bareng Dea. Bisa dicoba tanpa daftar." />
+  <meta name="twitter:image" content="https://ai.gowithdme.com/assets/og.jpg" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"Organization","@id":"https://gowithdme.com/#org","name":"GoWithDME","url":"https://gowithdme.com/"},
+    {"@type":"WebSite","@id":"https://ai.gowithdme.com/#situs","url":"https://ai.gowithdme.com/","name":"Dea AI","alternateName":"Dea AI GoWithDME","inLanguage":"id","publisher":{"@id":"https://gowithdme.com/#org"}},
+    {"@type":"WebApplication","@id":"https://ai.gowithdme.com/#app","name":"Dea AI","url":"https://ai.gowithdme.com/","description":"Dea, teman AI dari GoWithDME untuk ngobrol, curhat, dan membantu merencanakan naik gunung, konser, atau trip.","applicationCategory":"TravelApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"id","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"creator":{"@id":"https://gowithdme.com/#org"},"isPartOf":{"@id":"https://ai.gowithdme.com/#situs"}}
+  ]}
+  </script>
+  <script>
+    /* Tautan dengan ?q= (dari search.gowithdme.com) berisi pertanyaan seseorang: jangan diindeks. */
+    if (/[?&]q=/.test(location.search)) {
+      var m = document.querySelector('meta[name="robots"]');
+      if (m) m.setAttribute("content", "noindex, follow");
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,640;1,9..144,560&family=Outfit:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -80,6 +102,8 @@
     </defs>
   </svg>
 
+  <noscript><p style="padding:24px;font:16px/1.6 system-ui,sans-serif">Dea AI memerlukan JavaScript. Pelajari dulu di <a href="/fitur/">halaman Fitur</a> atau <a href="/tanya-jawab/">Tanya Jawab</a>.</p></noscript>
+
   <div id="home" class="h-app">
     <aside class="h-side" id="h-side" aria-label="Menu Dea">
       <div class="h-side-top">
@@ -118,7 +142,7 @@
       </header>
 
       <main class="h-center" id="atas">
-        <h1 class="h-title"><span class="tk" id="tk-lead">Hai</span>, aku Dea</h1>
+        <h1 class="h-title"><span class="tk" id="tk-lead">Hai</span>, aku Dea<span class="sr"> — Dea AI, teman ngobrol dan asisten rencana gunung, konser, dan trip dari GoWithDME</span></h1>
         <p class="h-sub-title tk" id="tk-sub">Semua jawaban. Semua teman jalan. Dalam satu tempat.</p>
         <button type="button" class="h-badge" id="h-agent"><svg class="lu"><use href="#l-spark"/></svg><b>Dea Agent</b><span class="tk" id="tk-hint">AI teman jalan yang lebih pintar</span><svg class="lu"><use href="#l-right"/></svg></button>
 
@@ -158,7 +182,7 @@
       <footer class="h-foot">
         <p><a class="gwd-credit" href="https://gowithdme.com" target="_blank" rel="noopener" aria-label="GoWithDME">Dibuat oleh <svg class="gwd-mark" aria-hidden="true"><use href="#l-gwd"/></svg><b>GoWith<i>DME</i></b></a></p>
         <p>&copy; 2026 GoWithDME</p>
-        <p class="h-foot-links"><a href="https://blog.gowithdme.com/teknologi" target="_blank" rel="noopener">Blog</a><a href="https://gowithdme.com/id/event" target="_blank" rel="noopener">Live Event</a><a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Terms</a><span>Indonesia</span></p>
+        <p class="h-foot-links"><a href="/fitur/">Fitur</a><a href="/tanya-jawab/">Tanya Jawab</a><a href="https://blog.gowithdme.com/teknologi" target="_blank" rel="noopener">Blog</a><a href="https://gowithdme.com/id/event" target="_blank" rel="noopener">Live Event</a><a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Terms</a><span>Indonesia</span></p>
       </footer>
     </div>
 
