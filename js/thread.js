@@ -170,6 +170,7 @@
       if (token) h.Authorization = "Bearer " + token;
       return fetch("https://dme-ai.calvfinka.workers.dev", { method: "POST", headers: h, body: JSON.stringify({ media: type, q: q }) });
     }).then(function (r) {
+      if (window.DeaQuota) window.DeaQuota.read(r);
       return r.json().then(function (j) { if (!r.ok || !j.items) throw new Error(j.message || ""); return j.items; });
     });
     mediaCache[key].catch(function () { delete mediaCache[key]; });
