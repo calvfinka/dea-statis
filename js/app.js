@@ -143,6 +143,7 @@
         }, window.DeaChatLog ? window.DeaChatLog.fields(state.activeId, state.persona) : {})),
         signal: ctrl.signal,
       });
+      if (window.DeaQuota) window.DeaQuota.read(res);
       if (!res.ok) {
         // 429 (jatah/menit) dan 400 (pesan terlalu panjang) membawa pesan ramah dari Worker
         if (res.status === 429 || res.status === 400 || res.status === 413) {

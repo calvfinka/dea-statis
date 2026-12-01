@@ -730,3 +730,9 @@ sup.cite {
 /* perapian */
 #h-create[hidden], .h-pro-l[hidden], #h-pro[hidden], .s-menu [hidden] { display: none !important; }
 .msg.user .bubble[data-att]::after { content: attr(data-att); display: table; margin-top: 8px; padding: 4px 10px; border: 1px solid rgba(236,72,153,.5); border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+
+/* Sisa jatah chat (js/quota.js) */
+.q-left { font-size: 12px; color: var(--mute); }
+.q-left.warn { color: #b45309; font-weight: 600; }
+html.dark .q-left.warn { color: #fbbf24; }
+.q-login { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
