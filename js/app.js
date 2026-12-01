@@ -21,6 +21,8 @@
   let gen = 0;
   let rec = null;
   let heard = "";
+  let failure = null; // jawaban gagal diambil di ai.gowithdme.com: {chatId, msgId, text, files, opts}
+  const ONLINE_HOST = location.hostname === "ai.gowithdme.com";
 
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -201,6 +203,22 @@
     n.classList.add("live");
     return n;
   }
+  function failNode() {
+    const box = el("div", "t-fail");
+    box.setAttribute("role", "alert");
+    const offline = typeof navigator.onLine === "boolean" && !navigator.onLine;
+    box.appendChild(el("p", "", offline
+      ? "Sepertinya kamu sedang offline. Cek koneksi, lalu coba lagi."
+      : failure.files && failure.files.length
+        ? "Dea belum bisa memproses lampirannya. Koneksi terputus atau terlalu lama. Lampirannya ikut dikirim ulang."
+        : "Dea belum bisa menjawab. Koneksi ke server terputus atau terlalu lama."));
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Coba lagi";
+    b.addEventListener("click", () => { const f = failure; if (f) send(f.text, Object.assign({}, f.opts, { retry: f })); });
+    box.appendChild(b);
+    return box;
+  }
   function updateLive() {
     document.querySelectorAll(".msg.live .bubble").forEach((b) => { b.textContent = liveText; });
     document.querySelectorAll("#thread, #demo-log").forEach((s) => { s.scrollTop = s.scrollHeight; });
@@ -348,6 +366,8 @@
     }
     if (pending && liveText) {
       inner.appendChild(liveNode());
+    } else if (!pending && failure && chat && failure.chatId === chat.id && chat.msgs.length && chat.msgs[chat.msgs.length - 1].id === failure.msgId) {
+      inner.appendChild(failNode());
     } else if (pending) {
       const t = el("div", "typing");
       t.appendChild(el("i")); t.appendChild(el("i")); t.appendChild(el("i"));
@@ -473,7 +493,8 @@
   if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
   async function send(raw, opts) {
-    const text = (raw || "").trim();
+    const retry = opts && opts.retry ? opts.retry : null;
+    const text = retry ? retry.text : (raw || "").trim();
     if (!text || pending) return;
     if (AUTH() && AUTH().user && typeof AUTH().blocked === "function") {
       let stopped = false;
@@ -493,15 +514,25 @@
     const chat = active();
     chat.persona = state.persona;
     chat.mode = state.mode;
-    const files = window.DeaAttach ? window.DeaAttach.take() : [];
+    failure = null;
+    const files = retry ? retry.files || [] : window.DeaAttach ? window.DeaAttach.take() : [];
     const note = files.length ? "\n[Lampiran: " + files.map((f) => f.name.replace(/[\[\]]/g, "")).join(", ") + "]" : "";
-    const userMsg = { id: uid(), role: "user", content: text.slice(0, 2000 - note.length) + note, at: Date.now() };
-    chat.msgs.push(userMsg);
-    if (chat.title === "Obrolan baru") chat.title = text.replace(/\s+/g, " ").slice(0, 42);
-    cloudSave(chat, userMsg);
+    let userMsg;
+    if (retry) {
+      // coba lagi: pesan yang sama dipakai ulang, tidak dibuat dobel di riwayat
+      userMsg = chat.msgs[chat.msgs.length - 1];
+      if (!userMsg || userMsg.id !== retry.msgId) return;
+    } else {
+      userMsg = { id: uid(), role: "user", content: text.slice(0, 2000 - note.length) + note, at: Date.now() };
+      chat.msgs.push(userMsg);
+      if (chat.title === "Obrolan baru") chat.title = text.replace(/\s+/g, " ").slice(0, 42);
+      cloudSave(chat, userMsg);
+    }
     chat.updated = Date.now();
-    $("demo-input").value = "";
-    $("chat-input").value = "";
+    if (!retry) {
+      $("demo-input").value = "";
+      $("chat-input").value = "";
+    }
     pending = true;
     const token = ++gen;
     save();
@@ -514,22 +545,42 @@
       : web && state.mode === "ngobrol" && /^\s*(tolong\s+)?(riset mendalam|deep research)\s+\S/i.test(text) ? "Dea lagi riset, tunggu sebentar ya…" : "Dea lagi ngetik…";
     liveShown = true;
     render();
+    let gotText = false;
+    // Worker tidak mengirim kabar tahapan, jadi status hanya berdasar lama menunggu (jujur, bukan tahapan palsu)
+    const slow1 = setTimeout(() => { if (!gotText && token === gen) { liveText = "Masih diproses, sebentar lagi ya…"; updateLive(); } }, 8000);
+    const slow2 = setTimeout(() => { if (!gotText && token === gen) { liveText = "Agak lebih lama dari biasanya. Tunggu sebentar, atau tekan Berhenti lalu coba lagi."; updateLive(); } }, 25000);
     const onChunk = (t) => {
       if (token !== gen) return false;
       if (!t) return true; // belum ada jawaban: biarkan tulisan status tetap tampil
+      gotText = true;
       liveText = t;
       if (!liveShown) { liveShown = true; render(); } else updateLive();
       return true;
     };
+    let failed = false;
     try {
-      answer = (await remoteReply(history, onChunk, (s) => { src = s; }, files)) ||
-        (files.length ? "Lampirannya gagal diproses. Coba kirim ulang ya." : localReply(state.persona, state.mode, history));
+      answer = await remoteReply(history, onChunk, (s) => { src = s; }, files);
+      if (!answer) {
+        // di ai.gowithdme.com jawaban kosong = gagal sungguhan: jangan menyamar jadi jawaban bawaan
+        if (ONLINE_HOST) failed = true;
+        else answer = files.length ? "Lampirannya gagal diproses. Coba kirim ulang ya." : localReply(state.persona, state.mode, history);
+      }
     } catch (e) {
-      answer = localReply(state.persona, state.mode, history);
+      if (ONLINE_HOST) failed = true;
+      else answer = localReply(state.persona, state.mode, history);
     }
+    clearTimeout(slow1);
+    clearTimeout(slow2);
     liveText = "";
     liveShown = false;
     if (token !== gen) { pending = false; render(); return; }
+    if (failed) {
+      failure = { chatId: chat.id, msgId: userMsg.id, text, files, opts: { speak: !!(opts && opts.speak) } };
+      pending = false;
+      save();
+      render();
+      return;
+    }
     const deaMsg = { id: uid(), role: "dea", content: answer, at: Date.now() };
     if (src.length) deaMsg.src = src;
     chat.msgs.push(deaMsg);

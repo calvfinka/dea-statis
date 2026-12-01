@@ -145,10 +145,10 @@
   function buildTabs() {
     var d = document.createElement("div"); d.className = "t-tabs";
     d.innerHTML = '<div class="t-row"><div class="t-list" role="tablist">' +
-      '<button type="button" class="on" role="tab" data-tab="answer" aria-selected="true">' + ICON("spark") + 'Answer</button>' +
-      '<button type="button" role="tab" aria-selected="false" data-tab="image">' + ICON("image") + 'Image</button>' +
+      '<button type="button" class="on" role="tab" data-tab="answer" aria-selected="true">' + ICON("spark") + 'Jawaban</button>' +
+      '<button type="button" role="tab" aria-selected="false" data-tab="image">' + ICON("image") + 'Gambar</button>' +
       '<button type="button" role="tab" aria-selected="false" data-tab="video">' + ICON("video") + 'Video</button>' +
-      '</div><button type="button" class="t-src" aria-expanded="false"><span>Source &amp; Thinking</span>' + ICON("right") + '</button></div>' +
+      '</div><button type="button" class="t-src" aria-expanded="false"><span>Sumber &amp; Proses</span>' + ICON("right") + '</button></div>' +
       '<div class="t-panel" hidden></div>';
     d.querySelectorAll(".t-list button").forEach(function (b) {
       b.addEventListener("click", function () { showTab(d, b.getAttribute("data-tab")); });
@@ -210,7 +210,7 @@
   function buildActions() {
     var d = document.createElement("div"); d.className = "t-actions";
     var c = document.createElement("span"); c.className = "a-wrap";
-    c.innerHTML = '<button type="button" class="a-btn pri">' + ICON("repeat") + 'Convert answer to...</button>';
+    c.innerHTML = '<button type="button" class="a-btn pri">' + ICON("repeat") + 'Ubah jawaban jadi…</button>';
     c.appendChild(menuOf([
       ["copy", "Teks polos (salin)", function () { copy(plain(context(d).a), "Disalin sebagai teks."); }],
       ["file", "Markdown (salin)", function () { var x = context(d); copy("# " + x.q + "\n\n" + x.a, "Disalin sebagai Markdown."); }],
@@ -218,7 +218,7 @@
     ]));
     c.firstChild.addEventListener("click", function () { toggleMenu(c.lastChild); });
     var e = document.createElement("span"); e.className = "a-wrap";
-    e.innerHTML = '<button type="button" class="a-btn">' + ICON("download") + 'Export</button>';
+    e.innerHTML = '<button type="button" class="a-btn">' + ICON("download") + 'Ekspor</button>';
     e.appendChild(menuOf([
       ["file", "Unduh .txt", function () { var x = context(d); save("dea-jawaban.txt", x.q + "\n\n" + plain(x.a) + "\n", "text/plain"); }],
       ["file", "Unduh .md", function () { var x = context(d); save("dea-jawaban.md", "# " + x.q + "\n\n" + x.a + "\n", "text/markdown"); }]
@@ -255,6 +255,15 @@
         b.dataset.att = names.length > 1 ? names.length + " lampiran" : /\.(jpe?g|png|webp|gif|heic)$/i.test(names[0]) ? "1 foto" : "1 file";
         b.textContent = b.textContent.slice(0, m.index);
       });
+      // judul panjang: tampil 2 baris, ketuk untuk membuka (teks dibungkus span; textContent tetap sama)
+      inner.querySelectorAll(".msg.user .bubble").forEach(function (b) {
+        if (b.querySelector(".q-txt") || !b.textContent) return;
+        var s = document.createElement("span"); s.className = "q-txt"; s.textContent = b.textContent;
+        b.textContent = ""; b.appendChild(s);
+        if (s.textContent.length > 60) {
+          b.setAttribute("data-long", "1"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-expanded", "false");
+        }
+      });
       inner.querySelectorAll(".msg.user").forEach(function (u) {
         var bar = u.nextElementSibling;
         if (!bar || !bar.classList.contains("t-tabs")) { bar = buildTabs(); u.after(bar); }
@@ -269,7 +278,7 @@
           n = Object.keys(seen).length;
         }
         if (list.length) n = list.length;
-        bar.querySelector(".t-src span").textContent = (n ? n + " " : "") + "Source & Thinking";
+        bar.querySelector(".t-src span").textContent = (n ? n + " " : "") + "Sumber & Proses";
         bar.querySelector(".t-panel").textContent = list.length
           ? "Sumber dari pencarian web. Angka [n] di jawaban sesuai nomor kartu."
           : n
@@ -280,8 +289,37 @@
           if (!nx || !nx.classList.contains("t-actions")) ans.after(buildActions());
         }
       });
+      if (th.scrollHeight - th.clientHeight < 120) setBar(false);
     } finally { watch(); }
   }
+  function toggleQ(e) {
+    var b = e.target.closest ? e.target.closest(".msg.user .bubble[data-long]") : null; if (!b) return;
+    var o = b.classList.toggle("q-open"); b.setAttribute("aria-expanded", String(o));
+  }
+  th.addEventListener("click", toggleQ);
+  th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var b = e.target.closest ? e.target.closest(".bubble[data-long]") : null; if (b) { e.preventDefault(); toggleQ(e); } } });
+
+  /* ---- header ringkas di HP: sembunyi saat scroll turun, muncul lagi saat scroll naik ---- */
+  var stageBar = document.querySelector("#studio .stage-bar");
+  var narrowMq = window.matchMedia ? window.matchMedia("(max-width: 719px)") : { matches: false };
+  var barHidden = false, lastY = 0, userAt = 0;
+  function setBar(hide) {
+    if (!stageBar || hide === barHidden) return;
+    if (hide) { if (!stageBar.offsetHeight) return; stageBar.style.marginTop = -stageBar.offsetHeight + "px"; stageBar.classList.add("bar-off"); }
+    else { stageBar.style.marginTop = ""; stageBar.classList.remove("bar-off"); }
+    barHidden = hide;
+  }
+  function mark() { userAt = Date.now(); }
+  ["touchstart", "touchmove", "wheel", "keydown"].forEach(function (ev) { th.addEventListener(ev, mark, { passive: true }); });
+  th.addEventListener("scroll", function () {
+    var y = th.scrollTop, dy = y - lastY; lastY = y;
+    if (!narrowMq.matches) { setBar(false); return; }
+    if (Date.now() - userAt > 1200) return; // hanya gerakan pengguna, bukan gulir otomatis saat jawaban mengalir
+    if (th.scrollHeight - th.clientHeight < 120) { setBar(false); return; }
+    if (y < 40 || dy < -6) setBar(false); else if (dy > 6 && y > 80) setBar(true);
+  }, { passive: true });
+  window.addEventListener("resize", function () { setBar(false); });
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#history .open, #new-chat, #h-newchat, [data-open-home]")) setBar(false); }, true);
 
   /* ---- header thread ---- */
   function chat() {
