@@ -757,3 +757,15 @@ html.dark .q-left.warn { color: #fbbf24; }
 .t-fail { margin: 18px 0 8px; padding: 12px 14px; border: 1px solid #f9a8d4; background: var(--hpsoft); border-radius: 14px; color: var(--ht); font-size: 14.5px; line-height: 1.5; }
 .t-fail p { margin: 0 0 10px; }
 .t-fail button { height: 34px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--hp); background: var(--hp); color: #fff; font: 600 13px var(--hf); cursor: pointer; }
+
+
+/* ===== banner izin pencatatan obrolan: ikut tema terang/gelap ===== */
+#chatlogBar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(0,0,0,.18); font: 14px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; }
+html.dark #chatlogBar { box-shadow: 0 8px 28px rgba(0,0,0,.6); }
+#chatlogBar p { margin: 0 0 12px; }
+#chatlogBar a { color: #db2777; text-decoration: underline; text-underline-offset: 2px; }
+html.dark #chatlogBar a { color: #f472b6; }
+#chatlogBar .cl-row { display: flex; gap: 8px; justify-content: flex-end; }
+#chatlogBar button { font: inherit; min-height: 40px; padding: 0 18px; border-radius: 99px; cursor: pointer; }
+#chatlogBar .cl-no { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+#chatlogBar .cl-yes { border: 0; font-weight: 700; background: #db2777; color: #fff; }

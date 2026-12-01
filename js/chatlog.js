@@ -43,11 +43,11 @@
     if (get() !== null || document.getElementById("chatlogBar")) return;
     var bar = document.createElement("div");
     bar.id = "chatlogBar";
+    bar.className = "chatlog-bar";
     bar.setAttribute("role", "dialog");
     bar.setAttribute("aria-label", "Pencatatan obrolan");
-    bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:14px;background:var(--surface,#fff);color:var(--ink,#1c1c1c);border:1px solid var(--line,#d8d2c6);box-shadow:0 8px 28px rgba(0,0,0,.18);font:14px/1.45 system-ui,sans-serif";
-    bar.innerHTML = '<p style="margin:0 0 10px">Boleh obrolanmu dengan Dea dicatat? Pemilik Dea bisa membacanya untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat <b>personal@gowithdme.com</b>. Detail di <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privasi</a>.</p>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-v="0" style="font:inherit;padding:8px 14px;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer">Tidak</button><button type="button" data-v="1" style="font:inherit;font-weight:700;padding:8px 14px;border-radius:99px;border:0;background:#1f7a4d;color:#fff;cursor:pointer">Boleh</button></div>';
+    bar.innerHTML = '<p>Boleh obrolanmu dengan Dea dicatat? Pemilik Dea bisa membacanya untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat <b>personal@gowithdme.com</b>. Detail di <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privasi</a>.</p>' +
+      '<div class="cl-row"><button type="button" class="cl-no" data-v="0">Tidak</button><button type="button" class="cl-yes" data-v="1">Boleh</button></div>';
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-v]");
       if (!b) return;
