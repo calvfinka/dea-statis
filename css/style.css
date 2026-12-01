@@ -771,3 +771,11 @@ html.dark #chatlogBar a { color: #f472b6; }
 #chatlogBar button { font: inherit; min-height: 40px; padding: 0 18px; border-radius: 99px; cursor: pointer; }
 #chatlogBar .cl-no { border: 1px solid var(--line); background: transparent; color: var(--ink); }
 #chatlogBar .cl-yes { border: 0; font-weight: 700; background: #db2777; color: #fff; }
+
+/* kredit GoWithDME (logo + nama) */
+.gwd-credit { display: inline-flex; align-items: center; gap: 6px; color: var(--hm, #71717a); text-decoration: none; font-size: 12px; font-weight: 500; vertical-align: middle; }
+.gwd-credit:hover b { text-decoration: underline; }
+.gwd-mark { width: 18px; height: 18px; flex: none; }
+.gwd-credit b { color: var(--ht, currentColor); font-weight: 700; letter-spacing: -0.01em; }
+.gwd-credit b i { font-style: normal; color: #f26a2e; }
+.gwd-side { margin: 10px 0 0; padding: 0 4px; }
