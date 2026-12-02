@@ -114,6 +114,7 @@ export function systemPoster(today, gaya, contoh) {
   ].join('\n');
 }
 
+function tautan0(body) { return [...(Array.isArray(body.links) ? body.links : []), body.link].some((x) => String(x || '').trim()); }
 export async function buildPoster(body, env, deps) {
   const today = validIso(body.today) ? body.today : wibToday();
   const kota = (Array.isArray(body.cities) ? body.cities : []).filter((c) => c && c.id != null && clean(c.name, 80)).slice(0, 800).map((c) => ({ id: c.id, name: clean(c.name, 80) }));
@@ -125,6 +126,7 @@ export async function buildPoster(body, env, deps) {
   if (imgs.error) return { ok: false, code: 'bad', message: imgs.error };
   let items = imgs.items, caption = clean(body.caption, 1500), handle = '', url = '', posterExt = [];
   const unggah = items.length > 0;
+  if (!items.length && !tautan0(body) && caption.length < 60) return { ok: false, code: 'bad', message: 'Unggah gambar poster atau tempel tautan postingannya.' };
   /* satu atau beberapa tautan (maks. 3, mis. tiap slide / tiap halaman); semua gambar digabung jadi SATU event */
   const tautan = [...new Set([...(Array.isArray(body.links) ? body.links : []), body.link].map((x) => String(x || '').trim()).filter(Boolean))].slice(0, 3);
   let tautanGagal = 0;
