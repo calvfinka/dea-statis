@@ -9,6 +9,7 @@ import { searchInternet } from './search.js';
 import { searchMedia } from './media.js';
 import { blockedHost } from './browse.js';
 import { ADMIN_ORIGIN, isOwner, parseJson } from './artis.js';
+import { terapkanSumber } from './belajar.js';
 
 const DAY = 86400000;
 export const KATEGORI = ['festival', 'pameran', 'konser', 'komedi', 'seminar', 'meetup', 'lainnya'];
@@ -325,9 +326,10 @@ export async function buildEvents(body, env, deps) {
     if (!u || seen.has(key) || HOST_BURUK.test(hostOf(u)) || /\.(pdf|jpe?g|png)$/i.test(key)) continue;
     seen.add(key); all.push({ title: clean(x.title, 140) || hostOf(u), url: u, snippet: clean(x.snippet, 450) });
   }
-  const sources = all.slice(0, 24);
+  /* Belajar dari keputusan Pemilik: domain yang sering ditolak dibuang, yang sering diterima didahulukan (supabase/dea_belajar.sql di repo admin). */
+  const bel = terapkanSumber(all, body.belajar), sources = bel.daftar.slice(0, 24);
   await Promise.all(sources.slice(0, 14).map(async (s) => { try { const g = await getp(s.url); if (g && /html|xml/.test(g.type || 'text/html')) s.page = pageInfo(decode(g.buf), g.url); } catch (e) { /* tanpa halaman: tetap pakai cuplikan */ } }));
-  if (!sources.length) return { ok: false, code: 'search', message: 'Pencarian tidak menghasilkan sumber.' };
+  if (!sources.length) return { ok: false, code: 'search', message: bel.dibuang ? 'Semua sumber berasal dari domain yang sering kamu tolak (' + bel.dibuang + ' dilewati). Lepas domainnya di tab Log Dea bila keliru.' : 'Pencarian tidak menghasilkan sumber.' };
 
   const user = 'SUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + ringkasan(s)).join('\n');
   let raw = null;
@@ -352,7 +354,7 @@ export async function buildEvents(body, env, deps) {
     try { const it = await media('image', ev.title + ' ' + ev.city + ' poster ' + ev.event_date.slice(0, 4), env); if (it && it.length) { ev.posters = it.slice(0, 3).map((x) => x.url); ev.poster_from = 'pencarian'; ev.catatan.push('poster dari pencarian gambar: cek dulu'); } } catch (e) { /* tanpa poster */ }
   }
   for (const ev of out) { const t = tentukanStatus(ev); ev.status = t.status; if (t.kurang.length) ev.catatan.push('draft karena kurang: ' + t.kurang.join(', ')); ev.catatan = [...new Set(ev.catatan)]; }
-  return { ok: true, today, events: out, skipped, sumber: sources.length, gaya: { contoh: contoh.length, descMed: gaya.descMed } };
+  return { ok: true, today, events: out, skipped, sumber: sources.length, sumberDilewati: bel.dibuang, gaya: { contoh: contoh.length, descMed: gaya.descMed } };
 }
 
 /* ---------- proxy gambar: panel admin tidak bisa mengunduh gambar situs lain (CORS), jadi Worker yang mengambilnya ---------- */

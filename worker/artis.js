@@ -2,6 +2,7 @@
    Aturan inti: setiap isian harus menunjuk satu sumber hasil pencarian, dan nilainya harus benar-benar tertulis di sumber itu. */
 import { searchInternet } from './search.js';
 import { sbAccess } from './guard.js';
+import { bersihBelajar, domainInduk } from './belajar.js';
 
 export const ADMIN_ORIGIN = 'https://admin.gowithdme.com';
 const norm = (s) => String(s == null ? '' : s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -255,6 +256,7 @@ export async function saringTautan(name, calon, cek) {
 }
 
 export async function buildDraft(name, hint, env, deps) {
+  const bel = bersihBelajar(deps.belajar), blok = (u) => bel.blokir.size && bel.blokir.has(domainInduk(u));
   const search = deps.search || searchInternet;
   const tail = hint ? ' ' + hint : '';
   const wiki = deps.wiki || ((n) => wikiSources(n, deps.fetch || fetch));
@@ -272,8 +274,8 @@ export async function buildDraft(name, hint, env, deps) {
   const mbAmbil = deps.mb ? deps.mb(name) : { sources: [], links: [] };
   const [mb, wk, ...runs] = await Promise.all([Promise.resolve(mbAmbil).catch(() => ({ sources: [], links: [] })), Promise.resolve(wiki(name)).catch(() => []), ...umum.map((q) => search(q, env)), ...sosmed.map(([q, d]) => search(q, env, { domains: d, max: 8 }))]);
   const all = [], seen = new Set();
-  for (const x of [...mb.sources, ...(wk || [])]) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
-  for (const r of runs) for (const x of (r && r.ok ? r.results : [])) if (x.url && !seen.has(x.url)) { seen.add(x.url); all.push(x); }
+  for (const x of [...mb.sources, ...(wk || [])]) if (x.url && !seen.has(x.url) && !blok(x.url)) { seen.add(x.url); all.push(x); }
+  for (const r of runs) for (const x of (r && r.ok ? r.results : [])) if (x.url && !seen.has(x.url) && !blok(x.url)) { seen.add(x.url); all.push(x); }
   /* Bukti: buang sumber lemah, lalu urutkan (Wikipedia > berita/akun resmi > sisanya; urutan asal dijaga). Tautan profil memakai daftar penuh. */
   const sources = all.map((x, i) => ({ x, i, r: rankSource(name, x) })).filter((o) => !weakSource(o.x.url)).sort((a, b) => a.r - b.r || a.i - b.i).map((o) => o.x).slice(0, 24);
   if (!all.length) return { ok: false, code: 'search', message: 'Pencarian tidak menghasilkan sumber (cek kunci/kuota pencarian).' };
@@ -311,11 +313,11 @@ export async function artisDraft(request, env, deps) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (request.method !== 'POST') return out({ code: 'method', message: 'Gunakan POST.' }, 405);
   if (!(await (deps.owner || isOwner)(request, env))) return out({ code: 'owner', message: 'Khusus Pemilik. Masuk dulu di panel admin.' }, 403);
-  let d; try { d = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) { return out({ code: 'bad', message: 'Permintaan tidak valid.' }, 400); }
+  let d; try { d = JSON.parse((await request.text()).slice(0, 8000)); } catch (e) { return out({ code: 'bad', message: 'Permintaan tidak valid.' }, 400); }
   const name = clean(d && d.name, 60).replace(/["<>]/g, '');
   if (name.length < 2) return out({ code: 'bad', message: 'Nama artis kosong.' }, 400);
   try {
-    const r = await buildDraft(name, clean(d.hint, 60), env, deps);
+    const r = await buildDraft(name, clean(d.hint, 60), env, Object.assign({}, deps, { belajar: bersihBelajar(d.belajar) }));
     return out(r, r.ok ? 200 : 502);
   } catch (e) {
     console.error('ARTIS_DRAFT_FAIL ' + String(e && e.message).slice(0, 160));

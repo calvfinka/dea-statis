@@ -8,6 +8,7 @@
    - Worker tidak menulis ke database; Pemilik menyetujui di panel. */
 import { searchInternet } from './search.js';
 import { ADMIN_ORIGIN, isOwner, parseJson } from './artis.js';
+import { terapkanSumber, bersihBelajar } from './belajar.js';
 import { norm, clean, cover, validIso, dateInText, fixPrice, fixText, copied, styleProfile, safeGet, pageInfo, decode, abs, addDays, wibToday } from './event-auto.js';
 
 export const KOLOM = ['organizer', 'price_label', 'lineup', 'genre', 'description', 'ticket_url', 'source_ig', 'end_date'];
@@ -102,10 +103,10 @@ export async function lengkapiSatu(e, body, env, deps) {
     if (!u || seen.has(key) || HOST_BURUK.test(hostOf(u)) || /\.(pdf|jpe?g|png)$/i.test(key)) continue;
     seen.add(key); all.push({ title: clean(x.title, 140) || hostOf(u), url: u, snippet: clean(x.snippet, 450) });
   }
-  const cand = all.slice(0, 10);
+  const bel = terapkanSumber(all, body.belajar), cand = bel.daftar.slice(0, 10);
   await Promise.all(cand.map(async (s) => { try { const g = await getp(s.url); if (g && /html|xml/.test(g.type || 'text/html')) s.page = pageInfo(decode(g.buf), g.url); } catch (er) { /* pakai cuplikan */ } }));
-  const sources = cand.filter((s) => samaEvent(e, s)).slice(0, 6);
-  if (!sources.length) return { id: e.id, title: e.title, fields: {}, catatan: ['tidak ada sumber yang menyebut judul dan tanggal event ini'] };
+  const sources = cand.filter((s) => samaEvent(e, s)).slice(0, 6), lewat = bel.dibuang ? [bel.dibuang + ' sumber dilewati karena domainnya sering kamu tolak'] : [];
+  if (!sources.length) return { id: e.id, title: e.title, fields: {}, catatan: ['tidak ada sumber yang menyebut judul dan tanggal event ini'].concat(lewat) };
   const user = 'EVENT: ' + e.title + ' | ' + e.city + ' | ' + e.event_date + '\nkolom: ' + minta.join(', ') + '\nSUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + s.title + '\n   ' + s.url + '\n   ' + s.snippet + (s.page ? '\n   Isi halaman: ' + s.page.text.slice(0, 900) : '')).join('\n');
   let raw = null;
   try { raw = parseJson(await deps.llm(systemLengkapi(today, body.gaya, body.contoh), user, env)); } catch (er) { console.error('EVENT_LENGKAPI_LLM_FAIL ' + String(er && er.message).slice(0, 120)); }
@@ -113,7 +114,7 @@ export async function lengkapiSatu(e, body, env, deps) {
   const r = periksa(e, minta, raw, sources, { gaya: body.gaya });
   const tak = minta.filter((k) => !r.fields[k]);
   if (tak.length) r.catatan.push('belum terbukti di sumber: ' + tak.join(', '));
-  return { id: e.id, title: e.title, fields: r.fields, catatan: r.catatan };
+  return { id: e.id, title: e.title, fields: r.fields, catatan: r.catatan.concat(lewat) };
 }
 
 export async function buildLengkapi(body, env, deps) {
@@ -125,8 +126,8 @@ export async function buildLengkapi(body, env, deps) {
   }));
   if (!list.length) return { ok: false, code: 'bad', message: 'Tidak ada event yang valid untuk dilengkapi.' };
   const contoh = (Array.isArray(body.style) ? body.style : []).slice(0, 6).map((c) => ({ title: clean(c.title, 160), price_label: clean(c.price_label, 100), lineup: String(c.lineup || '').slice(0, 300), description: String(c.description || '').slice(0, 800) })).filter((c) => c.title);
-  const gaya = styleProfile(contoh), hasil = [];
-  for (const e of list) hasil.push(await lengkapiSatu(e, { today, gaya, contoh }, env, deps));
+  const gaya = styleProfile(contoh), belajar = bersihBelajar(body.belajar), hasil = [];
+  for (const e of list) hasil.push(await lengkapiSatu(e, { today, gaya, contoh, belajar }, env, deps));
   if (hasil.every((h) => h.gagal === 'search')) return { ok: false, code: 'search', message: 'Pencarian internet gagal atau belum aktif (cek TAVILY_API_KEY / SERPER_API_KEY di Worker).' };
   if (hasil.every((h) => h.gagal === 'llm')) return { ok: false, code: 'llm', message: 'Model gagal membaca sumber. Coba lagi sebentar lagi.' };
   return { ok: true, today, hasil };

@@ -5,6 +5,7 @@ import './admin-lib/link-cek.js';
 import './admin-lib/draf-artis.js';
 import { buildDraft } from './artis.js';
 import { sbAccess } from './guard.js';
+import { ambilBelajarLayanan } from './belajar.js';
 
 const A = () => globalThis.DrafArtis;
 const SKALAR = 'name,nama_panggung,nama_asli,genre,kota_asal,label,tahun_aktif_mulai,tahun_aktif_selesai,bio_singkat';
@@ -78,7 +79,8 @@ export async function prosesAntrean(env, deps) {
   const selesai = (status, pesan) => db.patch('artist_draft_queue?id=eq.' + job.id, { status, pesan: pesan.slice(0, 300), finished_at: new Date().toISOString() });
   try {
     const artist = await muatArtis(db, job.id), nama = artist.nama_panggung || artist.name;
-    const j = await (deps.build || buildDraft)(nama, '', env, deps);
+    const belajar = await ambilBelajarLayanan(db);
+    const j = await (deps.build || buildDraft)(nama, '', env, Object.assign({}, deps, { belajar }));
     if (!j.ok) throw new Error(j.message || 'pencarian gagal');
     if (j.modelGagal) throw new Error('Model AI gagal menyusun draf.');
     const hit = { tayang: 0, antre: 0, dilewati: 0 }, galat = [];
