@@ -28,15 +28,52 @@ export function bersihGambar(list) {
   return { items };
 }
 
-/* Pratinjau tautan publik seperti yang dilakukan aplikasi chat. Gagal = null (panel meminta screenshot). */
+/* Pratinjau tautan publik seperti yang dilakukan aplikasi chat. Gagal = null (panel meminta screenshot).
+   Mendukung: (1) tautan gambar langsung (.jpg/.png/.webp), (2) postingan Instagram (/p/, /reel/, /tv/) dengan cadangan halaman embed publik,
+   (3) halaman web biasa (og:image / twitter:image). Tetap tanpa login dan tanpa kata sandi. */
+const UA_LIST = ['facebookexternalhit/1.1', 'Mozilla/5.0 (compatible; Twitterbot/1.0)', 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'];
+const IG_RE = /^(?:www\.)?instagram\.com$/i;
+export function kodeIg(u) { const m = /^\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/.exec(u.pathname); return m ? m[1] : ''; }
+const cut = (v, n) => clean(String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n), n);
+const ent = (t) => String(t).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const abs = (v, base) => { if (!v) return ''; try { const x = new URL(String(v || '').replace(/&amp;/g, '&'), base); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
+
+export function bacaEmbedIg(html) {
+  const cap = /class=\"Caption\"[^>]*>([\s\S]*?)<div class=\"CaptionComments/i.exec(html);
+  const txt = cap ? cut(ent(cap[1].replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')), 1500) : '';
+  const im = /class=\"EmbeddedMediaImage\"[^>]*src=\"([^\"]+)\"/i.exec(html) || /<img[^>]+src=\"(https:[^\"]*(?:cdninstagram|fbcdn)[^\"]+)\"[^>]*class=\"[^\"]*Embedded/i.exec(html);
+  const user = (/class=\"UsernameText\"[^>]*>([^<]{1,40})</i.exec(html) || /\"username\":\"([A-Za-z0-9._]{1,30})\"/.exec(html) || [])[1] || '';
+  return { image: im ? im[1].replace(/&amp;/g, '&') : '', caption: txt, handle: String(user).replace(/^@/, '').trim() };
+}
+
 export async function bacaTautan(link, deps = {}) {
   let u; try { u = new URL(String(link || '').trim()); } catch (e) { return null; }
   if (u.protocol !== 'https:') return null;
-  const g = await safeGet(u.href, deps.fetch || fetch, { ua: 'facebookexternalhit/1.1', max: 900000 });
-  if (!g || !/html/.test(g.type)) return null;
-  const html = decode(g.buf), img = meta(html, 'og:image'), desc = clean(meta(html, 'og:description'), 1500), title = clean(meta(html, 'og:title'), 300);
-  const handle = (/\(@([A-Za-z0-9._]{1,30})\)/.exec(title) || /@([A-Za-z0-9._]{1,30})/.exec(title) || [])[1] || '';
-  return { image: img && /^https:\/\//.test(img) ? img : '', caption: [title, desc].filter(Boolean).join('\n'), handle, url: g.url };
+  const f = deps.fetch || fetch;
+  /* (1) tautan gambar langsung */
+  if (/\.(jpe?g|png|webp)(\?|$)/i.test(u.pathname + u.search)) return { image: u.href, caption: '', handle: '', url: u.href };
+  /* (2) Instagram: coba halaman biasa dulu, lalu halaman embed publik */
+  let res = null;
+  for (const ua of UA_LIST) {
+    const g = await safeGet(u.href, f, { ua, max: 900000, ms: 7000 });
+    if (!g) continue;
+    if (/^image\/(jpeg|png|webp)/.test(g.type)) return { image: g.url, caption: '', handle: '', url: g.url };
+    if (!/html/.test(g.type)) continue;
+    const html = decode(g.buf), img = abs(meta(html, 'og:image') || meta(html, 'twitter:image'), g.url), desc = cut(ent(meta(html, 'og:description') || meta(html, 'description')), 1500), title = cut(ent(meta(html, 'og:title') || meta(html, 'twitter:title')), 300);
+    const handle = (/\(@([A-Za-z0-9._]{1,30})\)/.exec(title) || /@([A-Za-z0-9._]{1,30})/.exec(title) || [])[1] || '';
+    if (img || desc.length > 30) { res = { image: img, caption: [title, desc].filter(Boolean).join('\n'), handle, url: g.url }; break; }
+  }
+  if (IG_RE.test(u.hostname) && (!res || !res.image)) {
+    const kode = kodeIg(u);
+    if (kode) {
+      const g = await safeGet('https://www.instagram.com/p/' + kode + '/embed/captioned/', f, { ua: UA_LIST[2], max: 1500000, ms: 8000 });
+      if (g && /html/.test(g.type)) {
+        const e = bacaEmbedIg(decode(g.buf)), image = abs(e.image, g.url);
+        if (image || e.caption) res = { image: image || (res && res.image) || '', caption: [res && res.caption, e.caption].filter(Boolean).join('\n'), handle: e.handle || (res && res.handle) || '', url: u.href };
+      }
+    }
+  }
+  return res;
 }
 
 export function systemPoster(today, gaya, contoh) {
@@ -74,11 +111,18 @@ export async function buildPoster(body, env, deps) {
       }
     }
   }
-  if (!items.length) return { ok: false, code: 'bad', message: 'Unggah poster atau tempel tautan postingan.' };
+  if (!items.length && caption.length < 60) return { ok: false, code: 'link', message: 'Tautan dibuka tetapi tidak ada gambar poster atau keterangan yang bisa dibaca (kemungkinan akun privat atau dibatasi). Unggah screenshot posternya saja.' };
+  if (!items.length) caption = caption.slice(0, 1500);
 
-  let raw = null;
-  try { raw = parseJson(await deps.vision(systemPoster(today, gaya, contoh), 'KETERANGAN POSTINGAN:\n' + (caption || '(tidak ada)'), items, env)); } catch (e) { console.error('EVENT_POSTER_LLM_FAIL ' + String(e && e.message).slice(0, 120)); }
-  if (!raw) return { ok: false, code: 'llm', message: 'Dea gagal membaca poster. Coba lagi atau pakai gambar yang lebih jelas.' };
+  let raw = null, alasan = '';
+  for (let k = 0; k < 2 && !raw; k++) {
+    try {
+      const out = await deps.vision(systemPoster(today, gaya, contoh), 'KETERANGAN POSTINGAN:\n' + (caption || '(tidak ada)'), items, env);
+      raw = parseJson(out);
+      if (!raw) alasan = 'jawaban model bukan JSON';
+    } catch (e) { alasan = String(e && e.message).replace(/key=[^&\s\"]+/g, 'key=***').slice(0, 90); console.error('EVENT_POSTER_LLM_FAIL ' + alasan); }
+  }
+  if (!raw) return { ok: false, code: 'llm', message: 'Dea gagal membaca poster (' + (alasan || 'tanpa jawaban') + '). Coba lagi atau pakai gambar yang lebih jelas.' };
   const teks = clean(String(raw.teks || '').replace(/\s+/g, ' '), 4000) || String(raw.teks || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
   if (!raw.event) return { ok: false, code: 'bukan_event', message: 'Dea tidak menemukan event yang jelas di poster ini.', teks };
 
