@@ -1241,6 +1241,8 @@ async function posterLlm(system, user, items, env) {
   const history = [{ role: 'user', content: user }], o = { temp: 0, maxTokens: 3000 };
   const jobs = [];
   if (env.GEMINI_API_KEY) jobs.push(() => callGemini(history, system, env.GEMINI_API_KEY, items, 45000, o, gemModel(env)));
+  /* kuota tiap model Gemini terpisah: bila model utama kena 429, coba model lite (sama seperti cadangan lampiran di chat) */
+  if (env.GEMINI_API_KEY && gemModel(env) !== (env.GEMINI_LITE_MODEL || GEMINI_LITE)) jobs.push(() => callGemini(history, system, env.GEMINI_API_KEY, items, 45000, o, env.GEMINI_LITE_MODEL || GEMINI_LITE));
   if (env.GROK_API_KEY) jobs.push(() => callGrok(grokModel(env), history, system, env.GROK_API_KEY, items, 45000, o));
   let last = new Error('tanpa_kunci_model');
   for (const job of jobs) { try { return await job(); } catch (e) { last = e; } }
