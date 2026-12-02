@@ -20,6 +20,7 @@ import { artisCek, cekSatu } from './cek.js';
 import { eventAuto } from './event-auto.js';
 import { eventPoster } from './event-poster.js';
 import { eventIg } from './event-ig.js';
+import { eventLengkapi } from './event-lengkapi.js';
 import { prosesAntrean } from './artis-antrean.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
@@ -1257,6 +1258,7 @@ export default {
     if (new URL(request.url).pathname === '/event-auto') return eventAuto(request, env, { llm: artisLlm });
     if (new URL(request.url).pathname === '/event-poster') return eventPoster(request, env, { vision: posterLlm });
     if (new URL(request.url).pathname === '/event-ig') return eventIg(request, env, { vision: posterLlm });
+    if (new URL(request.url).pathname === '/event-lengkapi') return eventLengkapi(request, env, { llm: artisLlm });
     return chatApp.fetch(request, env, ctx);
   }
 };

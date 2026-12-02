@@ -118,13 +118,13 @@ export function fixTitle(t, gaya) {
   if (gaya && gaya.titleCase && s === s.toUpperCase() && /\p{L}{4}/u.test(s)) s = s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
   return s;
 }
-function fixText(v, gaya, max) {
+export function fixText(v, gaya, max) {
   let s = String(v == null ? '' : v).replace(/https?:\/\/\S+/g, '').replace(/[*_#`>]+/g, '').replace(/#\w+/g, '').replace(/[ \t]+/g, ' ');
   if (!(gaya && gaya.emoji)) s = s.replace(new RegExp(EMOJI.source, 'gu'), '');
   s = (gaya && gaya.paragraf ? s.replace(/\n{3,}/g, '\n\n').split('\n').map((x) => x.trim()).join('\n') : s.replace(/\s*\n\s*/g, ' ')).trim();
   return s.length <= max ? s : '';
 }
-function copied(text, src) {
+export function copied(text, src) {
   const w = norm(text).split(' '), t = ' ' + norm(src) + ' ';
   for (let i = 0; i + 12 <= w.length; i++) if (t.includes(' ' + w.slice(i, i + 12).join(' ') + ' ')) return true;
   return false;
