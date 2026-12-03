@@ -23,6 +23,7 @@ import { eventIg } from './event-ig.js';
 import { eventLengkapi } from './event-lengkapi.js';
 import { prosesAntrean } from './artis-antrean.js';
 import { prosesAntreanEvent, eventAntreanJalan } from './event-antrean.js';
+import { discordHandler } from './discord.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1273,6 +1274,7 @@ export default {
     if (new URL(request.url).pathname === '/event-ig') return eventIg(request, env, { vision: posterLlm });
     if (new URL(request.url).pathname === '/event-lengkapi') return eventLengkapi(request, env, { llm: artisLlm });
     if (new URL(request.url).pathname === '/event-antrean') return eventAntreanJalan(request, env, ctx, { llm: artisLlm });
+    if (new URL(request.url).pathname === '/discord') return discordHandler(request, env, ctx, { chat: (req) => deaCore.fetch(req, env, ctx) }); /* langsung ke mesin Dea, melewati wrapChatLog: obrolan Discord tidak masuk log situs */
     return chatApp.fetch(request, env, ctx);
   }
 };
