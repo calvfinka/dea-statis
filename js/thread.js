@@ -141,21 +141,13 @@
     return m;
   }
 
-  /* ---- potongan thread: tab + aksi di bawah jawaban ---- */
-  function buildTabs() {
+  /* ---- potongan thread: tombol sumber ringkas + aksi di bawah jawaban ---- */
+  function buildSources() {
     var d = document.createElement("div"); d.className = "t-tabs";
-    d.innerHTML = '<div class="t-row"><div class="t-list" role="tablist">' +
-      '<button type="button" class="on" role="tab" data-tab="answer" aria-selected="true">' + ICON("spark") + 'Jawaban</button>' +
-      '<button type="button" role="tab" aria-selected="false" data-tab="image">' + ICON("image") + 'Gambar</button>' +
-      '<button type="button" role="tab" aria-selected="false" data-tab="video">' + ICON("video") + 'Video</button>' +
-      '</div><button type="button" class="t-src" aria-expanded="false"><span>Sumber &amp; Proses</span>' + ICON("right") + '</button></div>' +
-      '<div class="t-panel" hidden></div>';
-    d.querySelectorAll(".t-list button").forEach(function (b) {
-      b.addEventListener("click", function () { showTab(d, b.getAttribute("data-tab")); });
-    });
-    var src = d.querySelector(".t-src"), panel = d.querySelector(".t-panel");
+    d.innerHTML = '<button type="button" class="t-src" aria-expanded="false"><span></span>' + ICON("right") + '</button>';
+    var src = d.querySelector(".t-src");
     src.addEventListener("click", function () {
-      var open = panel.hidden; panel.hidden = !open; src.setAttribute("aria-expanded", String(open));
+      var open = d.classList.toggle("open"); src.setAttribute("aria-expanded", String(open));
     });
     return d;
   }
@@ -176,18 +168,17 @@
     mediaCache[key].catch(function () { delete mediaCache[key]; });
     return mediaCache[key];
   }
-  function showTab(bar, type) {
-    bar.querySelectorAll(".t-list button").forEach(function (b) {
-      var on = b.getAttribute("data-tab") === type;
-      b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on));
+  function showMedia(actions, type) {
+    var old = actions.querySelector(".t-media");
+    var same = old && old.classList.contains(type);
+    if (old) old.remove();
+    actions.querySelectorAll("[data-media]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(!same && x.dataset.media === type));
     });
-    var old = bar.querySelector(".t-media"); if (old) old.remove();
-    bar.dataset.tab = type;
-    for (var n = bar.nextElementSibling; n && !n.classList.contains("user"); n = n.nextElementSibling) n.hidden = type !== "answer";
-    if (type === "answer") return;
+    if (same) return;
     var box = node("div", "t-media " + type, "Sebentar, lagi dicari...");
-    bar.appendChild(box);
-    var u = bar.previousElementSibling, q = u && u.querySelector(".bubble") ? u.querySelector(".bubble").textContent : "";
+    actions.appendChild(box);
+    var q = context(actions).q;
     loadMedia(type, q).then(function (items) {
       box.textContent = items.length ? "" : "Belum ketemu " + (type === "image" ? "gambar" : "video") + " untuk pertanyaan ini.";
       items.forEach(function (it) {
@@ -210,7 +201,7 @@
   function buildActions() {
     var d = document.createElement("div"); d.className = "t-actions";
     var c = document.createElement("span"); c.className = "a-wrap";
-    c.innerHTML = '<button type="button" class="a-btn pri">' + ICON("repeat") + 'Ubah jawaban jadi…</button>';
+    c.innerHTML = '<button type="button" class="a-ico" aria-label="Ubah jawaban jadi…" title="Ubah jawaban jadi…">' + ICON("repeat") + '</button>';
     c.appendChild(menuOf([
       ["copy", "Teks polos (salin)", function () { copy(plain(context(d).a), "Disalin sebagai teks."); }],
       ["file", "Markdown (salin)", function () { var x = context(d); copy("# " + x.q + "\n\n" + x.a, "Disalin sebagai Markdown."); }],
@@ -218,13 +209,12 @@
     ]));
     c.firstChild.addEventListener("click", function () { toggleMenu(c.lastChild); });
     var e = document.createElement("span"); e.className = "a-wrap";
-    e.innerHTML = '<button type="button" class="a-btn">' + ICON("download") + 'Ekspor</button>';
+    e.innerHTML = '<button type="button" class="a-ico" aria-label="Ekspor" title="Ekspor">' + ICON("download") + '</button>';
     e.appendChild(menuOf([
       ["file", "Unduh .txt", function () { var x = context(d); save("dea-jawaban.txt", x.q + "\n\n" + plain(x.a) + "\n", "text/plain"); }],
       ["file", "Unduh .md", function () { var x = context(d); save("dea-jawaban.md", "# " + x.q + "\n\n" + x.a + "\n", "text/markdown"); }]
     ]));
     e.firstChild.addEventListener("click", function () { toggleMenu(e.lastChild); });
-    var r = document.createElement("span"); r.className = "a-right";
     var cp = document.createElement("button"); cp.type = "button"; cp.className = "a-ico"; cp.setAttribute("aria-label", "Salin jawaban"); cp.innerHTML = ICON("copy");
     cp.addEventListener("click", function () { copy(plain(context(d).a), "Jawaban disalin."); });
     var sh = document.createElement("button"); sh.type = "button"; sh.className = "a-ico"; sh.setAttribute("aria-label", "Bagikan jawaban"); sh.innerHTML = ICON("share");
@@ -240,8 +230,12 @@
       ["file", "Kurang lengkap", function () { rate(d, -1, "kurang"); }]
     ]));
     dn.addEventListener("click", function () { rate(d, -1, null, dw.lastChild); });
-    r.appendChild(up); r.appendChild(dw); r.appendChild(cp); r.appendChild(sh);
-    d.appendChild(c); d.appendChild(e); d.appendChild(r);
+    var media = [["image", "Cari gambar"], ["video", "Cari video"]].map(function (m) {
+      var x = rateBtn(m[1], m[0]); x.dataset.media = m[0]; x.title = m[1];
+      x.addEventListener("click", function () { showMedia(d, m[0]); });
+      return x;
+    });
+    [cp, up, dw, sh, media[0], media[1], c, e].forEach(function (x) { d.appendChild(x); });
     return d;
   }
 
@@ -308,13 +302,13 @@
         if (b.querySelector(".q-txt") || !b.textContent) return;
         var s = document.createElement("span"); s.className = "q-txt"; s.textContent = b.textContent;
         b.textContent = ""; b.appendChild(s);
-        if (s.textContent.length > 60) {
+        if (s.textContent.length > 320) {
           b.setAttribute("data-long", "1"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-expanded", "false");
         }
       });
       inner.querySelectorAll(".msg.user").forEach(function (u) {
         var bar = u.nextElementSibling;
-        if (!bar || !bar.classList.contains("t-tabs")) { bar = buildTabs(); u.after(bar); }
+        if (!bar || !bar.classList.contains("t-tabs")) { bar = buildSources(); u.after(bar); }
         var ans = bar.nextElementSibling;
         var isAns = ans && ans.classList.contains("msg") && !ans.classList.contains("user");
         var n = 0;
@@ -326,16 +320,14 @@
           n = Object.keys(seen).length;
         }
         if (list.length) n = list.length;
-        bar.querySelector(".t-src span").textContent = (n ? n + " " : "") + "Sumber & Proses";
-        bar.querySelector(".t-panel").textContent = list.length
-          ? "Sumber dari pencarian web. Angka [n] di jawaban sesuai nomor kartu."
-          : n
-          ? "Jawaban ini menandai " + n + " rujukan. Daftar tautan sumbernya belum tersedia di versi ini."
-          : "Belum ada sumber yang dilampirkan di jawaban ini.";
+        bar.hidden = !list.length;
+        bar.querySelector(".t-src span").textContent = n + " sumber";
         if (isAns && !ans.classList.contains("live")) {
           var nx = ans.nextElementSibling;
           if (!nx || !nx.classList.contains("t-actions")) { nx = buildActions(); ans.after(nx); }
           syncRate(nx);
+          var ab = ans.querySelector(".bubble");
+          if (ab && !ab.hasAttribute("tabindex")) { ab.setAttribute("tabindex", "0"); ab.setAttribute("aria-expanded", "false"); }
         }
       });
       if (th.scrollHeight - th.clientHeight < 120) setBar(false);
@@ -347,6 +339,28 @@
   }
   th.addEventListener("click", toggleQ);
   th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var b = e.target.closest ? e.target.closest(".bubble[data-long]") : null; if (b) { e.preventDefault(); toggleQ(e); } } });
+
+  /* ---- ketuk balasan Dea: deretan ikon bergeser keluar; ketuk lagi untuk menutup ---- */
+  function setActions(bar, open) {
+    bar.classList.toggle("open", open);
+    var b = bar.previousElementSibling && bar.previousElementSibling.querySelector(".bubble");
+    if (b) b.setAttribute("aria-expanded", String(open));
+    if (!open) closeMenus();
+  }
+  function toggleActions(e) {
+    var b = e.target.closest && e.target.closest(".msg:not(.user) .bubble");
+    if (!b || e.target.closest("a, button")) return false;
+    var bar = b.closest(".msg").nextElementSibling;
+    if (!bar || !bar.classList.contains("t-actions")) return false;
+    if (e.type === "click" && String(window.getSelection && window.getSelection())) return false; // sedang memilih teks
+    var open = !bar.classList.contains("open");
+    th.querySelectorAll(".t-actions.open").forEach(function (x) { setActions(x, false); });
+    setActions(bar, open);
+    if (open) setTimeout(function () { bar.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 260);
+    return true;
+  }
+  th.addEventListener("click", toggleActions);
+  th.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && toggleActions(e)) e.preventDefault(); });
 
   /* ---- header ringkas di HP: sembunyi saat scroll turun, muncul lagi saat scroll naik ---- */
   var stageBar = document.querySelector("#studio .stage-bar");

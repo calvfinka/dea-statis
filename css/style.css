@@ -961,3 +961,58 @@ html.dark #chatlogBar a { color: #f472b6; }
 .login-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .login-grid .btn { height: 44px; font-weight: 500; }
 .login-card .voice-top h2 { font-size: 24px; }
+
+
+/* =====================================================================
+   v20 — gaya percakapan: pesan pengguna di kanan, balasan Dea di kiri.
+   Lapisan paling bawah; hapus blok ini untuk kembali ke tipografi lama.
+   ===================================================================== */
+#studio .thread-inner > .msg.user, #studio .msg.user { align-self: flex-end; max-width: 82%; margin: 22px 0 0; }
+#studio .thread-inner > .msg.user:first-child { margin-top: 10px; }
+#studio .msg.user .bubble {
+  background: var(--hbtn); color: #fff; padding: 10px 15px; border-radius: 20px 20px 6px 20px;
+  font: 400 15.5px/1.55 var(--hf); letter-spacing: 0;
+}
+#studio .msg.user .bubble .q-txt { -webkit-line-clamp: 8; }
+#studio .msg.user .bubble.q-open .q-txt { -webkit-line-clamp: unset; }
+#studio .msg.user .bubble[data-att]::after { border-color: rgba(255,255,255,.6); }
+#studio .msg.user .bubble ::selection { background: rgba(0,0,0,.3); }
+
+#studio .thread-inner > .msg:not(.user) { align-self: flex-start; position: relative; max-width: 100%; margin-top: 14px; padding-left: 40px; display: flex; flex-direction: column; align-items: flex-start; }
+#studio .msg:not(.user) .dea-name .logo {
+  display: block; position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: url("../assets/favicon.svg?v=2") center / cover no-repeat; box-shadow: none; animation: none;
+}
+#studio .msg:not(.user) .dea-name .logo::before, #studio .msg:not(.user) .dea-name .logo::after { content: none; }
+#studio .msg:not(.user) .bubble {
+  max-width: 100%; background: var(--hbox); border: 1px solid var(--hl); padding: 10px 15px;
+  border-radius: 6px 20px 20px 20px; font-size: 15.5px; line-height: 1.65;
+}
+#studio .thread-inner > .typing { align-self: flex-start; margin: 14px 0 0 40px; padding: 14px 16px; background: var(--hbox); border: 1px solid var(--hl); border-radius: 6px 20px 20px 20px; }
+#studio .thread-inner > .t-fail { margin-top: 14px; }
+
+/* sumber: satu tombol kecil, kartu terbuka saat diketuk */
+#studio .t-tabs { margin: 12px 0 0 40px; border: 0; min-width: 0; }
+#studio .t-tabs[hidden] { display: none; }
+#studio .t-src { padding: 5px 11px; border: 1px solid var(--hl); border-radius: 99px; }
+#studio .t-src[aria-expanded="true"] .lu { transform: rotate(90deg); }
+#studio .t-tabs .t-cards { display: none; padding: 8px 0 0; }
+#studio .t-tabs.open .t-cards { display: flex; }
+
+/* aksi: deretan ikon kecil di bawah balasan */
+#studio .t-actions { gap: 0; margin: 4px 0 0 34px; padding: 0; border: 0; }
+#studio .t-actions .a-ico { width: 32px; height: 32px; }
+#studio .t-actions .a-ico .lu { width: 15px; height: 15px; }
+#studio .t-actions .a-wrap .s-menu { left: auto; right: 0; min-width: 230px; }
+#studio .t-actions .t-media { flex: 0 0 100%; padding: 8px 0 4px 6px; }
+#studio .thread-inner > :last-child { margin-bottom: 12px; }
+
+/* v21: ikon aksi tersembunyi, bergeser keluar saat balasan diketuk */
+#studio .msg:not(.user) .bubble[tabindex] { cursor: pointer; }
+#studio .t-actions { max-height: 0; margin-top: 0; overflow: hidden; visibility: hidden; transition: max-height .25s ease, margin-top .25s ease, visibility 0s .25s; }
+#studio .t-actions.open { max-height: 1200px; margin-top: 6px; overflow: visible; visibility: visible; transition: max-height .35s ease, margin-top .25s ease; }
+#studio .t-actions.open > * { animation: actIn .28s ease-out both; }
+@keyframes actIn { from { opacity: 0; translate: -14px 0; } to { opacity: 1; translate: 0 0; } }
+#studio .t-actions.open > .a-wrap { animation-name: actFade; }
+@keyframes actFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #studio .t-actions, #studio .t-actions.open { transition: none; } #studio .t-actions.open > * { animation: none; } }
