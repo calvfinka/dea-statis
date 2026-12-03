@@ -136,7 +136,7 @@
         headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
         body: JSON.stringify(Object.assign({
           message,
-          mode: state.mode,
+          mode: "ngobrol", // satu mode: Dea mengenali topik gunung/konser/trip sendiri di server
           history: history.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.content })),
           stream: true,
           attachments: files && files.length ? files : undefined,
@@ -425,12 +425,12 @@
     const persona = PERSONAS[state.persona];
     $("demo-meta").textContent = persona.label + " · " + mode.label;
     $("persona-quote").textContent = "“" + persona.sample + "”";
-    $("demo-input").placeholder = mode.placeholder;
-    $("chat-input").placeholder = mode.placeholder;
+    $("demo-input").placeholder = "Tanya apa aja ke Dea…";
+    $("chat-input").placeholder = "Tanya apa aja ke Dea…";
     paintPicks($("persona-picks"), false);
     paintPicks($("persona-side"), true);
     paintPills($("mode-pills"));
-    paintPills($("mode-bar"));
+    $("mode-bar").innerHTML = ""; // pilihan mode disembunyikan: satu mode untuk semua topik
     const cards = $("mode-cards");
     cards.innerHTML = "";
     Object.keys(MODES).forEach((id) => {
@@ -492,7 +492,7 @@
       open.type = "button";
       open.className = "open";
       open.appendChild(el("span", "t", c.title));
-      open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + MODES[c.mode].label + " · " + when(c.updated)));
+      open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + when(c.updated)));
       open.addEventListener("click", () => {
         state.activeId = c.id;
         state.persona = c.persona;

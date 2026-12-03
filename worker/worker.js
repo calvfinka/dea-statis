@@ -117,13 +117,15 @@ const INTERNET_NOTE =
   'Pertanyaan ini butuh info terkini dari luar data GWM (event, tiket, jadwal, harga, cuaca, berita, tokoh, skor, rilis, atau fakta apa pun yang bisa berubah). Untuk kali ini kamu boleh dan harus memakai hasil pencarian internet (Google Search) untuk faktanya; ini pengecualian dari larangan "jangan ngarang harga/jadwal", bukan izin mengarang. ' +
   'Aturan: (1) hanya sebut fakta yang benar-benar ada di hasil pencarian; kalau hasilnya nggak jelas atau saling bertentangan, bilang jujur dan sebut kisarannya; (2) bilang di jawaban bahwa infonya dari internet (dengan gaya Dea, misalnya "gue cek di internet ya"); ' +
   '(3) sebut tanggal/harga/jam apa adanya, ingatkan bahwa bisa berubah dan cek penjual atau situs resmi untuk tiket; (4) jangan menempelkan tautan mentah atau mengutip panjang. Gaya, panjang, "beb" maksimal 2x, dan emoji maksimal 2 tetap seperti biasa.';
+const DATE_NOTE = '[TANGGAL] Hari ini {TODAY} (WIB). Pengetahuan bawaanmu bisa tertinggal: jabatan, tokoh, juara, harga, rilis, dan kejadian terbaru bisa sudah berganti. Kalau tidak ada hasil pencarian internet di bawah dan pertanyaannya soal hal terkini, jangan menyebut jawaban dengan yakin dari ingatan; bilang terus terang bahwa infonya mungkin sudah berubah dan sarankan cek sumber resmi. Jangan menebak angka spesifik (kode pos, nomor, alamat, jarak) kalau tidak yakin.';
+const UMUM_NOTE = '[PENGETAHUAN UMUM] Kamu juga boleh menjawab pertanyaan di luar topik mode ini (pengetahuan umum, tugas, coding, dan sebagainya) dengan benar dan singkat, jangan menolak dengan alasan "cuma bahas trip". Setelah itu boleh arahkan pelan-pelan kembali ke topik mode ini kalau relevan.';
 const FAIL_TEXT = 'Duh, gue lagi nggak bisa jawab nih, servernya lagi ramai banget. Coba kirim lagi sebentar lagi ya.';
 
 /* Perlu cari internet? Hanya soal event / tiket / jadwal / harga / cuaca, dan hanya bila datanya TIDAK ada di data situs, tempat (Supabase), atau memori. */
 const NET_RE = /\b(tiket|ticket|presale|htm|jadwal|line ?up|harga|tarif|cuaca|prakiraan|hujan|bmkg|konser|festival|event|acara|berita|news|terbaru|terkini|trending|viral|kurs|klasemen|skor|rilis|googling)\b|\b(cari|cariin|cek|lihat|search)( di)? (internet|google|web|online)\b/;
 const HARD_NET_RE = /\b(berita|news|kurs|klasemen|skor|trending|viral|googling|harga (emas|bbm|bensin|saham|bitcoin|btc|dolar|dollar|usd))\b|\b(cari|cariin|cek|lihat|search)( di)? (internet|google|web|online)\b/;
 /* Pertanyaan umum yang jawabannya bisa berubah / lewat batas pengetahuan model: tokoh dan jabatan, juara, rilis, "apa yang terjadi", tahun berjalan, dll. */
-const GENERAL_NET_RE = /\b(hari ini|sekarang|saat ini|barusan|kemarin|minggu ini|bulan ini|tahun ini|2026|2027|presiden|wakil presiden|gubernur|menteri|walikota|bupati|ceo|juara|pemenang|piala|liga|pertandingan|hasil (pertandingan|pemilu|pilkada|laga)|update|versi (terbaru|berapa)|apa yang (lagi )?terjadi|ada apa|siapa (yang )?(menang|juara|jadi|pemenang)|(siapa|kapan|berapa) .{0,40}(sekarang|terbaru|terakhir)|(buka|tutup) jam|jam (buka|operasional)|gimana kabar|kabar terbaru|(lagi|sedang) (rame|ramai|heboh))\b/;
+const GENERAL_NET_RE = /\b(hari ini|sekarang|saat ini|barusan|kemarin|minggu ini|bulan ini|tahun ini|2026|2027|presiden|wakil presiden|gubernur|menteri|walikota|bupati|ceo|juara|pemenang|piala|liga|pertandingan|hasil (pertandingan|pemilu|pilkada|laga)|update|versi (terbaru|berapa)|apa yang (lagi )?terjadi|ada apa|siapa (yang )?(menang|juara|jadi|pemenang)|(siapa|kapan|berapa) .{0,40}(sekarang|terbaru|terakhir)|(buka|tutup) jam|jam (buka|operasional)|gimana kabar|kabar terbaru|(lagi|sedang) (rame|ramai|heboh)|kode ?pos|nomor (telepon|telp|hp|wa)|no\\.? ?(telp|hp|wa)|alamat (lengkap|kantor|resmi)|jarak .{0,25}(ke|dari|antara)|ongkos|ongkir|usia|umur|ketinggian|mdpl|populasi|jumlah penduduk|luas wilayah)\b/;
 /* Pengguna protes ("kok gak tau sih", "cari dong") atau Dea tadi menyerah ("belum dimuat", "belum nemu"): ulangi pertanyaan sebelumnya dengan pencarian. */
 const COMPLAIN_RE = /\b(kok|masa|yah|lho|loh)?\s*(gak|ga|nggak|ngga|tidak|belum) (tau|tahu|bisa|nemu|ketemu|dimuat|jawab)\b|\b(coba )?(cari|cek|googling)(in|kan)? (dong|aja|lagi|ulang|deh)\b|\bkok (gitu|jawabnya|gak|ga|nggak)\b/;
 const DEA_GAVEUP_RE = /\b(belum (dimuat|nemu|ketemu|ada data|punya data)|nggak (punya|ada) data|gak (punya|ada) data|belum bisa cek|nggak tau|gak tau|belum tahu)\b/;
@@ -164,6 +166,21 @@ const PROMPTS = {
   trip: PERSONA + '\n\n' + MODES.trip
 };
 const DEFAULT_MODE = 'ngobrol';
+
+/* Satu mode untuk semua: Dea mengenali topik dari pesan lalu menambah panduan gunung / konser / trip (isi MODES) sebagai PENGETAHUAN, bukan persona baru. */
+const TOPIC_RE = {
+  gunung: /\b(gunung|mendaki|pendakian|pendaki|hiking|hike|trekking|basecamp|base camp|summit|puncak|simaksi|tektok|camping|ngecamp|carrier|jalur (pendakian|naik)|mdpl)\b/,
+  konser: /\b(konser|festival|fest|tiket|ticket|presale|war tiket|line ?up|venue|nonton|gig|tur|tour|fanmeet|fan meeting)\b/,
+  trip: /\b(trip|itinerary|liburan|jalan[- ]jalan|wisata|piknik|healing|patungan|backpacker|staycation|penginapan|hotel|homestay|rute perjalanan|open trip)\b/
+};
+function topicGuide(history) {
+  const users = (history || []).filter((m) => m && m.role === 'user').map((m) => m.content);
+  const last = users[users.length - 1] || '';
+  const q = ' ' + fold(last.length < 25 && users.length > 1 ? users[users.length - 2] + ' ' + last : last) + ' ';
+  const hit = Object.keys(TOPIC_RE).filter((k) => TOPIC_RE[k].test(q));
+  if (!hit.length) return '';
+  return '[PANDUAN TOPIK - PENGETAHUAN TAMBAHAN, JANGAN UBAH PERSONA DEA]\nPesan ini menyentuh topik perjalanan. Pakai panduan di bawah sebagai isi dan standar jawabanmu, tetap dengan gaya Dea. Kalau pengguna minta itinerary, checklist, atau perbandingan, boleh pakai daftar rapi; selain itu tetap ngalir seperti chat. Jangan mengarang harga tiket, jadwal, kuota, atau aturan terbaru: sebut sebagai perkiraan dan arahkan cek sumber resmi.\n' + hit.map((k) => MODES[k].replace(/^Mode: [^.]*\.\s*/, '')).join('\n');
+}
 
 /* ---------- Data event nyata GWM (agar AI merekomendasikan event asli + tautannya, bukan mengarang) ---------- */
 const SITE = 'https://gowithdme.com';
@@ -1025,7 +1042,7 @@ const deaCore = {
     ]);
     const shots = isSearch ? '' : examplesContext(pickExamples(exRows, asked, EX_PICK));
     const site = siteContext(asked, posts);
-    let system, sources = null, cards = [], placeBlock = '', siteBlock = '';
+    let system, sources = null, cards = [], placeBlock = '', siteBlock = '', evCtx = '';
     if (isSearch) {
       sources = cleanSources(data.ctx);
       if (!sources.length) sources = sourcesFromEvents(pickEvents(events, asked, 'search', today, 5));
@@ -1035,7 +1052,7 @@ const deaCore = {
       siteBlock = await siteP;
       system = NGOBROL_PERSONA + (placeBlock ? '\n\n' + placeBlock : '') + (siteBlock ? '\n\n' + siteBlock : '') + (shots ? '\n\n' + shots : '');
     } else {
-      const evCtx = eventContext(pickEvents(events, asked, mode, today), today);
+      evCtx = eventContext(pickEvents(events, asked, mode, today), today);
       if (wantStream) cards = eventCards(pickEvents(events, asked, '', today, 3, 3)); // hanya yang benar-benar cocok (kata non-umum / bulan)
       system = PROMPTS[mode] + '\n\n' + FORMAT_NOTE + '\n\n' + site + (evCtx ? '\n\n' + evCtx : '') + (cards.length ? '\n\n' + CARDS_NOTE : '') + (shots ? '\n\n' + shots : '');
     }
@@ -1050,16 +1067,18 @@ const deaCore = {
     if (!isSearch && heavy) system += '\n\n' + mind.text;
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) system += '\n\n' + kom; }
     if (heavy && cl.text) system += '\n\n' + cl.text;
+    if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
     if (items.length) system += '\n\n' + ATTACH_NOTE;
     if (!isSearch && hasOldAtt(history)) system += '\n\n' + OLD_ATT_NOTE;
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu
+    if (isNgobrol) { const tg = topicGuide(history); if (tg) system += '\n\n' + tg; }
     if (isNgobrol && mind && mind.romance && !mind.minor && !mind.crisis) system += '\n\nGODAAN: user lagi godain atau minta dipanggil sayang. Tolak dengan jail dan alasan pintar (bukan karena aturan): vibe obrolan kalian bakal rusak. Tetap hangat, jangan ceramah, lanjutkan ngobrol. Jangan balas genit.';
     if (isNgobrol) { const memText = await memoryLayer({ env, request, ident, history, mind, memP, ctx, today }); if (memText) system += '\n\n' + memText; } // memori pengguna login (tamu: hanya catatan ajakan login)
     /* Mode Internet: hanya Dea, tanpa lampiran, dan hanya bila datanya tidak ada di data GWM / tempat. Mode Thinking: pertanyaan kompleks, mode internet, atau flag `thinking: true` dari klien. */
     if (isNgobrol && env.GEMINI_API_KEY && asksNetAbility(history)) system += '\n\n' + NET_ABILITY_NOTE;
     const research = !!topic && !mind.crisis;
-    const wantNet = research || isNgobrol && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, siteBlock, placeBlock, mind);
-    const think = isNgobrol && (wantNet || !!mind.complex || cl.deep || (data && data.thinking === true));
+    const wantNet = research || !isSearch && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, isNgobrol ? siteBlock : evCtx, placeBlock, mind);
+    const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || (data && data.thinking === true)));
     if (think) system += '\n\n' + thinkNote(history);
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
     const tidyNew = () => (isNgobrol ? makeTidy(2, 2) : null);
@@ -1294,4 +1313,4 @@ export default {
   }
 };
 
-export { needsInternet, asksNetAbility, makeTidy, thinkNote, callGeminiSearch, gemModel, groqModel, grokModel, pingSupabase, checkHealth, eventCards, cardsPrefix, plan, loadExamples, pickExamples, examplesContext, PROMPTS, pickKnowledge, pickMountains, pickPosts, siteContext, fold, wibToday, pickEvents, eventContext, cleanHistory, clip, tooLong, MAX_CHARS, cleanSources, sourcesFromEvents, sourceContext, cleanAttachments, groqMessages, geminiContents, sseText };
+export { topicGuide, needsInternet, asksNetAbility, makeTidy, thinkNote, callGeminiSearch, gemModel, groqModel, grokModel, pingSupabase, checkHealth, eventCards, cardsPrefix, plan, loadExamples, pickExamples, examplesContext, PROMPTS, pickKnowledge, pickMountains, pickPosts, siteContext, fold, wibToday, pickEvents, eventContext, cleanHistory, clip, tooLong, MAX_CHARS, cleanSources, sourcesFromEvents, sourceContext, cleanAttachments, groqMessages, geminiContents, sseText };
