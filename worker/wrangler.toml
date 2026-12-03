@@ -50,7 +50,8 @@ head_sampling_rate = 1
 
 # Pemeriksaan model harian 08.00 WIB (01.00 UTC): mendeteksi model yang dimatikan penyedia sebelum pengguna kena
 [triggers]
-# */10: antrean draf artis (artis-antrean.js). Butuh secret SUPABASE_SERVICE_KEY. Batas harian: ARTIS_PER_HARI (bawaan 5).
+# */10: antrean draf artis (artis-antrean.js) lalu antrean lengkapi event (event-antrean.js). Butuh secret SUPABASE_SERVICE_KEY.
+# Batas harian: ARTIS_PER_HARI (bawaan 5), LENGKAPI_PER_HARI (bawaan 40 event), LENGKAPI_PER_JALAN (bawaan 2 event per jalan).
 crons = ["0 1 * * *", "*/10 * * * *"]
 
 # Penghitung jatah per akun/tamu (guard.js). Durable Object = konsisten antar-isolate, berbeda dengan Map di memori.

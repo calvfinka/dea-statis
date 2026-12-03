@@ -22,6 +22,7 @@ import { eventPoster } from './event-poster.js';
 import { eventIg } from './event-ig.js';
 import { eventLengkapi } from './event-lengkapi.js';
 import { prosesAntrean } from './artis-antrean.js';
+import { prosesAntreanEvent, eventAntreanJalan } from './event-antrean.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
@@ -1211,8 +1212,13 @@ const deaCore = {
   ,
   /* Cron harian (wrangler.toml): periksa model; bila ada yang mati, catat sebagai error dan kabari lewat webhook. */
   async scheduled(event, env, ctx) {
-    /* Cron 10 menit: satu artis dari antrean draf. Tugas harian di bawah tidak ikut dijalankan. */
-    if (event && event.cron === '*/10 * * * *') { await prosesAntrean(env, { llm: artisLlm, cek: cekSatu, mb: mbSources }); return; }
+    /* Cron 10 menit: satu artis dari antrean draf, lalu event dari antrean lengkapi. Tugas harian di bawah tidak ikut dijalankan.
+       Dibungkus terpisah agar galat satu antrean tidak menghentikan yang lain. */
+    if (event && event.cron === '*/10 * * * *') {
+      try { await prosesAntrean(env, { llm: artisLlm, cek: cekSatu, mb: mbSources }); } catch (e) { console.error('ANTREAN_CRON_FAIL ' + String(e && e.message).slice(0, 160)); }
+      try { await prosesAntreanEvent(env, { llm: artisLlm }); } catch (e) { console.error('EVENT_ANTREAN_CRON_FAIL ' + String(e && e.message).slice(0, 160)); }
+      return;
+    }
     const ping = pingSupabase(env); // keep-alive; hasilnya hanya dicatat di log bila gagal
     const purge = purgeUsage(env); // buang catatan pemakaian > 90 hari
     const purgeT = purgeTraining(env); // buang penilaian belajar yang belum disetujui > 90 hari
@@ -1259,6 +1265,7 @@ export default {
     if (new URL(request.url).pathname === '/event-poster') return eventPoster(request, env, { vision: posterLlm });
     if (new URL(request.url).pathname === '/event-ig') return eventIg(request, env, { vision: posterLlm });
     if (new URL(request.url).pathname === '/event-lengkapi') return eventLengkapi(request, env, { llm: artisLlm });
+    if (new URL(request.url).pathname === '/event-antrean') return eventAntreanJalan(request, env, ctx, { llm: artisLlm });
     return chatApp.fetch(request, env, ctx);
   }
 };

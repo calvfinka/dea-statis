@@ -10,7 +10,7 @@ import { ambilBelajarLayanan } from './belajar.js';
 const A = () => globalThis.DrafArtis;
 const SKALAR = 'name,nama_panggung,nama_asli,genre,kota_asal,label,tahun_aktif_mulai,tahun_aktif_selesai,bio_singkat';
 
-function client(env, f) {
+export function client(env, f) {
   const { base } = sbAccess(env), key = env.SUPABASE_SERVICE_KEY;
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key; // kunci lama (JWT)
