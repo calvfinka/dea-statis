@@ -1143,7 +1143,7 @@ const deaCore = {
     let netSites = null, netMark = '';
     const tryInternet = async () => {
       if (!wantNet) return null;
-      const sr = research ? await researchSearch(topic, env, today) : await searchInternet(buildSearchQuery(history, today), env);
+      const sr = research ? await researchSearch(topic, env, today) : await searchInternet(buildSearchQuery(history, today), env, { fresh: true });
       if (sr.ok) {
         system += '\n\n' + searchContext(sr, today) + (research ? '\n\n' + RESEARCH_NOTE : ''); netSites = sr.sites; netMark = sourceMark(sr);
         /* Deep Research membaca 4 halaman teratas secara penuh (maks ~6 dtk, paralel). Pencarian biasa tetap tidak menunggu browse: itu menahan token pertama.

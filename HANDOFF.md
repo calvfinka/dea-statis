@@ -34,6 +34,8 @@ Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.cs
 
 | Deep Research halaman penuh | `worker/worker.js` (`tryInternet`): bila riset dan `browseEnabled`, 4 halaman teratas dibaca penuh (maks 6 dtk, 2600 huruf/halaman) lewat `browseTop`, disisipkan dengan `pagesContext(..., {research:true})`; nomor halaman = nomor sumber [n]. Tanpa `BROWSER_LOG_SECRET` browse mati diam-diam dan riset memakai cuplikan seperti sebelumnya. Uji: `node tests/research-browse.test.mjs` | di kode; BELUM di-deploy/diuji di produksi; WAJIB pasang secret `BROWSER_LOG_SECRET` |
 
+| Penyaring tanggal sumber | `worker/search.js` (`freshen`, `dateOf`, `isTimely`): tanggal tiap hasil dari penyedia (Tavily `published_date`, Serper `date`), alamat, teks, atau petunjuk tahun. Hanya bila `o.fresh` (chat dan riset; job admin tidak berubah) DAN pertanyaan peka waktu: hasil > ~18 bulan turun ke belakang, dibuang bila sudah ada >= 3 yang segar; tanpa tanggal = tidak dianggap basi; daftar tidak pernah kosong. `searchContext` menandai `[tanggal, LAMA]`. Uji: `node tests/search-fresh.test.mjs` | di kode; BELUM di-deploy/diuji di produksi |
+
 ## Yang perlu dilakukan pemilik / dicek lebih dulu
 1. Pastikan 13b dan 13c sudah di-push (`git log --oneline | head`).
 2. Supabase SQL Editor, berurutan, semuanya aman diulang: `schema.sql` → `learning.sql` → `privasi_v5.sql` → `tinjau.sql` → (`admin_ai.sql`, `places.sql`, `admin_ai_chat.sql` dari repo admin) → `sumber.sql`. Tanpa `learning.sql`, tombol 👍/👎 hanya menampilkan "Fitur penilaian belum aktif di server."
@@ -55,7 +57,7 @@ Detail di `docs/PEMBELAJARAN.md`. Jalur few-shot Worker ada di `worker/worker.js
 Urut kegunaan. Tanyakan pemilik mau yang mana; kerjakan satu per satu.
 2. **Riwayat di akun**: sekarang hanya 20 chat terakhir (`auth.js` `cloud.list`, limit 100 pesan per chat). Tambah pencarian riwayat, ganti nama chat, sematkan chat.
 3. **Bagikan jawaban lewat tautan publik**: sekarang hanya salin / Web Share. Perlu tabel Supabase kecil + RLS yang hati-hati (jangan bocorkan id pengguna).
-4. **Kualitas sumber**: sebagian sudah: pertanyaan berisi "gowithdme" dikunci ke domain resmi (`worker/search.js`) dan Deep Research membuang sumber tanpa kata kunci topik (`worker/research.js`). Yang belum: penyaring tanggal.
+4. **Kualitas sumber**: sebagian sudah: pertanyaan berisi "gowithdme" dikunci ke domain resmi (`worker/search.js`) dan Deep Research membuang sumber tanpa kata kunci topik (`worker/research.js`). Penyaring tanggal sudah di kode (tahap 19).
 5. **Deep Research membaca halaman penuh**: SUDAH di kode (lihat tabel status); tinggal deploy, pasang `BROWSER_LOG_SECRET`, dan uji di produksi.
 6. **Slide jadi .pptx** (sekarang PDF/HTML, disusun di perangkat lewat `thread.js` `openDeck`).
 7. **Tahap 12, sisa uji oleh pemilik**: Simpan PDF, lampiran PDF, tab Video, kartu sumber dari History, banner izin catat obrolan (tutup dulu dengan Tidak/Boleh; banner menutupi kolom chat sampai dijawab).

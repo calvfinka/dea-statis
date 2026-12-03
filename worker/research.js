@@ -21,7 +21,7 @@ export function researchQueries(topic, today) {
 
 /* -> { ok:true, answer:'', results, sites } | { ok:false, reason, results:[] } (bentuk sama dengan searchInternet) */
 export async function researchSearch(topic, env, today) {
-  const all = await Promise.all(researchQueries(topic, today).map((q) => searchInternet(q, env)));
+  const all = await Promise.all(researchQueries(topic, today).map((q) => searchInternet(q, env, { fresh: true })));
   const seen = new Set();
   const results = [];
   // bergiliran antar pencarian supaya tiap sudut pandang kebagian tempat
