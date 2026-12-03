@@ -1146,7 +1146,13 @@ const deaCore = {
       const sr = research ? await researchSearch(topic, env, today) : await searchInternet(buildSearchQuery(history, today), env);
       if (sr.ok) {
         system += '\n\n' + searchContext(sr, today) + (research ? '\n\n' + RESEARCH_NOTE : ''); netSites = sr.sites; netMark = sourceMark(sr);
-        return null; // jangan tunggu browse halaman: itu menahan token pertama
+        /* Deep Research membaca 4 halaman teratas secara penuh (maks ~6 dtk, paralel). Pencarian biasa tetap tidak menunggu browse: itu menahan token pertama.
+           Browse mati / gagal / lewat batas waktu = [] lalu riset jalan dengan cuplikan pencarian seperti sebelumnya. */
+        if (research && browseEnabled(env)) {
+          const pages = await browseTop(sr, env, { ctx, n: 4, ms: 6000, max: 2600 });
+          if (pages.length) system += '\n\n' + pagesContext(pages, { research: true });
+        }
+        return null;
       }
       if (env.GEMINI_API_KEY) {
         try {
