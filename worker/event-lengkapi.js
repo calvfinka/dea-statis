@@ -12,7 +12,7 @@ import { terapkanSumber, bersihBelajar } from './belajar.js';
 import { bersihTautan, norm, clean, cover, validIso, dateInText, fixPrice, fixText, copied, styleProfile, safeGet, pageInfo, decode, abs, addDays, wibToday } from './event-auto.js';
 
 export { bersihTautan };
-export const KOLOM = ['organizer', 'price_label', 'lineup', 'genre', 'description', 'ticket_url', 'source_ig', 'end_date'];
+export const KOLOM = ['organizer', 'price_label', 'lineup', 'genre', 'description', 'ticket_url', 'source_ig', 'end_date', 'poster_url'];
 const MAX_EVENT = 4;
 const HOST_BURUK = /(^|\.)(tiktok|facebook|pinterest|twitter|x|youtube|youtu|shopee|tokopedia|lazada|olx|gowithdme)\.[a-z.]+$/; /* gowithdme = situs sendiri: jangan jadi sumber (data berputar) */
 
@@ -43,6 +43,13 @@ export function samaEvent(e, s) {
   const judulOk = n <= 3 ? (' ' + norm(T) + ' ').includes(' ' + nt + ' ') : cover(T, e.title) >= 0.8;
   const kotaOk = !e.city || cover(T, e.city) >= 1;
   return judulOk && kotaOk && dateInText(T, e.event_date);
+}
+/* Poster hanya boleh dari gambar halaman sumber yang SUDAH lolos samaEvent (judul + tanggal + kota cocok). Logo/ikon/svg/gif ditolak. */
+export function posterAman(u) {
+  const b = String(u || '').trim();
+  if (!/^https:\/\/[^\s]+$/.test(b) || b.length > 500) return '';
+  if (HOST_BURUK.test(hostOf(b)) || /\.(svg|ico|gif)(\?|#|$)/i.test(b) || /(logo|favicon|sprite|avatar|placeholder|default)/i.test(b)) return '';
+  return b;
 }
 const srcText = (s) => s.title + ' ' + s.snippet + ' ' + (s.page ? s.page.text : '');
 
@@ -88,6 +95,11 @@ export function periksa(e, minta, raw, sources, ctx) {
     } else if (k === 'source_ig') {
       const h = String(raw.ig || '').replace(/^@/, '').trim();
       if (/^[A-Za-z0-9._]{2,30}$/.test(h) && new RegExp('(?:@|instagram\\.com/)' + h.replace(/[.]/g, '\\.'), 'i').test(T)) put(k, h);
+    } else if (k === 'poster_url') {
+      for (const c of [s].concat(sources.filter((x) => x !== s))) {
+        const u = c.page && c.page.image ? posterAman(abs(c.page.image, c.url)) : '';
+        if (u) { fields[k] = { value: u, source: c.url }; break; }
+      }
     } else if (k === 'end_date') {
       const v = validIso(clean(raw.end, 10));
       if (v && v > e.event_date && v <= addDays(e.event_date, 45) && dateInText(T, v)) put(k, v);
@@ -112,9 +124,9 @@ export async function lengkapiSatu(e, body, env, deps) {
   await Promise.all(cand.map(async (s) => { try { const g = await getp(s.url); if (g && /html|xml/.test(g.type || 'text/html')) s.page = pageInfo(decode(g.buf), g.url); } catch (er) { /* pakai cuplikan */ } }));
   const sources = cand.filter((s) => samaEvent(e, s)).slice(0, 6), lewat = bel.dibuang ? [bel.dibuang + ' sumber dilewati karena domainnya sering kamu tolak'] : [];
   if (!sources.length) return { id: e.id, title: e.title, fields: {}, catatan: ['tidak ada sumber yang menyebut judul dan tanggal event ini'].concat(lewat) };
-  const user = 'EVENT: ' + e.title + ' | ' + e.city + ' | ' + e.event_date + '\nkolom: ' + minta.join(', ') + '\nSUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + s.title + '\n   ' + s.url + '\n   ' + s.snippet + (s.page ? '\n   Isi halaman: ' + s.page.text.slice(0, 900) : '')).join('\n');
-  let raw = null;
-  try { raw = parseJson(await deps.llm(systemLengkapi(today, body.gaya, body.contoh), user, env)); } catch (er) { console.error('EVENT_LENGKAPI_LLM_FAIL ' + String(er && er.message).slice(0, 120)); }
+  const mintaLlm = minta.filter((k) => k !== 'poster_url'), user = 'EVENT: ' + e.title + ' | ' + e.city + ' | ' + e.event_date + '\nkolom: ' + mintaLlm.join(', ') + '\nSUMBER:\n' + sources.map((s, i) => (i + 1) + '. ' + s.title + '\n   ' + s.url + '\n   ' + s.snippet + (s.page ? '\n   Isi halaman: ' + s.page.text.slice(0, 900) : '')).join('\n');
+  let raw = mintaLlm.length ? null : { s: 1 }; /* hanya poster: tidak perlu model */
+  if (mintaLlm.length) try { raw = parseJson(await deps.llm(systemLengkapi(today, body.gaya, body.contoh), user, env)); } catch (er) { console.error('EVENT_LENGKAPI_LLM_FAIL ' + String(er && er.message).slice(0, 120)); }
   if (!raw || typeof raw !== 'object') return { id: e.id, title: e.title, fields: {}, catatan: [], gagal: 'llm' };
   const r = periksa(e, minta, raw, sources, { gaya: body.gaya });
   const tak = minta.filter((k) => !r.fields[k]);
@@ -127,7 +139,7 @@ export async function buildLengkapi(body, env, deps) {
   const list = (Array.isArray(body.events) ? body.events : []).slice(0, MAX_EVENT).filter((e) => e && e.id != null && clean(e.title, 160) && validIso(e.event_date)).map((e) => ({
     id: e.id, title: clean(e.title, 160), city: clean(e.city, 80), category: clean(e.category, 20), event_date: e.event_date, end_date: validIso(e.end_date) || '',
     organizer: String(e.organizer || '').slice(0, 100), price_label: String(e.price_label || '').slice(0, 100), lineup: String(e.lineup || '').slice(0, 400), genre: String(e.genre || '').slice(0, 60),
-    description: String(e.description || '').slice(0, 1200), ticket_url: String(e.ticket_url || '').slice(0, 500), source_ig: String(e.source_ig || '').slice(0, 40)
+    description: String(e.description || '').slice(0, 1200), ticket_url: String(e.ticket_url || '').slice(0, 500), source_ig: String(e.source_ig || '').slice(0, 40), poster_url: String(e.poster_url || '').slice(0, 500)
   }));
   if (!list.length) return { ok: false, code: 'bad', message: 'Tidak ada event yang valid untuk dilengkapi.' };
   const contoh = (Array.isArray(body.style) ? body.style : []).slice(0, 6).map((c) => ({ title: clean(c.title, 160), price_label: clean(c.price_label, 100), lineup: String(c.lineup || '').slice(0, 300), description: String(c.description || '').slice(0, 800) })).filter((c) => c.title);

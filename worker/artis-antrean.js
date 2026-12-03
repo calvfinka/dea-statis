@@ -6,11 +6,12 @@ import './admin-lib/draf-artis.js';
 import { buildDraft, wikiSources } from './artis.js';
 import { searchInternet } from './search.js';
 import { sbAccess } from './guard.js';
+import { ambilBelajarLayanan } from './belajar.js';
 
 const A = () => globalThis.DrafArtis;
 const SKALAR = 'name,nama_panggung,nama_asli,genre,kota_asal,label,tahun_aktif_mulai,tahun_aktif_selesai,bio_singkat';
 
-function client(env, f) {
+export function client(env, f) {
   const { base } = sbAccess(env), key = env.SUPABASE_SERVICE_KEY;
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key; // kunci lama (JWT)
@@ -172,7 +173,8 @@ export async function prosesAntrean(env, deps) {
   try {
     await tahap('Memuat profil artis');
     const artist = await muatArtis(db, job.id), nama = artist.nama_panggung || artist.name;
-    j = await (deps.build || buildDraft)(nama, '', env, rj.deps);
+    const belajar = await ambilBelajarLayanan(db);
+    j = await (deps.build || buildDraft)(nama, '', env, Object.assign({}, rj.deps, { belajar }));
     if (!j.ok) throw new Error(j.message || 'pencarian gagal');
     if (j.modelGagal) throw new Error('Model AI gagal menyusun draf.');
     await tahap(j.ragu ? 'Dea ragu, tidak mengirim' : 'Mengecek tautan dan menilai');

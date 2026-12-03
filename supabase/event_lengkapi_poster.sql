@@ -1,0 +1,4 @@
+-- SUDAH dijalankan di Supabase (proyek infobarengan) 3 Des 2026 sebagai migrasi "event_lengkapi_poster". Aman diulang.
+-- 1) event_lengkapi_kosong: poster_url kosong ikut dihitung kosong. 2) event_lengkapi_poster(p_id, p_url): Pemilik menyimpan poster
+--    yang SUDAH diunggah panel ke bucket "posters" (link luar ditolak), hanya bila event itu posternya masih kosong dan Dea memang mengusulkan poster.
+-- (isi fungsi sama dengan migrasi; ambil dari Supabase > Database > Migrations > event_lengkapi_poster bila perlu)

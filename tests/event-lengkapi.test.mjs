@@ -10,9 +10,10 @@ const gaya = { emoji: false, descMed: 250, descMin: 100, descMax: 600, lineupSep
 
 test("kolomKosong: hanya kolom kosong, 'menyusul' dan deskripsi pendek dihitung kosong", () => {
   const k = kolomKosong(e);
-  for (const x of ["organizer", "price_label", "lineup", "description", "ticket_url", "source_ig", "end_date"]) assert.ok(k.includes(x), x);
+  for (const x of ["organizer", "price_label", "lineup", "description", "ticket_url", "source_ig", "end_date", "poster_url"]) assert.ok(k.includes(x), x);
   assert.ok(!k.includes("genre")); // genre hanya untuk konser
-  assert.deepEqual(kolomKosong({ ...e, organizer: "A", price_label: "Rp1.000", lineup: "X", description: "x".repeat(60), ticket_url: "https://a.id", source_ig: "a", end_date: "2026-12-13" }), []);
+  assert.deepEqual(kolomKosong({ ...e, organizer: "A", price_label: "Rp1.000", lineup: "X", description: "x".repeat(60), ticket_url: "https://a.id", source_ig: "a", end_date: "2026-12-13", poster_url: "https://a.id/p.jpg" }), []);
+  assert.deepEqual(kolomKosong({ ...e, organizer: "A", price_label: "Rp1.000", lineup: "X", description: "x".repeat(60), ticket_url: "https://a.id", source_ig: "a", end_date: "2026-12-13" }), ["poster_url"]);
 });
 test("kolomKosong: pameran tanpa lineup/genre", () => {
   const k = kolomKosong({ ...e, category: "pameran" });
@@ -74,4 +75,17 @@ test("judul pendek harus tertulis utuh; kota wajib tertulis", () => {
   const betul = { title: "25/7 Festival", url: "https://x.id/b", snippet: "25/7 Festival 4 Desember 2026 di Jakarta", page: null };
   assert.ok(samaEvent(pendek, betul));
   assert.ok(!samaEvent(pendek, { ...betul, snippet: "25/7 Festival 4 Desember 2026 di Surabaya" }));
+});
+
+import { posterAman, periksa as periksaP } from "../worker/event-lengkapi.js";
+test("posterAman: hanya https, bukan logo/ikon/svg/situs buruk", () => {
+  assert.equal(posterAman("https://cdn.contoh.id/poster/bnm.jpg"), "https://cdn.contoh.id/poster/bnm.jpg");
+  for (const u of ["http://a.id/p.jpg", "https://a.id/logo.png", "https://a.id/x.svg", "https://a.id/favicon.ico", "https://www.facebook.com/p.jpg", "javascript:alert(1)", ""]) assert.equal(posterAman(u), "", u);
+});
+test("periksa: poster diambil dari gambar halaman sumber yang cocok, dengan link sumber", () => {
+  const s2 = { ...sumber, page: { ...sumber.page, image: "/img/bnm-poster.jpg" } };
+  const r = periksaP(e, ["poster_url"], { s: 1 }, [s2], { gaya });
+  assert.equal(r.fields.poster_url.value, "https://contoh.id/img/bnm-poster.jpg");
+  assert.equal(r.fields.poster_url.source, "https://contoh.id/bnm");
+  assert.deepEqual(periksaP(e, ["poster_url"], { s: 1 }, [sumber], { gaya }).fields, {});
 });
