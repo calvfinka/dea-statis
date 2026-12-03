@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { kolomKosong, samaEvent, periksa, buildLengkapi } from "../worker/event-lengkapi.js";
+import { kolomKosong, samaEvent, periksa, buildLengkapi, bersihTautan } from "../worker/event-lengkapi.js";
 
 const today = "2026-12-02";
 const e = { id: 7, title: "Bandung Night Market", city: "Bandung", category: "festival", event_date: "2026-12-12", end_date: "", organizer: "", price_label: "Info menyusul", lineup: "", genre: "", description: "pendek", ticket_url: "", source_ig: "" };
@@ -54,4 +54,24 @@ test("buildLengkapi: batas 4 event per permintaan, pencarian mati = galat jelas"
   assert.equal(r.ok, false); assert.equal(r.code, "search");
   const ok = await buildLengkapi({ today, events: many }, {}, { ...d, search: async () => ({ ok: true, results: [] }) });
   assert.equal(ok.hasil.length, 4);
+});
+
+test("bersihTautan membuang parameter pelacak dan mempertahankan yang lain", () => {
+  assert.equal(bersihTautan("https://www.loket.com/event/x?utm_source=ig&fbclid=ABC&id=5#bio"), "https://www.loket.com/event/x?id=5");
+  assert.equal(bersihTautan("https://a.id/e?utm_medium=social&igshid=1"), "https://a.id/e");
+  assert.equal(bersihTautan("http://a.id/e"), "");
+});
+test("situs sendiri (gowithdme) tidak dipakai sebagai sumber", async () => {
+  const own = { title: sumber.title, url: "https://gowithdme.com/event/bnm", snippet: TEKS };
+  const deps = { search: async () => ({ ok: true, results: [own] }), page: async () => null, llm: async () => JSON.stringify({ s: 1, organizer: "Komunitas Kota Hits" }) };
+  const r = await buildLengkapi({ today, events: [e] }, {}, deps);
+  assert.deepEqual(r.hasil[0].fields, {});
+});
+test("judul pendek harus tertulis utuh; kota wajib tertulis", () => {
+  const pendek = { ...e, title: "25/7 Festival", city: "Jakarta", event_date: "2026-12-04" };
+  const lain = { title: "Rawamangun Festival 2026", url: "https://x.id/r", snippet: "Rawamangun Festival 25 Desember 2026 Jakarta festival 4 Desember 2026", page: null };
+  assert.ok(!samaEvent(pendek, lain));
+  const betul = { title: "25/7 Festival", url: "https://x.id/b", snippet: "25/7 Festival 4 Desember 2026 di Jakarta", page: null };
+  assert.ok(samaEvent(pendek, betul));
+  assert.ok(!samaEvent(pendek, { ...betul, snippet: "25/7 Festival 4 Desember 2026 di Surabaya" }));
 });

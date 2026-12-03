@@ -13,7 +13,16 @@ import { norm, clean, cover, validIso, dateInText, fixPrice, fixText, copied, st
 
 export const KOLOM = ['organizer', 'price_label', 'lineup', 'genre', 'description', 'ticket_url', 'source_ig', 'end_date'];
 const MAX_EVENT = 4;
-const HOST_BURUK = /(^|\.)(tiktok|facebook|pinterest|twitter|x|youtube|youtu|shopee|tokopedia|lazada|olx)\.[a-z.]+$/;
+const HOST_BURUK = /(^|\.)(tiktok|facebook|pinterest|twitter|x|youtube|youtu|shopee|tokopedia|lazada|olx|gowithdme)\.[a-z.]+$/; /* gowithdme = situs sendiri: jangan jadi sumber (data berputar) */
+
+/* Buang parameter pelacak (utm_*, fbclid, igshid, dll.) dari tautan; sisanya tetap. */
+export function bersihTautan(u) {
+  try {
+    const x = new URL(u); if (x.protocol !== 'https:') return '';
+    for (const k of [...x.searchParams.keys()]) if (/^(utm_|fbclid$|igshid$|igsh$|gclid$|msclkid$|_aem$|mc_|ref$|ref_|si$|srsltid$)/i.test(k)) x.searchParams.delete(k);
+    x.hash = ''; return x.href.replace(/\?$/, '');
+  } catch (e) { return ''; }
+}
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const kosong = (v) => v == null || String(v).trim() === '';
 
@@ -34,10 +43,13 @@ export function buatQueryEvent(e, today) {
   return [t + ' ' + c + ' ' + y, t + ' ' + y + ' tiket harga lineup penyelenggara'];
 }
 
-/* Sumber dianggap membahas event yang sama bila judulnya tertulis dan tanggal mulainya tertulis. */
+/* Sumber dianggap membahas event yang sama bila judulnya tertulis (utuh bila pendek), tanggal mulainya tertulis, dan kotanya tertulis. */
 export function samaEvent(e, s) {
   const T = s.title + ' ' + s.snippet + ' ' + (s.page ? s.page.text : '');
-  return cover(T, e.title) >= 0.8 && dateInText(T, e.event_date);
+  const nt = norm(e.title), n = nt.split(' ').filter((w) => w.length >= 2).length;
+  const judulOk = n <= 3 ? (' ' + norm(T) + ' ').includes(' ' + nt + ' ') : cover(T, e.title) >= 0.8;
+  const kotaOk = !e.city || cover(T, e.city) >= 1;
+  return judulOk && kotaOk && dateInText(T, e.event_date);
 }
 const srcText = (s) => s.title + ' ' + s.snippet + ' ' + (s.page ? s.page.text : '');
 
@@ -79,7 +91,7 @@ export function periksa(e, minta, raw, sources, ctx) {
       if (ok) put(k, d); else catatan.push('deskripsi tidak lolos pemeriksaan (panjang, angka, atau salinan)');
     } else if (k === 'ticket_url') {
       const dari = new Set(sources.map((x) => x.url)), u = (ld && ld.ticket) || (s.page && s.page.ticket) || (dari.has(abs(raw.ticket_url, s.url)) ? abs(raw.ticket_url, s.url) : '');
-      if (u && !HOST_BURUK.test(hostOf(u))) put(k, u);
+      const b = u ? bersihTautan(u) : ''; if (b && !HOST_BURUK.test(hostOf(b))) put(k, b);
     } else if (k === 'source_ig') {
       const h = String(raw.ig || '').replace(/^@/, '').trim();
       if (/^[A-Za-z0-9._]{2,30}$/.test(h) && new RegExp('(?:@|instagram\\.com/)' + h.replace(/[.]/g, '\\.'), 'i').test(T)) put(k, h);
