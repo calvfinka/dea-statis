@@ -288,6 +288,7 @@
     obs.disconnect();
     try {
       var inner = th.querySelector(".thread-inner"); if (!inner) return;
+      var cur = chat(); $("s-title").textContent = (inner.querySelector(".msg") && cur && cur.title) || "Dea";
       inner.querySelectorAll(".msg:not(.user) .bubble").forEach(rich);
       // "[Lampiran: a.jpg]" di judul diganti label kecil (digambar CSS, jadi tidak ikut tersalin atau dicari)
       inner.querySelectorAll(".msg.user .bubble").forEach(function (b) {
@@ -412,13 +413,18 @@
     var t = lastAnswer(); if (!t) { toast("Belum ada jawaban untuk dibagikan."); return; }
     shareText(t);
   });
+  $("s-new").addEventListener("click", function () { $("new-chat").click(); });
   $("s-more").addEventListener("click", function () {
+    var who = document.querySelector("#studio .s-login [data-auth]").textContent.trim();
+    $("s-acc").textContent = !who || who === "Masuk" ? "Masuk" : "Akun: " + who;
     var open = toggleMenu($("s-menu")); $("s-more").setAttribute("aria-expanded", String(open));
   });
   $("s-menu").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]"); if (!b) return;
     closeMenus();
     var act = b.getAttribute("data-act");
+    var proxy = { slide: "#s-slide", share: "#s-share", theme: "#theme-chat", account: "#studio .s-login [data-auth]" }[act];
+    if (proxy) { document.querySelector(proxy).click(); return; }
     if (act === "download") {
       var c = chat(); if (!th.querySelector(".thread-inner > .msg")) { toast("Thread masih kosong."); return; }
       save("dea-thread.md", "# " + ((c && c.title) || "Obrolan Dea") + "\n\n" + threadText(true), "text/markdown");

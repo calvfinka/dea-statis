@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=21" />
+  <link rel="stylesheet" href="css/style.css?v=22" />
   <script>
     (function () {
       try {
@@ -221,13 +221,18 @@
     <section class="stage">
       <header class="stage-bar">
         <button type="button" class="icon-btn only-mobile" id="open-rail" aria-label="Riwayat"><span class="i-menu"></span></button>
-        <div class="pills grow" id="mode-bar" role="radiogroup" aria-label="Mode chat"></div>
-        <button type="button" class="btn btn-ghost" id="stop" hidden>Berhenti</button>
+        <div class="pills" id="mode-bar" role="radiogroup" aria-label="Mode chat" hidden></div>
+        <h2 class="s-title" id="s-title">Dea</h2>
+        <button type="button" class="s-pill s-sq" id="s-new" aria-label="Obrolan baru"><svg class="lu"><use href="#l-pen"/></svg></button>
         <button type="button" class="s-pill s-accent" id="s-slide"><svg class="lu"><use href="#l-slides"/></svg><span class="s-long">Buat Slide</span><span class="s-short">Slide</span></button>
         <button type="button" class="s-pill" id="s-share"><svg class="lu"><use href="#l-share"/></svg><span class="s-long">Bagikan</span></button>
         <div class="s-menu-wrap">
           <button type="button" class="s-pill s-sq" id="s-more" aria-haspopup="menu" aria-expanded="false" aria-label="Menu lainnya"><svg class="lu"><use href="#l-dots"/></svg></button>
           <div class="s-menu" id="s-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-act="slide"><svg class="lu"><use href="#l-slides"/></svg>Buat Slide</button>
+            <button type="button" role="menuitem" data-act="share"><svg class="lu"><use href="#l-share"/></svg>Bagikan</button>
+            <button type="button" role="menuitem" data-act="theme"><svg class="lu"><use href="#l-moon"/></svg>Gelap / terang</button>
+            <button type="button" role="menuitem" data-act="account"><svg class="lu"><use href="#l-user"/></svg><span id="s-acc">Masuk</span></button>
             <button type="button" role="menuitem" data-act="download"><svg class="lu"><use href="#l-download"/></svg>Unduh</button>
             <button type="button" role="menuitem" data-act="delete" class="danger"><svg class="lu"><use href="#l-trash"/></svg>Hapus Obrolan</button>
           </div>
@@ -244,7 +249,8 @@
           <button type="button" class="icon-btn" id="c-plus" aria-label="Tambah lampiran"><svg class="lu"><use href="#l-plus"/></svg></button>
           <textarea id="chat-input" rows="1" placeholder="Tulis pesan…"></textarea>
           <button type="button" class="icon-btn" data-voice aria-label="Mode suara"><span class="i-mic"></span></button>
-          <button type="submit" class="send" aria-label="Kirim"><span class="i-send"></span></button>
+          <button type="button" class="c-stop" id="stop" hidden aria-label="Berhenti"><i></i></button>
+          <button type="submit" class="send" aria-label="Kirim"><svg class="lu"><use href="#l-up"/></svg></button>
         </form>
         <p class="fine center">Dea bisa keliru. Untuk gunung dan tiket, cek sumber resmi.</p>
       </div>
@@ -318,7 +324,7 @@
   <script src="js/quota.js?v=11"></script>
   <script src="js/app.js?v=17"></script>
   <script src="js/home.js?v=12"></script>
-  <script src="js/thread.js?v=17"></script>
+  <script src="js/thread.js?v=18"></script>
   <script src="js/deeplink.js?v=10"></script>
 </body>
 </html>
