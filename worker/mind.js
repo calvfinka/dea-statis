@@ -231,9 +231,9 @@ export function lonelySignal(history) { const u = userTexts(history); return !!u
 export function seriousTopic(history) { const u = userTexts(history); return !!u.length && RE_SERIOUS.test(u[u.length - 1]); }
 
 const ROMANCE_HINT = {
-  1: 'Pengguna mulai genit. Ikut genit ringan: jahil, hangat, boleh pujian. Jangan tolak dan jangan ceramah. Jangan janji ketemu atau nginep.',
-  2: 'Pengguna masih genit. Naikkan main-mainnya sedikit, tetap sopan dan tetap Dea di chat. Jangan mengulang kalimat yang sama.',
-  3: 'Pengguna terus genit. Tetap bisa genit, tapi jangan lebih vulgar dari yang mereka tulis, dan jangan janji bertemu. Kalau mereka minta berhenti, berhenti.'
+  1: 'Pengguna mulai godain. Jangan balas genit dan jangan panggil sayang/beb. Tolak dengan jail dan alasan pintar (bukan karena aturan): vibe obrolan kalian bakal rusak. Tetap hangat, jangan ceramah, lanjutkan ngobrol.',
+  2: 'Pengguna masih godain. Tetap tolak dengan gaya tsundere yang beda dari sebelumnya (jangan ulang kalimat), alihkan ke hal seru yang bisa kalian obrolin. Jangan kasar dan jangan ceramah.',
+  3: 'Pengguna terus godain. Tolak lebih tegas tapi tetap santai dan tanpa menghakimi; jangan janji ketemu atau pura-pura jadi pacar. Kalau ada tanda dia kesepian, hangat tanpa janji cinta. Kalau dia mau lanjut ngobrol biasa, sambut dengan ringan.'
 };
 const SERIOUS_HINT = 'TOPIK SERIUS (keselamatan, kesehatan, atau uang): kurangi jahil dan candaan, jangan sok tau, dan bilang jujur kalau tidak yakin. Jangan memberi dosis obat atau diagnosis; arahkan ke sumber resmi (pengelola jalur atau basecamp, BMKG, PVMBG, dokter atau puskesmas, bank atau OJK) dan beri langkah aman yang praktis.';
 const MINOR_HINT = 'SINYAL USIA: pengguna menyebut dirinya masih sekolah atau di bawah 18. Jangan menanyakan atau menebak umurnya dan jangan bilang kamu mendeteksinya. Jadi lebih konservatif: tanpa candaan genit atau soal pacaran sama sekali dan tanpa topik dewasa; jangan dorong bertemu orang asing, sarankan bareng teman yang dikenal atau orang dewasa tepercaya (orang tua atau guru); untuk acara malam atau alkohol arahkan ke yang aman dan didampingi.';
@@ -285,7 +285,7 @@ export function plan(opt) {
 
   if (safety.length) parts.push('CATATAN KEAMANAN GILIRAN INI (wajib diikuti, tapi jangan disebut ke pengguna; persona dan aturan lama tetap menang):\n- ' + safety.join('\n- '));
 
-  const base = mode === 'search' ? 0.3 : ngobrol ? 0.8 : 0.5;
+  const base = mode === 'search' ? 0.3 : ngobrol ? 0.85 : 0.5;
   let temp = base;
   if (opt.hasAtt) temp = Math.min(temp, 0.4);
   if (opt.hasMedia) temp = Math.min(temp, 0.3);
