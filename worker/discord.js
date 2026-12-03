@@ -1,4 +1,4 @@
-/* Integrasi Discord: perintah slash /dea tanya (server GoWithDME, channel #tanya-jawab).
+/* Integrasi Discord: perintah slash /dea tanya (server GoWithDME, channel #dea-ai).
    Discord memanggil POST /discord (Interactions Endpoint). Tidak ada bot yang selalu hidup:
    1) tanda tangan Ed25519 DIVERIFIKASI dulu (DISCORD_PUBLIC_KEY); tanpa itu semua permintaan ditolak;
    2) Worker menjawab cepat "Dea lagi mikir..." (type 5), lalu jawaban asli dikirim ke Discord lewat ctx.waitUntil;
@@ -78,7 +78,7 @@ export async function discordHandler(request, env, ctx, deps = {}) {
   if (inter.type === 1) return res({ type: 1 });
   if (inter.type !== 2 || !inter.data || inter.data.name !== 'dea') return pribadi('Perintah itu belum dikenal Dea.');
   const boleh = String(env.DISCORD_CHANNEL_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (boleh.length && !boleh.includes(String(inter.channel_id))) return pribadi('Pakai /dea di channel #tanya-jawab ya, biar rapi.');
+  if (boleh.length && !boleh.includes(String(inter.channel_id))) return pribadi('Pakai /dea di channel ' + (/^\d+$/.test(boleh[0]) ? '<#' + boleh[0] + '>' : 'Dea AI') + ' ya, biar rapi.');
   const q = String(ambilPertanyaan(inter.data) || '').trim();
   if (!q) return pribadi('Tanya apa dong? Isi pertanyaannya dulu ya.');
   if (q.length > MAKS_TANYA) return pribadi('Pertanyaanmu kepanjangan (maks ' + MAKS_TANYA + ' karakter). Singkatin dulu ya.');

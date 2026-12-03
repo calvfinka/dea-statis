@@ -63,6 +63,9 @@ test("channel dibatasi, pertanyaan kosong atau terlalu panjang ditolak pribadi (
   const m = bikin(() => new Response("{}"));
   const salah = await (await discordHandler(await req(slash("halo", { channel_id: "C9" })), { ...env, DISCORD_CHANNEL_IDS: "C1,C2" }, m.ctx, m.deps)).json();
   assert.equal(salah.data.flags, 64);
+  assert.ok(salah.data.content.includes("<#C1>") === false && salah.data.content.includes("Dea AI"));
+  const salah2 = await (await discordHandler(await req(slash("halo", { channel_id: "C9" })), { ...env, DISCORD_CHANNEL_IDS: "123456789" }, m.ctx, m.deps)).json();
+  assert.ok(salah2.data.content.includes("<#123456789>"));
   assert.equal((await (await discordHandler(await req(slash("   ")), env, m.ctx, m.deps)).json()).data.flags, 64);
   assert.equal((await (await discordHandler(await req(slash("x".repeat(501))), env, m.ctx, m.deps)).json()).data.flags, 64);
   assert.equal(m.log.chatReq, null);
