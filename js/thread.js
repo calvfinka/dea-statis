@@ -30,7 +30,7 @@
 
   /* ---- format ringan: **tebal** dan [1] jadi elemen (tanpa innerHTML) ---- */
   function rich(b) {
-    if (b.children.length) return;
+    if (b.children.length || (b.closest && b.closest(".msg.live"))) return; // bubble yang sedang mengalir sudah diformat app.js
     var t = b.textContent; b.dataset.raw = t;
     var parts = t.split(/(\*\*[^*\n]+\*\*|\[\d{1,2}\])/g);
     if (parts.length === 1) return;

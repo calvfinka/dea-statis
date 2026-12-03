@@ -797,3 +797,8 @@ span.tk { display: inline-block; }
 #thread { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .bubble { overflow-wrap: anywhere; text-rendering: optimizeLegibility; }
 @media (prefers-reduced-motion: reduce) { .msg.live .bubble::after { animation: none; } }
+
+/* v18: potongan teks baru memudar masuk saat jawaban mengalir */
+.nw { animation: nwIn .45s ease-out both; }
+@keyframes nwIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nw { animation: none; } }

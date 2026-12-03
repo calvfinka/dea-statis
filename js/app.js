@@ -197,13 +197,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  /* Streaming: bubble Dea yang tumbuh selagi jawaban datang. Hanya teks bubble yang diganti (tanpa render ulang seluruh halaman). */
-  function liveNode() {
-    liveSync();
-    const n = msgNode({ role: "dea", content: liveVisible() });
-    n.classList.add("live");
-    return n;
-  }
+  /* Streaming: bubble Dea yang tumbuh selagi jawaban datang (liveNode ada di blok "Teks mengalir halus" di bawah). */
   function failNode() {
     const box = el("div", "t-fail");
     box.setAttribute("role", "alert");
@@ -220,42 +214,119 @@
     box.appendChild(b);
     return box;
   }
-  /* Teks mengalir halus: potongan dari Worker datang berkelompok, jadi ditampilkan bertahap tiap frame (mengejar sisa antrean),
-     **tebal** yang belum ditutup dirapikan sementara, dan layar hanya ikut turun bila pembaca memang sedang di bawah. */
-  let liveShownLen = 0, livePrev = "", liveRaf = 0;
+  /* Teks mengalir halus (v18): kecepatan tampil mengikuti jam (bukan jumlah frame), kata muncul utuh, potongan baru memudar masuk,
+     **tebal** dan [n] langsung jadi elemen saat mengalir (tidak lompat saat jawaban selesai), dan DOM hanya ditambah, tidak ditulis ulang tiap frame.
+     Layar hanya ikut turun bila pembaca memang sedang di bawah. */
+  let liveShownLen = 0, livePrev = "", liveRaf = 0, liveLast = 0, liveAcc = 0, liveEpoch = 0;
   const calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const LIVE_BITS = /(\*\*|\[\d{1,2}\])/;
   function liveSync() {
-    if (!liveText) { liveShownLen = 0; livePrev = ""; return; }
-    if (livePrev && !liveText.startsWith(livePrev.slice(0, Math.min(liveShownLen, livePrev.length)))) liveShownLen = 0;
+    if (!liveText) { liveShownLen = 0; livePrev = ""; liveAcc = 0; liveEpoch++; return; }
+    if (livePrev && !liveText.startsWith(livePrev.slice(0, Math.min(liveShownLen, livePrev.length)))) { liveShownLen = 0; liveAcc = 0; liveEpoch++; }
     livePrev = liveText;
     if (calm || liveShownLen > liveText.length) liveShownLen = liveText.length;
   }
-  function liveVisible() {
-    let t = liveText.slice(0, liveShownLen).replace(/\[\d{0,2}$/, "").replace(/([^*])\*$/, "$1");
-    if ((t.match(/\*\*/g) || []).length % 2) {
-      const i = t.lastIndexOf("**"), after = t.slice(i + 2);
-      t = (!after.trim() || after.indexOf("\n") > -1) ? t.slice(0, i) : t + "**";
+  /* Susun teks ke bubble secara bertahap. Aturan **tebal** dan [n] sama dengan rich() di thread.js (tebal tidak melewati baris baru). */
+  function liveUnwrap(st) {
+    const s = st.strong;
+    if (!s) return;
+    s.replaceWith(document.createTextNode("**" + s.textContent));
+    st.strong = null; st.cur = st.box;
+  }
+  function liveAdd(st, t, quiet) {
+    if (!t) return;
+    const s = document.createElement("span");
+    if (!quiet) s.className = "nw";
+    s.textContent = t;
+    st.cur.appendChild(s);
+  }
+  function liveFill(b, quiet) {
+    // penanda yang belum lengkap di ujung ("*" atau "[1") ditahan sampai utuh
+    const head = liveText.slice(0, liveShownLen).replace(/\[\d{0,2}$/, "").replace(/([^*])\*$/, "$1");
+    let st = b._lv;
+    if (!st || st.epoch !== liveEpoch || st.pos > head.length) {
+      b.textContent = "";
+      st = b._lv = { pos: 0, epoch: liveEpoch, box: b, cur: b, strong: null };
+      quiet = true; // isi ulang (node dibuat ulang / teks berganti): langsung tampil, tanpa memudar
     }
-    return t;
+    if (head.length <= st.pos) return;
+    const chunk = head.slice(st.pos);
+    st.pos = head.length;
+    chunk.split(LIVE_BITS).forEach((p) => {
+      if (!p) return;
+      if (p === "**") {
+        if (!st.strong) {
+          const s = document.createElement("strong");
+          st.box.appendChild(s); st.strong = s; st.cur = s;
+        } else if (!st.strong.textContent) {
+          liveUnwrap(st); liveAdd(st, "**", quiet);
+        } else { st.strong = null; st.cur = st.box; }
+        return;
+      }
+      const c = /^\[(\d{1,2})\]$/.exec(p);
+      if (c && !st.strong) {
+        const sp = document.createElement("sup");
+        sp.className = "cite"; sp.textContent = c[1];
+        st.box.appendChild(sp);
+        return;
+      }
+      if (st.strong) {
+        const k = p.search(/[\n*]/);
+        if (k > -1) { liveAdd(st, p.slice(0, k), quiet); liveUnwrap(st); liveAdd(st, p.slice(k), quiet); return; }
+      }
+      liveAdd(st, p, quiet);
+    });
+  }
+  function liveNode() {
+    liveSync();
+    const n = msgNode({ role: "dea", content: "" });
+    n.classList.add("live");
+    liveFill(n.querySelector(".bubble"), true);
+    return n;
   }
   function livePaint() {
     const boxes = Array.prototype.slice.call(document.querySelectorAll("#thread, #demo-log"));
     const stick = boxes.map((s) => s.scrollHeight - s.scrollTop - s.clientHeight < 140);
-    const t = liveVisible();
-    document.querySelectorAll(".msg.live .bubble").forEach((b) => { b.textContent = t; });
+    document.querySelectorAll(".msg.live .bubble").forEach((b) => liveFill(b, calm));
     boxes.forEach((s, i) => { if (stick[i]) s.scrollTop = s.scrollHeight; });
   }
-  function liveStep() {
+  function liveStep(ts) {
     liveRaf = 0;
-    const total = liveText.length;
-    if (liveShownLen < total) liveShownLen = Math.min(total, liveShownLen + Math.max(2, Math.ceil((total - liveShownLen) / 10)));
+    const dt = Math.min(80, liveLast ? ts - liveLast : 16);
+    liveLast = ts;
+    const total = liveText.length, back = total - liveShownLen;
+    if (back > 0) {
+      // makin banyak antrean, makin cepat mengejar (maks ~1,5 dtk tertinggal), tapi pelan dan rata saat antrean sedikit
+      liveAcc += Math.min(2600, Math.max(70, back * 2.4)) * dt / 1000;
+      const n = Math.floor(liveAcc);
+      if (n > 0) {
+        liveAcc -= n;
+        let to = Math.min(total, liveShownLen + n);
+        // kata yang sedang tampil diselesaikan bila sisanya sudah ada di antrean
+        if (to < total && !/\s/.test(liveText[to - 1]) && !/\s/.test(liveText[to])) {
+          const sp = liveText.slice(to, to + 14).search(/\s/);
+          if (sp > -1) to += sp;
+        }
+        liveShownLen = to;
+      }
+    }
     livePaint();
     if (liveShownLen < liveText.length) liveRaf = requestAnimationFrame(liveStep);
+    else liveLast = 0;
   }
   function updateLive() {
     liveSync();
     if (calm) { livePaint(); return; }
     if (!liveRaf) liveRaf = requestAnimationFrame(liveStep);
+  }
+  /* Setelah aliran selesai, habiskan antrean dulu (maks 1,8 dtk) supaya ujung jawaban tidak muncul tiba-tiba. */
+  function liveDrain(token) {
+    if (calm || !liveText || liveShownLen >= liveText.length) return Promise.resolve();
+    return new Promise((done) => {
+      const t0 = Date.now();
+      const tick = () => { if (token !== gen || liveShownLen >= liveText.length || Date.now() - t0 > 1800) done(); else setTimeout(tick, 30); };
+      tick();
+    });
   }
   /* Bersihkan penanda Worker. Aman untuk teks yang belum lengkap (penanda terpotong tidak bocor ke layar). */
   function cleanReply(t) {
@@ -606,6 +677,7 @@
     }
     clearTimeout(slow1);
     clearTimeout(slow2);
+    if (gotText && !failed && answer) await liveDrain(token);
     liveText = "";
     liveShown = false;
     if (token !== gen) { pending = false; render(); return; }
