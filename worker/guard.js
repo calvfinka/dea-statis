@@ -39,9 +39,10 @@ export function limitsFor(kind, env) {
 
 /* Fitur khusus akun login (Tahap 10): Deep Research dan lampiran PDF. Penegakan di Worker, bukan hanya menyembunyikan tombol.
    Mengembalikan pesan ramah untuk tamu, atau '' bila boleh lanjut. Chat biasa dan foto tetap terbuka untuk tamu. */
-export function loginOnly(kind, wantsResearch, hasPdf) {
+export function loginOnly(kind, wantsResearch, hasPdf, hasAudio) {
   if (kind === 'user') return '';
   if (wantsResearch) return 'Deep Research khusus akun login ya. Masuk dulu (gratis), nanti kamu bisa riset mendalam dengan jatah lebih besar. Chat biasa tetap bisa tanpa login.';
+  if (hasAudio) return 'Lampiran suara khusus akun login ya. Masuk dulu (gratis), atau ketik isinya langsung ke chat. Foto dan chat biasa tetap bisa tanpa login.';
   if (hasPdf) return 'Lampiran PDF khusus akun login ya. Masuk dulu (gratis), atau tempel teksnya langsung ke chat. Foto dan chat biasa tetap bisa tanpa login.';
   return '';
 }
