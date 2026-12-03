@@ -25,7 +25,7 @@ const TIMELY = /\b(hari ini|sekarang|terbaru|terkini|saat ini|barusan)\b/i;
 export function buildSearchQuery(history, today) {
   const users = (history || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || ''));
   let q = users[users.length - 1] || '';
-  if (q.trim().length < 25 && users.length > 1) q = users[users.length - 2] + ' ' + q;
+  if ((q.trim().length < 25 || /\b(gak|ga|nggak|ngga) (tau|tahu|bisa|nemu)\b|\b(cari|cek)(in|kan)? (dong|aja|lagi)\b/i.test(q)) && users.length > 1) q = users[users.length - 2] + ' ' + q;
   q = clip(q.replace(FILLER, ' ').replace(/[?!]+/g, ' '), 180);
   if (q && today && TIMELY.test(q) && !q.includes(today)) q += ' ' + today;
   return q;

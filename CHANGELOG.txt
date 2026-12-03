@@ -1,3 +1,10 @@
+Dea mode ngobrol bisa menjawab apa saja + cari internet lebih luas:
+   - worker/worker.js: bagian baru "PENGETAHUAN UMUM" di persona; larangan mengarang hanya untuk data GoWithDME (harga tiket, jadwal, alamat, cafe, fakta situs)
+   - needsInternet: tambah pemicu umum (jabatan/tokoh, juara, rilis, "hari ini/sekarang/2026", dll.) dan pemicu protes ("kok gak tau sih", "cari dong") atau saat Dea tadi bilang "belum dimuat/belum nemu": pertanyaan sebelumnya dicari ulang
+   - worker/search.js buildSearchQuery: kalimat protes digabung dengan pertanyaan sebelumnya
+   - prompt/system-prompt.txt dan supabase/functions/_shared/format.js disamakan
+   DEPLOY ULANG Worker (cd worker && sh deploy.sh) agar berlaku.
+
 Logo baru Dea (pilihan B: kotak pink-ungu, D putih, palang oranye):
    - assets/favicon.svg, assets/apple-touch-icon.png (180px, penuh tanpa sudut), assets/og.jpg (ikon diganti)
    - logo inline di index.html (header + sidebar), 404.html, fitur/, tanya-jawab/
