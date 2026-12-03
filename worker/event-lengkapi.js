@@ -9,20 +9,13 @@
 import { searchInternet } from './search.js';
 import { ADMIN_ORIGIN, isOwner, parseJson } from './artis.js';
 import { terapkanSumber, bersihBelajar } from './belajar.js';
-import { norm, clean, cover, validIso, dateInText, fixPrice, fixText, copied, styleProfile, safeGet, pageInfo, decode, abs, addDays, wibToday } from './event-auto.js';
+import { bersihTautan, norm, clean, cover, validIso, dateInText, fixPrice, fixText, copied, styleProfile, safeGet, pageInfo, decode, abs, addDays, wibToday } from './event-auto.js';
 
+export { bersihTautan };
 export const KOLOM = ['organizer', 'price_label', 'lineup', 'genre', 'description', 'ticket_url', 'source_ig', 'end_date'];
 const MAX_EVENT = 4;
 const HOST_BURUK = /(^|\.)(tiktok|facebook|pinterest|twitter|x|youtube|youtu|shopee|tokopedia|lazada|olx|gowithdme)\.[a-z.]+$/; /* gowithdme = situs sendiri: jangan jadi sumber (data berputar) */
 
-/* Buang parameter pelacak (utm_*, fbclid, igshid, dll.) dari tautan; sisanya tetap. */
-export function bersihTautan(u) {
-  try {
-    const x = new URL(u); if (x.protocol !== 'https:') return '';
-    for (const k of [...x.searchParams.keys()]) if (/^(utm_|fbclid$|igshid$|igsh$|gclid$|msclkid$|_aem$|mc_|ref$|ref_|si$|srsltid$)/i.test(k)) x.searchParams.delete(k);
-    x.hash = ''; return x.href.replace(/\?$/, '');
-  } catch (e) { return ''; }
-}
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const kosong = (v) => v == null || String(v).trim() === '';
 

@@ -180,3 +180,9 @@ test("pengalihan ke alamat internal diblokir", async () => {
   const f = async () => (n++ ? new Response("secret") : new Response(null, { status: 302, headers: { location: "https://169.254.169.254/" } }));
   assert.equal(await safeGet("https://a.com/x", f), null); assert.equal(n, 1);
 });
+
+test("bersihTautan (dipakai validasi): pelacak iklan dan medsos dibuang, parameter fungsional tetap", async () => {
+  const { bersihTautan } = await import("../worker/event-auto.js");
+  assert.equal(bersihTautan("https://www.loket.com/event/x?utm_source=google&gad_source=1&gbraid=0AAA&id=7"), "https://www.loket.com/event/x?id=7");
+  assert.equal(bersihTautan("https://a.id/e?utm_source=ig&fbclid=ABC"), "https://a.id/e");
+});

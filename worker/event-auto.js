@@ -119,6 +119,15 @@ export function fixTitle(t, gaya) {
   if (gaya && gaya.titleCase && s === s.toUpperCase() && /\p{L}{4}/u.test(s)) s = s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
   return s;
 }
+/* Buang parameter pelacak (utm_*, fbclid, igshid, gclid, dll.) dari tautan; sisanya tetap. Bukan https -> ''. */
+export function bersihTautan(u) {
+  try {
+    const x = new URL(u); if (x.protocol !== 'https:') return '';
+    for (const k of [...x.searchParams.keys()]) if (/^(utm_|fbclid$|igshid$|igsh$|gclid$|gad_|gbraid$|wbraid$|msclkid$|_aem$|mc_|ref$|ref_|si$|srsltid$)/i.test(k)) x.searchParams.delete(k);
+    x.hash = ''; return x.href.replace(/\?$/, '');
+  } catch (e) { return ''; }
+}
+
 export function fixText(v, gaya, max) {
   let s = String(v == null ? '' : v).replace(/https?:\/\/\S+/g, '').replace(/[*_#`>]+/g, '').replace(/#\w+/g, '').replace(/[ \t]+/g, ' ');
   if (!(gaya && gaya.emoji)) s = s.replace(new RegExp(EMOJI.source, 'gu'), '');
@@ -290,7 +299,8 @@ export function validasi(raw, sources, ctx) {
   const desc = dsc.length >= gaya.descMin && numsOk && !copied(dsc, T) ? dsc : '';
   if (!desc) cat.push('deskripsi tidak lolos pemeriksaan (panjang, angka, atau salinan)');
   const urls = new Set(sources.map((x) => x.url));
-  const tiket = (ld && ld.ticket) || (s.page && s.page.ticket) || (urls.has(abs(raw.ticket_url, s.url)) ? abs(raw.ticket_url, s.url) : '');
+  const tiket0 = (ld && ld.ticket) || (s.page && s.page.ticket) || (urls.has(abs(raw.ticket_url, s.url)) ? abs(raw.ticket_url, s.url) : '');
+  const tiket = tiket0 ? (bersihTautan(tiket0) || tiket0) : '';
   if (!tiket) cat.push('link tiket belum ada');
   const posters = [];
   if (s.page && s.page.image) posters.push(s.page.image);
