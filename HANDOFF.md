@@ -84,3 +84,6 @@ Urut kegunaan. Tanyakan pemilik mau yang mana; kerjakan satu per satu.
 
 ## Cara mulai sesi baru
 Kirim ZIP repo terbaru (`dea-statis-main.zip`) + file ini, lalu tulis: "lanjutkan Dea AI, kerjakan nomor 2 (riwayat di akun)" atau nomor lain dari daftar di atas. Bila perlu menyambung Supabase, pemilik sudah mengizinkan; tanpa konektor, tulis SQL dan minta pemilik menjalankannya di SQL Editor.
+
+## Logo (3 Des 2026)
+Logo B dipasang (favicon, ikon iOS, OG, sidebar, halaman statis). Belum diputuskan: nama 'Dea' di sidebar serif atau Poppins. Belum dicek merek.

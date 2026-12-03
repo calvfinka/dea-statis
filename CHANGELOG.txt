@@ -1,3 +1,10 @@
+Logo baru Dea (pilihan B: kotak pink-ungu, D putih, palang oranye):
+   - assets/favicon.svg, assets/apple-touch-icon.png (180px, penuh tanpa sudut), assets/og.jpg (ikon diganti)
+   - logo inline di index.html (header + sidebar), 404.html, fitur/, tanya-jawab/
+   - tautan favicon/ikon iOS diberi ?v=2 agar cache browser diperbarui
+   Nama "Dea" di sidebar tetap serif (belum diputuskan diganti Poppins).
+   Cek merek dulu (DJKI + pencarian gambar terbalik) sebelum dipakai resmi.
+
 Berkas yang berubah (timpa di Codespace):
 
 1. worker/worker.js
