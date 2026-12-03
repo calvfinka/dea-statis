@@ -1,29 +1,37 @@
+/* v19: satu palet hangat untuk semua permukaan (halaman awal, thread, dialog Masuk/Suara).
+   --mint dipertahankan sebagai NAMA variabel (dipakai banyak aturan lama) tetapi nilainya kini
+   pink merek Dea, bukan hijau lagi. */
 :root {
-  --paper: #f4efe6;
-  --paper-2: #e9e2d6;
-  --card: #fffdf8;
-  --ink: #1c1915;
-  --mute: #6b645b;
-  --line: #e4dcd0;
-  --mint: #128a62;
-  --mint-ink: #06281d;
+  --paper: #faf9f6;
+  --paper-2: #f3f1ec;
+  --card: #ffffff;
+  --ink: #1f1d1a;
+  --mute: #6f695f;
+  --line: #e8e4dd;
+  --mint: #db2777;
+  --mint-ink: #ffffff;
   --logo: #3ddc97;
   --spark: #a78bfa;
   --mark: #141816;
-  --shadow: 0 16px 40px rgba(28, 25, 21, 0.06);
-  --sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --display: "Fraunces", Georgia, serif;
+  --pink: #ec4899;
+  --violet: #8b5cf6;
+  --pink-ink: #be185d;
+  --shadow: 0 1px 2px rgba(31, 29, 26, 0.04), 0 18px 40px -18px rgba(31, 29, 26, 0.18);
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 html.dark {
-  --paper: #101311;
-  --paper-2: #181c19;
-  --card: #171b18;
-  --ink: #f4efe6;
-  --mute: #b1aa9e;
-  --line: #2c332e;
-  --mint: #3ddc97;
-  --mint-ink: #06281d;
+  --paper: #1f1e1c;
+  --paper-2: #2a2825;
+  --card: #262523;
+  --ink: #ece8e1;
+  --mute: #a39d92;
+  --line: #34322e;
+  --mint: #db2777;
+  --mint-ink: #ffffff;
+  --pink-ink: #f472b6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -405,13 +413,13 @@ html.dark .i-moon, html:not(.dark) .i-sun { display: none; }
 /* ===== Halaman awal ala Felo (tahap 1) — semua di bawah #home / .h-* ===== */
 #home[hidden], .h-scrim[hidden], .h-sub[hidden], .h-chip-extra[hidden], .h-compat { display: none; }
 .h-app {
-  --hb: #ffffff; --hs: #f7f7f7; --hl: #e8e8ea; --ht: #18181b; --hm: #71717a;
-  --hp: #ec4899; --hp2: #8b5cf6; --hpsoft: #fdf2f8;
+  --hb: #faf9f6; --hs: #f3f1ec; --hl: #e8e4dd; --ht: #1f1d1a; --hm: #6f695f;
+  --hp: #ec4899; --hp2: #8b5cf6; --hpsoft: #fbeef4; --hink: #be185d; --hbtn: #db2777; --hbox: #ffffff;
   --hf: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   display: flex; min-height: 100vh; min-height: 100dvh;
   background: var(--hb); color: var(--ht); font-family: var(--hf);
 }
-html.dark .h-app { --hb: #0f0f12; --hs: #17171b; --hl: #2a2a31; --ht: #f4f4f5; --hm: #a1a1aa; --hpsoft: #2a1424; }
+html.dark .h-app { --hb: #1f1e1c; --hs: #181715; --hl: #33312d; --ht: #ece8e1; --hm: #a39d92; --hpsoft: #33202b; --hink: #f472b6; --hbox: #282725; }
 .h-app button, .h-app textarea { font-family: inherit; }
 .lu { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .h-side {
@@ -566,12 +574,12 @@ html.dark .h-hint { background: #2a2208; color: #fbbf24; }
 
 /* ===== Halaman thread ala Felo (tahap 2) — di bawah #studio ===== */
 #studio {
-  --hb: #ffffff; --hs: #f7f7f7; --hl: #e8e8ea; --ht: #18181b; --hm: #71717a;
-  --hp: #ec4899; --hpsoft: #fdf2f8;
+  --hb: #faf9f6; --hs: #f3f1ec; --hl: #e8e4dd; --ht: #1f1d1a; --hm: #6f695f;
+  --hp: #ec4899; --hpsoft: #fbeef4; --hink: #be185d; --hbtn: #db2777; --hbox: #ffffff;
   --hf: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   background: var(--hb); color: var(--ht); font-family: var(--hf);
 }
-html.dark #studio { --hb: #0f0f12; --hs: #17171b; --hl: #2a2a31; --ht: #f4f4f5; --hm: #a1a1aa; --hpsoft: #2a1424; }
+html.dark #studio { --hb: #1f1e1c; --hs: #181715; --hl: #33312d; --ht: #ece8e1; --hm: #a39d92; --hpsoft: #33202b; --hink: #f472b6; --hbox: #282725; }
 #studio button, #studio textarea { font-family: inherit; }
 /* sidebar */
 #studio .rail { background: var(--hs); border-right: 1px solid var(--hl); width: 240px; padding: 14px 12px; gap: 4px; }
@@ -802,3 +810,154 @@ span.tk { display: inline-block; }
 .nw { animation: nwIn .45s ease-out both; }
 @keyframes nwIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nw { animation: none; } }
+
+
+/* =====================================================================
+   v19 — tampilan tipis: kanvas hangat, garis rambut, satu aksen pink.
+   Hanya warna, jarak, dan tipografi. Tidak ada id, kelas, atau fungsi yang dihapus.
+   Lapisan ini sengaja di paling bawah supaya mudah dibandingkan / dicabut.
+   ===================================================================== */
+#studio { --hbox: #ffffff; }
+html.dark #studio { --hbox: #282725; }
+.h-app, #studio { -webkit-font-smoothing: antialiased; }
+.h-app, #studio, .voice-card { --soft-sh: 0 1px 2px rgba(31,29,26,.04), 0 14px 34px -18px rgba(31,29,26,.2); --ring: 0 0 0 4px color-mix(in srgb, #ec4899 11%, transparent); }
+html.dark .h-app, html.dark #studio, html.dark .voice-card { --soft-sh: 0 1px 2px rgba(0,0,0,.3), 0 14px 34px -18px rgba(0,0,0,.7); }
+::selection { background: color-mix(in srgb, #ec4899 24%, transparent); }
+:where(button, a, summary, [role="radio"], [role="tab"]):focus-visible { outline: 2px solid color-mix(in srgb, #ec4899 75%, transparent); outline-offset: 2px; }
+.h-menu, .h-hist, #studio .thread, #studio .history, .t-cards, .login-card { scrollbar-width: thin; scrollbar-color: var(--hl, var(--line)) transparent; }
+
+/* ---------- sidebar (halaman awal + thread) ---------- */
+.h-side, #studio .rail { background: var(--hs); border-right: 1px solid var(--hl); }
+.h-brand { gap: 9px; }
+.h-logo { width: 28px; height: 28px; }
+.h-brand span, #studio .rail .brand strong { font: 500 23px/1 var(--display); letter-spacing: -0.02em; }
+.h-item, .r-link, #studio .rail .btn.wide { height: 36px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ht); }
+.h-item .lu, .r-link .lu { color: var(--hm); }
+.h-item:hover .lu, .r-link:hover .lu { color: var(--ht); }
+.h-new, #studio .rail .btn.wide { background: transparent; border: 0; margin-bottom: 2px; }
+.h-new .lu, #studio .rail .btn.wide .lu { color: var(--hink); }
+.h-new:hover, #studio .rail .btn.wide:hover { background: var(--hl); }
+.h-new kbd { border: 0; background: transparent; opacity: .55; }
+.h-label, .r-label { margin: 20px 0 4px; padding: 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .01em; color: var(--hm); }
+.h-label .lu, .r-label .lu { display: none; }
+.h-hist button { padding-left: 10px; font-size: 13.5px; }
+.h-hist p { padding-left: 10px; }
+.h-avatar { background: var(--hl); color: var(--hm); }
+.h-ico { border-radius: 8px; }
+.gwd-side { margin-top: 12px; }
+
+/* ---------- halaman awal ---------- */
+.h-pill { background: transparent; border-color: var(--hl); font-weight: 500; }
+.h-pill:hover { background: var(--hs); }
+.h-center { padding: 8px 20px 56px; }
+.h-title { font: 500 40px/1.15 var(--display); letter-spacing: -0.025em; }
+.h-title::before {
+  content: ""; display: block; width: 34px; height: 34px; margin: 0 auto 18px;
+  background: linear-gradient(135deg, var(--hp), var(--hp2));
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5c.7 5.8 4.7 9.8 10.5 10.5-5.8.7-9.8 4.7-10.5 10.5-.7-5.8-4.7-9.8-10.5-10.5C7.3 11.3 11.3 7.3 12 1.5Z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5c.7 5.8 4.7 9.8 10.5 10.5-5.8.7-9.8 4.7-10.5 10.5-.7-5.8-4.7-9.8-10.5-10.5C7.3 11.3 11.3 7.3 12 1.5Z'/></svg>") center / contain no-repeat;
+}
+.h-sub-title { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+.h-badge { margin-top: 6px; height: 30px; padding: 0 10px; background: transparent; border: 0; box-shadow: none; font-size: 13px; }
+.h-badge:hover { background: var(--hs); }
+.h-box {
+  margin-top: 22px; padding: 14px 14px 10px; border-radius: 22px; border: 1px solid var(--hl);
+  background: var(--hbox); box-shadow: var(--soft-sh);
+}
+.h-box:focus-within { border-color: color-mix(in srgb, var(--hp) 38%, var(--hl)); box-shadow: var(--soft-sh), var(--ring); }
+.h-box textarea { font-size: 16px; line-height: 1.55; padding: 2px 4px; }
+.h-round, .h-tool { border-color: var(--hl); background: transparent; color: var(--hm); }
+.h-round:hover, .h-tool:hover { background: var(--hs); color: var(--ht); }
+.h-round.plain { color: var(--hm); }
+.h-tool[aria-pressed="true"], .h-tool.on { color: var(--hink); border-color: transparent; background: var(--hpsoft); }
+.h-send { background: var(--hp); }
+.h-send:hover { background: var(--hbtn); }
+.h-hint, html.dark .h-hint { margin-top: 10px; background: var(--hs); color: var(--hm); border-radius: 12px; font-size: 12.5px; padding: 7px 8px 7px 14px; }
+.h-chips { margin-top: 22px; gap: 8px; }
+.h-chip { height: 34px; padding: 0 13px; background: transparent; border-color: var(--hl); color: var(--ht); font-weight: 500; }
+.h-chip:hover { background: var(--hs); border-color: var(--hl); }
+.h-chip.icon { width: 36px; }
+.h-chip em.hot, .h-chip em.new { padding: 0 0 0 2px; background: none; color: var(--hink); font-size: 10.5px; font-weight: 600; letter-spacing: .01em; }
+.h-foot { padding: 12px 20px 22px; font-size: 12px; }
+.h-foot-links a, .h-foot-links span { border-left-color: var(--hl); }
+.h-foot-links a:hover { color: var(--ht); }
+@media (max-width: 860px) {
+  .h-title { font-size: 32px; }
+  .h-title::before { width: 28px; height: 28px; margin-bottom: 14px; }
+  .h-center { padding-top: 13vh; }
+}
+
+/* ---------- thread ---------- */
+#studio .stage-bar { padding: 10px 16px 2px; }
+.s-pill { height: 32px; background: transparent; border-color: transparent; color: var(--ht); font-weight: 500; }
+.s-pill:hover { background: var(--hs); }
+.s-pill.s-accent { background: var(--hpsoft); border-color: transparent; color: var(--hink); }
+.s-pill.s-accent:hover { background: color-mix(in srgb, var(--hpsoft) 70%, var(--hp) 12%); }
+.s-login { background: transparent; border-color: var(--hl); height: 32px; }
+#studio .s-theme, #studio .icon-btn.only-mobile { border-color: transparent; background: transparent; }
+#studio .s-theme:hover, #studio .icon-btn.only-mobile:hover { background: var(--hs); }
+#studio .pills button { border-color: transparent; background: transparent; color: var(--hm); font-weight: 500; }
+#studio .pills button:hover { background: var(--hs); color: var(--ht); }
+#studio .pills button[aria-checked="true"] { background: var(--hs); color: var(--ht); border-color: transparent; font-weight: 600; }
+#studio .thread { padding: 12px 20px 16px; }
+#studio .msg.user .bubble { font: 500 30px/1.25 var(--display); letter-spacing: -0.02em; }
+#studio .empty h1 { font: 500 30px/1.2 var(--display); letter-spacing: -0.02em; }
+.t-tabs { margin-top: 16px; }
+.t-list { gap: 20px; }
+.t-list button.on { border-bottom-width: 1.5px; }
+#studio .dea-name { font-size: 12px; letter-spacing: .01em; }
+#studio .msg:not(.user) .bubble { font-size: 16px; line-height: 1.75; }
+.t-card { background: var(--hbox); border: 1px solid var(--hl); border-radius: 12px; }
+.t-panel { background: var(--hs); }
+.t-actions { border-bottom-color: var(--hl); }
+.a-btn { height: 32px; border-color: var(--hl); background: transparent; font-weight: 500; color: var(--ht); }
+.a-btn:hover { background: var(--hs); }
+.a-btn.pri { color: var(--hink); border-color: transparent; background: var(--hpsoft); }
+.a-btn.pri:hover { background: color-mix(in srgb, var(--hpsoft) 70%, var(--hp) 12%); }
+.a-ico[aria-pressed="true"] { color: var(--hink); }
+.s-menu { border-color: var(--hl); border-radius: 14px; box-shadow: var(--soft-sh); background: var(--hbox); }
+#studio .dock .composer { border-radius: 22px; background: var(--hbox); box-shadow: var(--soft-sh); padding: 6px 8px; }
+#studio .composer:focus-within { border-color: color-mix(in srgb, var(--hp) 38%, var(--hl)); box-shadow: var(--soft-sh), var(--ring); }
+#studio .composer textarea { font-size: 16px; }
+#studio .fine { font-size: 12px; }
+#studio .pick { background: transparent; }
+#studio .pick:hover { background: var(--hs); }
+#studio .pick[aria-checked="true"] { background: var(--hpsoft); border-color: transparent; color: var(--hink); }
+.t-fail { border-color: transparent; border-radius: 14px; }
+.t-fail button { background: var(--hbtn); border-color: var(--hbtn); }
+.att-chip { border-color: var(--hl); }
+.msg.user .bubble[data-att]::after { border-color: var(--hl); }
+@media (max-width: 719px) {
+  #studio .msg.user .bubble { font-size: 24px; }
+  #studio .empty h1 { font-size: 26px; }
+  #studio .thread { padding: 8px 16px 12px; }
+}
+
+/* ---------- dialog Masuk / Suara (di luar .h-app: dulu hijau mint, kini pink merek) ---------- */
+.voice { background: rgba(31, 29, 26, .38); }
+html.dark .voice { background: rgba(0, 0, 0, .55); }
+.voice-card { border-radius: 24px; border-color: var(--line); background: var(--card); box-shadow: var(--shadow); font-family: var(--sans); }
+.voice-card h2 { font: 500 26px/1.15 var(--display); letter-spacing: -0.02em; }
+.kicker { color: var(--pink-ink); font-size: 13px; font-weight: 600; }
+.btn { font-weight: 600; font-size: 14px; }
+.btn-mint { background: var(--mint); color: var(--mint-ink); }
+.btn-mint:hover { background: var(--pink-ink); }
+html.dark .btn-mint:hover { background: #be185d; }
+.btn-ghost { background: transparent; border-color: var(--line); }
+.btn-ghost:hover { background: var(--paper-2); }
+.icon-btn { background: transparent; }
+.icon-btn:hover { background: var(--paper-2); }
+.login-card input { border-radius: 12px; background: var(--paper); }
+.login-card input:focus { outline: 0; border-color: color-mix(in srgb, var(--pink) 45%, var(--line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 11%, transparent); }
+.orb { border-color: color-mix(in srgb, var(--pink) 55%, var(--line)); background: var(--paper-2); }
+.orb span { background: linear-gradient(135deg, var(--pink), var(--violet)); color: #fff; }
+.login-msg { border-radius: 12px; }
+#chatlogBar { border-radius: 18px; box-shadow: var(--shadow); font-family: var(--sans); }
+#chatlogBar a { color: var(--pink-ink); }
+html.dark #chatlogBar a { color: #f472b6; }
+#chatlogBar .cl-yes { background: var(--mint); }
+
+/* v19: login selaras dengan gowithdme.com (tombol terakhir memenuhi satu baris, judul serif) */
+.login-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.login-grid .btn { height: 44px; font-weight: 500; }
+.login-card .voice-top h2 { font-size: 24px; }

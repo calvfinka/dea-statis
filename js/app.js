@@ -47,7 +47,7 @@
       b.setAttribute("aria-label", next === "dark" ? "Mode terang" : "Mode gelap");
     });
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#101311" : "#f4efe6");
+    if (meta) meta.setAttribute("content", next === "dark" ? "#1f1e1c" : "#faf9f6");
   }
   function active() { return state.chats.find((c) => c.id === state.activeId) || null; }
   function ensure() {
