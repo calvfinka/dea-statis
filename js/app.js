@@ -199,7 +199,8 @@
   }
   /* Streaming: bubble Dea yang tumbuh selagi jawaban datang. Hanya teks bubble yang diganti (tanpa render ulang seluruh halaman). */
   function liveNode() {
-    const n = msgNode({ role: "dea", content: liveText });
+    liveSync();
+    const n = msgNode({ role: "dea", content: liveVisible() });
     n.classList.add("live");
     return n;
   }
@@ -219,9 +220,42 @@
     box.appendChild(b);
     return box;
   }
+  /* Teks mengalir halus: potongan dari Worker datang berkelompok, jadi ditampilkan bertahap tiap frame (mengejar sisa antrean),
+     **tebal** yang belum ditutup dirapikan sementara, dan layar hanya ikut turun bila pembaca memang sedang di bawah. */
+  let liveShownLen = 0, livePrev = "", liveRaf = 0;
+  const calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function liveSync() {
+    if (!liveText) { liveShownLen = 0; livePrev = ""; return; }
+    if (livePrev && !liveText.startsWith(livePrev.slice(0, Math.min(liveShownLen, livePrev.length)))) liveShownLen = 0;
+    livePrev = liveText;
+    if (calm || liveShownLen > liveText.length) liveShownLen = liveText.length;
+  }
+  function liveVisible() {
+    let t = liveText.slice(0, liveShownLen).replace(/\[\d{0,2}$/, "").replace(/([^*])\*$/, "$1");
+    if ((t.match(/\*\*/g) || []).length % 2) {
+      const i = t.lastIndexOf("**"), after = t.slice(i + 2);
+      t = (!after.trim() || after.indexOf("\n") > -1) ? t.slice(0, i) : t + "**";
+    }
+    return t;
+  }
+  function livePaint() {
+    const boxes = Array.prototype.slice.call(document.querySelectorAll("#thread, #demo-log"));
+    const stick = boxes.map((s) => s.scrollHeight - s.scrollTop - s.clientHeight < 140);
+    const t = liveVisible();
+    document.querySelectorAll(".msg.live .bubble").forEach((b) => { b.textContent = t; });
+    boxes.forEach((s, i) => { if (stick[i]) s.scrollTop = s.scrollHeight; });
+  }
+  function liveStep() {
+    liveRaf = 0;
+    const total = liveText.length;
+    if (liveShownLen < total) liveShownLen = Math.min(total, liveShownLen + Math.max(2, Math.ceil((total - liveShownLen) / 10)));
+    livePaint();
+    if (liveShownLen < liveText.length) liveRaf = requestAnimationFrame(liveStep);
+  }
   function updateLive() {
-    document.querySelectorAll(".msg.live .bubble").forEach((b) => { b.textContent = liveText; });
-    document.querySelectorAll("#thread, #demo-log").forEach((s) => { s.scrollTop = s.scrollHeight; });
+    liveSync();
+    if (calm) { livePaint(); return; }
+    if (!liveRaf) liveRaf = requestAnimationFrame(liveStep);
   }
   /* Bersihkan penanda Worker. Aman untuk teks yang belum lengkap (penanda terpotong tidak bocor ke layar). */
   function cleanReply(t) {

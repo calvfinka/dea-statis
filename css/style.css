@@ -791,3 +791,9 @@ span.tk { display: inline-block; }
 .tk.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--hp, currentColor); animation: tk-caret 1s steps(1) infinite; }
 @keyframes tk-caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tk.typing::after { animation: none; } }
+
+/* v17: jawaban mengalir lebih halus (titik penanda di ujung teks, gulir tidak tersentak) */
+.msg.live .bubble::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--hp, currentColor); vertical-align: 1px; animation: blink 1s ease-in-out infinite; }
+#thread { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.bubble { overflow-wrap: anywhere; text-rendering: optimizeLegibility; }
+@media (prefers-reduced-motion: reduce) { .msg.live .bubble::after { animation: none; } }
