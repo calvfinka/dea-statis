@@ -1171,3 +1171,46 @@ html.dark .h-min .h-box { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 48px -26p
 .h-drawer .fine { color: var(--hm); padding: 8px 10px; font-size: 13px; }
 .h-drawer .gwd-side { margin: 0; padding-top: 10px; border-top: 1px solid var(--hl); }
 @media (prefers-reduced-motion: reduce) { .h-drawer { transition: none; } }
+
+/* =====================================================================
+   v24 — thread ala Claude (sesi 1): pesan kamu netral, balasan Dea tanpa bingkai
+   bergaya serif, ikon aksi terlihat di balasan terakhir, kotak ketik dua baris.
+   Hanya CSS. Hapus blok ini sampai akhir berkas untuk kembali ke v23.
+   ===================================================================== */
+/* pesan kamu: bubble netral hangat, bukan pink pekat */
+#studio .msg.user .bubble {
+  background: color-mix(in srgb, var(--hl) 58%, var(--hs)); color: var(--ht);
+  padding: 10px 16px; border-radius: 20px; font: 400 16px/1.55 var(--hf);
+}
+#studio .msg.user .bubble[data-att]::after { border-color: color-mix(in srgb, var(--hm) 45%, transparent); }
+#studio .msg.user .bubble ::selection { background: color-mix(in srgb, #ec4899 24%, transparent); }
+#studio .thread-inner > .msg.user, #studio .msg.user { max-width: 86%; margin-top: 26px; }
+
+/* balasan Dea: teks langsung di kanvas, serif, tanpa avatar kolom */
+#studio .thread-inner > .msg:not(.user) { padding-left: 0; margin-top: 20px; }
+#studio .msg:not(.user) .dea-name { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--hm); font-size: 12.5px; font-weight: 500; }
+#studio .msg:not(.user) .dea-name .logo { position: static; flex: none; width: 22px; height: 22px; }
+#studio .msg:not(.user) .bubble {
+  background: transparent; border: 0; border-radius: 0; padding: 0;
+  font: 400 17px/1.72 var(--display); letter-spacing: -.003em; color: var(--ht);
+}
+#studio .msg:not(.user) .bubble strong { font-weight: 600; }
+#studio .thread-inner > .typing { margin: 16px 0 0; padding: 4px 0; background: transparent; border: 0; border-radius: 0; }
+#studio .t-tabs { margin: 12px 0 0; }
+
+/* ikon aksi (salin, bagikan, 👍/👎, dst): selalu terlihat di balasan terakhir, balasan lama tetap muncul saat diketuk */
+#studio .t-actions { margin-left: -8px; }
+#studio .thread-inner > .t-actions:last-child {
+  max-height: none; overflow: visible; visibility: visible; margin-top: 8px; transition: none;
+}
+
+/* kotak ketik: teks di atas, tombol di bawah (seperti kotak di halaman awal) */
+#studio .dock .composer { flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 10px 10px 8px 16px; border-radius: 26px; }
+#studio .composer textarea { order: -1; flex: 1 0 100%; min-height: 28px; padding: 2px 4px 8px 0; line-height: 24px; }
+#studio .composer > button { flex: 0 0 36px; width: 36px; height: 36px; }
+#studio .composer > #c-plus { margin-right: auto; background: transparent; border: 1px solid var(--hl); color: var(--hm); }
+#studio .composer > #c-plus:hover { background: var(--hs); color: var(--ht); }
+#studio .composer > [data-voice] { background: transparent; color: var(--hm); }
+#studio .composer > [data-voice]:hover { background: var(--hs); color: var(--ht); }
+#studio .composer > .send { background: var(--hbtn); }
+#studio .composer > .send .lu { width: 18px; height: 18px; }
