@@ -22,3 +22,10 @@ Semua rahasia hanya diketik di terminal Codespace, tidak ditempel ke chat atau r
 10. Coba di #dea-ai: `/dea tanya pertanyaan: ada konser apa bulan ini?`
 
 Catatan: tiap pengguna Discord memakai jatah tamu sendiri; obrolan Discord tidak masuk log situs dan tidak memakai memori akun.
+
+## Notif pembaruan ke Discord (GitHub Actions)
+Kabar otomatis tiap `git push` ke main dan hasil CI (lulus/gagal), lewat `.github/workflows/notif-discord.yml`.
+1. Discord: klik kanan channel (mis. #update) > Edit Channel > Integrations > Webhooks > New Webhook > Copy Webhook URL.
+2. GitHub repo > Settings > Secrets and variables > Actions > New repository secret: nama `DISCORD_WEBHOOK_URL`, isi URL tadi. Jangan ditempel ke chat atau repo.
+3. Selesai. Push berikutnya langsung mengirim kabar. Tanpa secret, workflow diam saja.
+Ini terpisah dari `ALERT_WEBHOOK_URL` milik Worker (kabar model mati).
