@@ -24,3 +24,10 @@ Cara timpa:
   cp worker/worker.js <repo-kamu>/worker/worker.js
 
 Lalu deploy ulang Worker.
+
+v23 - Halaman awal minimal + login baru:
+   - index.html: halaman awal hanya logo Dea, sapaan, dan kotak chat (sidebar, chip, badge Dea Agent, tombol Create/Pro/globe, petunjuk, dan teks bergilir dihapus). Tombol Masuk + tema tetap ada di pojok kanan atas, tautan Fitur/Panduan/Tanya Jawab/Privasi satu baris tipis di bawah.
+   - js/home.js ditulis ulang (sapaan "Hai, aku Dea" untuk tamu, "Selamat <waktu>, <nama>" setelah login). #h-web tetap ada tersembunyi (dipakai app.js, pencarian web selalu aktif).
+   - Login (#login di index.html + js/auth.js): tab Masuk/Daftar, Passkey, WhatsApp OTP, email+password, daftar dengan nama panggilan + persetujuan, panel "cek email" + kirim ulang, ikon Google/Facebook/Discord/GitHub/Spotify. Alur disalin dari auth.js gowithdme.com (Edge Function send-otp, verify-otp, auth-passkey; metadata `nickname`).
+   - js/chatlog.js: kotak izin catat obrolan tidak menimpa jendela Masuk yang sedang terbuka.
+   - css/style.css v23, auth.js v12, home.js v13, chatlog.js v11.

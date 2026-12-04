@@ -55,6 +55,8 @@
       bar.remove();
     });
     document.body.appendChild(bar);
+    var dl = document.getElementById("login");
+    if (dl && !dl.hidden) bar.hidden = true; // jendela Masuk sedang terbuka: jangan menimpanya
   }
   function start() { bind(); setTimeout(show, 1200); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
