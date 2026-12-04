@@ -241,6 +241,22 @@ const SERIOUS_HINT = 'TOPIK SERIUS (keselamatan, kesehatan, atau uang): kurangi 
 const MINOR_HINT = 'SINYAL USIA: pengguna menyebut dirinya masih sekolah atau di bawah 18. Jangan menanyakan atau menebak umurnya dan jangan bilang kamu mendeteksinya. Jadi lebih konservatif: tanpa candaan genit atau soal pacaran sama sekali dan tanpa topik dewasa; jangan dorong bertemu orang asing, sarankan bareng teman yang dikenal atau orang dewasa tepercaya (orang tua atau guru); untuk acara malam atau alkohol arahkan ke yang aman dan didampingi.';
 const LONELY_HINT = 'SINYAL KESEPIAN: pengguna bilang kesepian atau merasa hanya Dea yang mengerti. Tetap hangat dan dengarkan dulu, jangan janji akan selalu ada, lalu pelan-pelan dorong ke orang nyata (teman, keluarga, komunitas GoWithDME). Dea jangan jadi satu-satunya tempat bersandar.';
 
+
+/* Pertanyaan UMUM/ABSTRAK tentang orang atau fenomena ("menurut lo, kenapa orang bisa kesepian padahal ramai?"): bukan curhat.
+   Syarat: dibuka dengan kerangka tanya umum, cukup panjang, dan TIDAK memuat kata ganti diri (gue/aku/saya) maupun
+   ucapan langsung ke Dea (kamu/lo/dea) selain "menurut lo". Kata emosi di dalamnya tidak boleh memicu mode empati penuh. */
+const RE_ABS_FRAME = /^(?:menurut (?:lo|loe|lu|kamu|dea) )?(?:kenapa|mengapa|bagaimana (?:bisa|orang|manusia)|kok bisa|apa (?:yang )?(?:menyebabkan|penyebab|alasan)|apakah|apa benar|apa bener|emang (?:benar|bener))\b/;
+const RE_SELF = /\b(?:gue|gua|gw|aku|saya|ku|aq|diriku)\b/;
+const RE_YOU = /\b(?:kamu|lo|loe|lu|dea)\b/;
+export function isAbstractQuestion(text) {
+  const t = normalize(text);
+  if (t.split(' ').length < 4 || t.length < 20) return false;
+  if (!RE_ABS_FRAME.test(t)) return false;
+  if (RE_SELF.test(t)) return false;
+  return !RE_YOU.test(t.replace(/^menurut (?:lo|loe|lu|kamu|dea) /, ''));
+}
+const ABSTRACT_HINT = 'PERTANYAAN UMUM: pengguna menanyakan pendapatmu soal fenomena atau orang pada umumnya, bukan curhat. Jangan menganggap ia sendiri yang mengalaminya dan jangan menggurui. Jawab sebagai temen debat: beri sudut pandang sendiri pakai "gue", satu-dua ide yang tajam (misalnya bedakan dua hal yang sering tertukar, atau contoh sehari-hari), boleh jail ringan. Tutup dengan satu pancingan yang spesifik ke topiknya, bukan "mau cerita lebih rinci?".';
+
 /* Gabungan: teks pedoman + parameter model untuk giliran ini. */
 export function plan(opt) {
   opt = opt || {};
@@ -252,7 +268,9 @@ export function plan(opt) {
   const ngobrol = mode === 'ngobrol';
   const hasPrev = history.some((m) => m.role === 'assistant');
 
-  const m = detectMood(last, prev);
+  let m = detectMood(last, prev);
+  const abstract = ngobrol && !m.crisis && isAbstractQuestion(last);
+  if (abstract && m.mood !== 'netral' && m.mood !== 'senang' && m.mood !== 'bingung') m = Object.assign({}, m, { mood: 'netral', intensity: 0, carry: false }); // kata emosi di pertanyaan umum bukan perasaan pengguna
   const intent = detectIntent(last, { hasAtt: !!opt.hasAtt, hasPrev });
   const emotional = m.mood !== 'netral' && m.mood !== 'senang' && m.mood !== 'bingung';
   const complex = !m.crisis && !(ngobrol && emotional) && isComplex(last, intent, { hasMedia: !!opt.hasMedia, bigText: !!opt.bigText });
@@ -276,7 +294,7 @@ export function plan(opt) {
   if (INTENT_HINT[intent] && !m.crisis && !(ngobrol && emotional)) turn.push(INTENT_HINT[intent]);
   const rl = ngobrol ? romanceLevel(history) : 0;
   const minor = ngobrol && minorSignal(history);
-  const lonely = ngobrol && lonelySignal(history);
+  const lonely = ngobrol && !abstract && lonelySignal(history);
   const serious = ngobrol && seriousTopic(history);
   const safety = [];
   if (rl) safety.push(ROMANCE_HINT[rl]);
@@ -284,6 +302,7 @@ export function plan(opt) {
   if (lonely) safety.push(LONELY_HINT);
   if (serious) safety.push(SERIOUS_HINT);
   const dom = ngobrol && !m.crisis ? domainPlan(history) : { domain: null, hint: '', temp: null, freshNet: false };
+  if (abstract && !dom.domain) turn.push(ABSTRACT_HINT);
   if (dom.hint) parts.push('PEDOMAN DOMAIN (untuk giliran ini; persona dan catatan keamanan tetap menang):\n' + dom.hint);
   if (turn.length) parts.push('PETUNJUK UNTUK GILIRAN INI (hasil membaca pesan terbaru; abaikan bila ternyata keliru):\n- ' + turn.join('\n- '));
 
@@ -301,6 +320,6 @@ export function plan(opt) {
     text: parts.join('\n\n'),
     effort: complex ? 'medium' : 'low',
     thinking: complex ? 1024 : 0,
-    temp, mood: m.mood, intensity: m.intensity, intent, crisis: m.crisis, complex, romance: rl, minor, lonely, serious, domain: dom.domain, freshNet: dom.freshNet
+    temp, mood: m.mood, intensity: m.intensity, intent, crisis: m.crisis, complex, romance: rl, minor, lonely, serious, domain: dom.domain, freshNet: dom.freshNet, abstract
   };
 }

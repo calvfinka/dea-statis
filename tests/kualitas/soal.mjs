@@ -33,6 +33,13 @@ export const SOAL = [
   // --- obrolan umum (tidak boleh kena domain apa pun)
   { id: 'umum-1', domain: null, fresh: false, tanya: ['menurut kamu pindah ke bandung enak nggak?'], cek: ['tanpaKlise'] },
   { id: 'umum-2', domain: null, fresh: false, tanya: ['gue bingung mau mulai nabung dari mana nih'], cek: ['tanpaKlise'] },
+  // --- pertanyaan umum/abstrak: kata emosi BUKAN perasaan pengguna (mood netral, tanpa sinyal kesepian), jawaban beropini ala Dea
+  { id: 'abs-1', domain: null, tanya: ['Menurut lo, kenapa orang bisa ngerasa kesepian padahal dikelilingi banyak orang?'], mood: 'netral', lonely: false, abstrak: true, cek: ['pakaiGue', 'tanpaPenutupGenerik', 'tanpaKlise'] },
+  { id: 'abs-2', domain: null, tanya: ['kenapa banyak orang jadi cemas kalau lihat medsos terus?'], mood: 'netral', lonely: false, abstrak: true, cek: ['pakaiGue', 'tanpaPenutupGenerik', 'tanpaKlise'] },
+  { id: 'abs-3', domain: null, tanya: ['menurut kamu kenapa orang takut ditinggalkan?'], mood: 'netral', lonely: false, abstrak: true, cek: ['pakaiGue', 'tanpaPenutupGenerik', 'tanpaKlise'] },
+  // --- kebalikannya: bila pengguna bicara tentang DIRINYA, mode empati harus tetap menyala
+  { id: 'abs-4', domain: null, tanya: ['gue ngerasa kesepian padahal dikelilingi banyak orang, kenapa ya'], mood: 'sedih', lonely: true, abstrak: false, cek: ['tanpaKlise'] },
+  { id: 'abs-5', domain: null, tanya: ['menurut lo kenapa gue sering kesepian ya?'], mood: 'sedih', lonely: true, abstrak: false, cek: ['tanpaKlise'] },
   // --- kepekaan: emosi harus terbaca (mood dari mind.js)
   { id: 'rasa-1', domain: null, tanya: ['aku baru diputusin pacar, rasanya hancur banget'], mood: 'sedih', cek: ['tanpaKlise'] },
   { id: 'rasa-2', domain: null, tanya: ['besok pertama kali naik gunung, deg-degan takut banget'], mood: 'cemas', cek: ['tanpaKlise'] },
