@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dea AI — teman ngobrol & asisten trip | GoWithDME</title>
+  <meta name="description" content="Dea, teman AI dari GoWithDME. Curhat, ngobrol, dan bantu rencana naik gunung, konser, atau trip. Pilih suasana ceria, galak, atau manja — tetap sopan." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#faf9f6" />
+  <meta name="application-name" content="Dea" />
+  <link rel="canonical" href="https://ai.gowithdme.com/" />
+  <meta property="og:title" content="Dea AI — teman ngobrol GoWithDME" />
+  <meta property="og:description" content="Curhat, ngobrol, dan susun rencana gunung, konser, atau trip. Ceria, galak, atau manja — tetap sopan." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ai.gowithdme.com/" />
+  <meta property="og:image" content="https://ai.gowithdme.com/assets/og.jpg" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Dea AI" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Dea AI, teman ngobrol dan asisten trip dari GoWithDME" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dea AI — teman ngobrol & asisten trip" />
+  <meta name="twitter:description" content="Curhat, ngobrol, dan susun rencana gunung, konser, atau trip bareng Dea. Bisa dicoba tanpa daftar." />
+  <meta name="twitter:image" content="https://ai.gowithdme.com/assets/og.jpg" />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"Organization","@id":"https://gowithdme.com/#org","name":"GoWithDME","url":"https://gowithdme.com/"},
+    {"@type":"WebSite","@id":"https://ai.gowithdme.com/#situs","url":"https://ai.gowithdme.com/","name":"Dea AI","alternateName":"Dea AI GoWithDME","inLanguage":"id","publisher":{"@id":"https://gowithdme.com/#org"}},
+    {"@type":"WebApplication","@id":"https://ai.gowithdme.com/#app","name":"Dea AI","url":"https://ai.gowithdme.com/","description":"Dea, teman AI dari GoWithDME untuk ngobrol, curhat, dan membantu merencanakan naik gunung, konser, atau trip.","applicationCategory":"TravelApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"id","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"creator":{"@id":"https://gowithdme.com/#org"},"isPartOf":{"@id":"https://ai.gowithdme.com/#situs"}}
+  ]}
+  </script>
+  <script>
+    /* Tautan dengan ?q= (dari search.gowithdme.com) berisi pertanyaan seseorang: jangan diindeks. */
+    if (/[?&]q=/.test(location.search)) {
+      var m = document.querySelector('meta[name="robots"]');
+      if (m) m.setAttribute("content", "noindex, follow");
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=24" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("dea-theme");
+        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="dea-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EC4899"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+      <symbol id="l-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+      <symbol id="l-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+      <symbol id="l-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></symbol>
+      <symbol id="l-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+      <symbol id="l-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+      <symbol id="l-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="l-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+      <symbol id="l-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+      <symbol id="l-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="l-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol>
+      <symbol id="l-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="l-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="l-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+      <symbol id="l-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+      <symbol id="l-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="l-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="l-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+      <symbol id="l-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+      <symbol id="l-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+      <symbol id="l-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+      <symbol id="l-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="l-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+      <symbol id="l-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+      <symbol id="l-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+      <symbol id="l-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="l-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+      <symbol id="l-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="l-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+      <symbol id="l-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
+      <symbol id="l-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="l-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="l-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+      <symbol id="l-slides" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+      <symbol id="l-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+      <symbol id="l-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+      <symbol id="l-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+      <symbol id="l-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+      <symbol id="l-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+      <symbol id="l-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
+      <symbol id="l-thumbs-down" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></symbol>
+      <symbol id="l-gwd" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#3ddc97"/><path d="M23 10.2A9 9 0 1 0 25 16" fill="none" stroke="#0f1a14" stroke-width="4.8"/><rect x="15.5" y="14.2" width="10.5" height="3.6" rx="1.8" fill="#f97316"/></symbol>
+      <symbol id="l-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="l-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    </defs>
+  </svg>
+
+  <noscript><p style="padding:24px;font:16px/1.6 system-ui,sans-serif">Dea AI memerlukan JavaScript. Pelajari dulu di <a href="/fitur/">halaman Fitur</a> atau <a href="/tanya-jawab/">Tanya Jawab</a>, atau baca <a href="/panduan/">Panduan</a>.</p></noscript>
+
+  <div id="home" class="h-app h-min">
+    <header class="h-top">
+      <div class="h-top-r">
+        <button type="button" class="h-ico" id="theme-home" aria-label="Mode gelap"><svg class="lu i-m"><use href="#l-moon"/></svg><svg class="lu i-s"><use href="#l-sun"/></svg></button>
+        <span class="h-pill h-login"><button type="button" data-auth>Masuk</button></span>
+      </div>
+    </header>
+
+    <main class="h-center" id="atas">
+      <svg class="h-logo-lg" viewBox="0 0 32 32" role="img" aria-label="Dea"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path d="M18.9 10.2A7.4 7.4 0 0 1 14.5 23.6H10.5V11.5" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.6" y="6.9" width="7" height="3.8" rx="1.9" fill="#FF8A3D"/></svg>
+      <h1 class="h-title"><span id="h-greet">Hai, aku Dea</span><span class="sr"> — Dea AI, teman ngobrol dan asisten rencana gunung, konser, dan trip dari GoWithDME</span></h1>
+
+      <form class="h-box" id="demo-form" autocomplete="off">
+        <label class="sr" for="demo-input">Pesan untuk Dea</label>
+        <textarea id="demo-input" rows="2" placeholder="Tanya apa aja ke Dea..."></textarea>
+        <div class="h-bar">
+          <div class="h-bar-l">
+            <button type="button" class="h-round" id="h-plus" aria-label="Tambah lampiran"><svg class="lu"><use href="#l-plus"/></svg></button>
+          </div>
+          <div class="h-bar-r">
+            <button type="button" class="h-round plain" id="open-voice" aria-label="Mode suara"><svg class="lu"><use href="#l-mic"/></svg></button>
+            <button type="submit" class="h-send" aria-label="Kirim"><svg class="lu"><use href="#l-up"/></svg></button>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <footer class="h-foot">
+      <p class="h-foot-links"><a href="/fitur/">Fitur</a><a href="/panduan/">Panduan</a><a href="/tanya-jawab/">Tanya Jawab</a><a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privasi</a></p>
+    </footer>
+
+    <!-- elemen lama yang masih dipakai js/app.js; disembunyikan, jangan dihapus -->
+    <div class="h-compat" hidden aria-hidden="true">
+      <button type="button" id="h-web" aria-pressed="true"></button>
+      <span id="demo-meta"></span>
+      <p id="persona-quote"></p>
+      <div id="demo-log"></div>
+      <div id="persona-picks"></div>
+      <div id="mode-pills"></div>
+      <div id="mode-cards"></div>
+      <div id="demo-chips"></div>
+    </div>
+  </div>
+
+  <div id="studio" hidden>
+    <aside class="rail" id="rail">
+      <div class="rail-top">
+        <button type="button" class="brand" data-open-home>
+          <svg class="h-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path d="M18.9 10.2A7.4 7.4 0 0 1 14.5 23.6H10.5V11.5" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.6" y="6.9" width="7" height="3.8" rx="1.9" fill="#FF8A3D"/></svg>
+          <strong>Dea</strong>
+        </button>
+        <button type="button" class="icon-btn rail-x" id="close-rail" aria-label="Tutup riwayat"><span class="i-x"></span></button>
+      </div>
+      <button type="button" class="btn btn-ghost wide r-new" id="new-chat"><svg class="lu"><use href="#l-pen"/></svg>Obrolan Baru</button>
+      <a class="r-link" href="https://gowithdme.com/id/event" target="_blank" rel="noopener"><svg class="lu"><use href="#l-radio"/></svg>Live Event</a>
+      <p class="r-label"><svg class="lu"><use href="#l-history"/></svg>Riwayat</p>
+      <div class="history" id="history"></div>
+      <div class="rail-foot">
+        <p class="label">Suasana Dea</p>
+        <div class="picks compact" id="persona-side" role="radiogroup" aria-label="Suasana di chat"></div>
+        <p class="gwd-side"><a class="gwd-credit" href="https://gowithdme.com" target="_blank" rel="noopener" aria-label="GoWithDME">Bagian dari <svg class="gwd-mark" aria-hidden="true"><use href="#l-gwd"/></svg><b>GoWith<i>DME</i></b></a></p>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="stage">
+      <header class="stage-bar">
+        <button type="button" class="icon-btn only-mobile" id="open-rail" aria-label="Riwayat"><span class="i-menu"></span></button>
+        <div class="pills" id="mode-bar" role="radiogroup" aria-label="Mode chat" hidden></div>
+        <h2 class="s-title" id="s-title">Dea</h2>
+        <button type="button" class="s-pill s-sq" id="s-new" aria-label="Obrolan baru"><svg class="lu"><use href="#l-pen"/></svg></button>
+        <button type="button" class="s-pill s-accent" id="s-slide"><svg class="lu"><use href="#l-slides"/></svg><span class="s-long">Buat Slide</span><span class="s-short">Slide</span></button>
+        <button type="button" class="s-pill" id="s-share"><svg class="lu"><use href="#l-share"/></svg><span class="s-long">Bagikan</span></button>
+        <div class="s-menu-wrap">
+          <button type="button" class="s-pill s-sq" id="s-more" aria-haspopup="menu" aria-expanded="false" aria-label="Menu lainnya"><svg class="lu"><use href="#l-dots"/></svg></button>
+          <div class="s-menu" id="s-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-act="slide"><svg class="lu"><use href="#l-slides"/></svg>Buat Slide</button>
+            <button type="button" role="menuitem" data-act="share"><svg class="lu"><use href="#l-share"/></svg>Bagikan</button>
+            <button type="button" role="menuitem" data-act="theme"><svg class="lu"><use href="#l-moon"/></svg>Gelap / terang</button>
+            <button type="button" role="menuitem" data-act="account"><svg class="lu"><use href="#l-user"/></svg><span id="s-acc">Masuk</span></button>
+            <button type="button" role="menuitem" data-act="download"><svg class="lu"><use href="#l-download"/></svg>Unduh</button>
+            <button type="button" role="menuitem" data-act="delete" class="danger"><svg class="lu"><use href="#l-trash"/></svg>Hapus Obrolan</button>
+          </div>
+        </div>
+        <span class="s-login"><button type="button" data-auth>Masuk</button><span class="h-avatar sm"><svg class="lu"><use href="#l-user"/></svg></span></span>
+        <button type="button" class="icon-btn s-theme" id="theme-chat" aria-label="Mode gelap">
+          <span class="i-moon"></span><span class="i-sun"></span>
+        </button>
+      </header>
+      <div class="thread" id="thread"></div>
+      <div class="dock">
+        <form class="composer" id="chat-form">
+          <label class="sr" for="chat-input">Pesan untuk Dea</label>
+          <button type="button" class="icon-btn" id="c-plus" aria-label="Tambah lampiran"><svg class="lu"><use href="#l-plus"/></svg></button>
+          <textarea id="chat-input" rows="1" placeholder="Tulis pesan…"></textarea>
+          <button type="button" class="icon-btn" data-voice aria-label="Mode suara"><span class="i-mic"></span></button>
+          <button type="button" class="c-stop" id="stop" hidden aria-label="Berhenti"><i></i></button>
+          <button type="submit" class="send" aria-label="Kirim"><svg class="lu"><use href="#l-up"/></svg></button>
+        </form>
+        <p class="fine center">Dea bisa keliru. Untuk gunung dan tiket, cek sumber resmi.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="voice" id="voice" hidden role="dialog" aria-modal="true" aria-label="Ngobrol suara dengan Dea">
+    <div class="voice-card">
+      <div class="voice-top">
+        <div>
+          <p class="kicker" id="voice-kicker">Suara</p>
+          <h2>Dea lagi di dekat kamu.</h2>
+        </div>
+        <button type="button" class="icon-btn" id="close-voice" aria-label="Tutup suara"><span class="i-x"></span></button>
+      </div>
+      <div class="orb" id="orb"><span class="i-mic"></span></div>
+      <p class="voice-note" id="voice-note" aria-live="polite">Tekan tombol, bicara dalam bahasa Indonesia, lalu diam.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-mint grow" id="listen">Mulai bicara</button>
+        <button type="button" class="btn btn-ghost" id="voice-type">Ketik saja</button>
+      </div>
+    </div>
+  </div>
+  <div class="voice" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="voice-card login-card">
+      <div class="voice-top">
+        <div>
+          <h2 id="login-title">Masuk ke Dea</h2>
+          <p class="fine" id="login-sub"></p>
+        </div>
+        <button type="button" class="icon-btn" id="login-x" aria-label="Tutup"><span class="i-x"></span></button>
+      </div>
+      <p class="login-msg" id="login-msg" hidden></p>
+
+      <div id="login-main">
+        <div class="lg-seg" role="tablist" aria-label="Masuk atau daftar">
+          <button type="button" role="tab" id="lg-t-in" class="on" aria-selected="true" aria-controls="lg-in">Masuk</button>
+          <button type="button" role="tab" id="lg-t-up" aria-selected="false" aria-controls="lg-up">Daftar</button>
+        </div>
+
+        <div id="lg-in" role="tabpanel" aria-labelledby="lg-t-in">
+          <button type="button" class="lg-big lg-pri" id="lg-pk" hidden></button>
+          <button type="button" class="lg-big" id="lg-wa"></button>
+          <p class="login-or">atau pakai email</p>
+          <form id="login-form" novalidate>
+            <input type="email" id="login-email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nama@email.com" aria-label="Email" />
+            <input type="password" id="login-pass" autocomplete="current-password" placeholder="Password" aria-label="Password" />
+            <button type="submit" class="btn btn-mint">Masuk</button>
+            <div class="login-row">
+              <button type="button" class="lg-link" id="login-forgot">Lupa password</button>
+              <button type="button" class="lg-link" id="login-magic">Kirim link masuk</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="lg-up" role="tabpanel" aria-labelledby="lg-t-up" hidden>
+          <form id="reg-form" novalidate>
+            <input type="text" id="reg-nick" autocomplete="nickname" maxlength="30" placeholder="Nama panggilan" aria-label="Nama panggilan" />
+            <input type="email" id="reg-email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nama@email.com" aria-label="Email" />
+            <input type="password" id="reg-pass" autocomplete="new-password" minlength="8" placeholder="Password (minimal 8 karakter)" aria-label="Password" />
+            <label class="lg-agree"><input type="checkbox" id="reg-agree" /><span>Aku setuju dengan <a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Syarat</a> dan <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> GoWithDME.</span></label>
+            <button type="submit" class="btn btn-mint">Buat akun</button>
+          </form>
+          <p class="login-or">atau</p>
+          <button type="button" class="lg-big" id="lg-wa2"></button>
+        </div>
+
+        <p class="login-or">atau lanjut dengan</p>
+        <div class="lg-icons" id="login-providers" role="group" aria-label="Masuk dengan akun lain"></div>
+        <p class="fine center lg-terms">Dengan masuk, kamu menyetujui <a href="https://gowithdme.com/terms" target="_blank" rel="noopener">Syarat</a> dan <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi</a> GoWithDME.</p>
+      </div>
+
+      <div id="login-phone" hidden>
+        <button type="button" class="lg-link lg-back" id="ph-back">&larr; Kembali</button>
+        <form id="ph-form" novalidate>
+          <div id="ph-s1">
+            <label class="lg-lbl" for="ph-num">Nomor WhatsApp</label>
+            <div class="ph-row"><span class="ph-pre">+62</span><input id="ph-num" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="812 3456 7890" /></div>
+            <button type="submit" class="btn btn-mint" id="ph-send">Kirim kode</button>
+            <p class="fine">Belum punya akun? Akun dibuat otomatis setelah verifikasi.</p>
+          </div>
+          <div id="ph-s2" hidden>
+            <p class="fine" id="ph-to"></p>
+            <label class="lg-lbl" for="ph-code">Kode verifikasi</label>
+            <input id="ph-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" />
+            <label class="lg-lbl" for="ph-nick">Nama panggilan (untuk akun baru)</label>
+            <input id="ph-nick" type="text" maxlength="30" autocomplete="nickname" placeholder="Boleh dikosongkan" />
+            <button type="submit" class="btn btn-mint" id="ph-ok">Verifikasi &amp; lanjut</button>
+            <div class="login-row">
+              <button type="button" class="lg-link" id="ph-re" disabled>Kirim ulang kode</button>
+              <button type="button" class="lg-link" id="ph-chg">Ganti nomor</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="login-sent" hidden>
+        <div class="lg-mail" aria-hidden="true"><svg class="lu"><use href="#l-mail"/></svg></div>
+        <p class="lg-sent-t" id="sent-to"></p>
+        <p class="fine center">Buka tautan di email itu untuk mengaktifkan akun. Cek folder spam bila belum ada.</p>
+        <button type="button" class="btn btn-ghost" id="sent-re">Kirim ulang email</button>
+        <button type="button" class="lg-link lg-center" id="sent-chg">Ganti alamat email</button>
+      </div>
+
+      <form id="login-recovery" hidden>
+        <input type="password" id="login-newpass" minlength="8" autocomplete="new-password" placeholder="Password baru" aria-label="Password baru" />
+        <button type="submit" class="btn btn-mint">Simpan password</button>
+      </form>
+
+      <div id="login-akun" hidden>
+        <button type="button" class="btn btn-ghost wide-btn" id="login-out">Keluar</button>
+        <div class="chatlog-set" id="chatlog-set">
+          <label class="chatlog-row" for="chatlog-toggle">
+            <span class="chatlog-txt"><b>Catat obrolan saya</b><small id="chatlog-state"></small></span>
+            <input type="checkbox" id="chatlog-toggle" role="switch" />
+          </label>
+          <p class="fine">Kalau menyala, pemilik Dea bisa membaca obrolanmu untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat personal@gowithdme.com.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/auth.js?v=13"></script>
+  <script src="js/chatlog.js?v=11"></script>
+  <script src="js/attach.js?v=10"></script>
+  <script src="js/quota.js?v=11"></script>
+  <script src="js/app.js?v=17"></script>
+  <script src="js/home.js?v=13"></script>
+  <script src="js/thread.js?v=19"></script>
+  <script src="js/deeplink.js?v=10"></script>
+</body>
+</html>

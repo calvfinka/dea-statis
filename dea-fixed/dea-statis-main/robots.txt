@@ -1,0 +1,6 @@
+# Dea AI - https://ai.gowithdme.com
+# Cloudflare menambahkan aturan bot AI di atas berkas ini secara otomatis.
+User-agent: *
+Allow: /
+
+Sitemap: https://ai.gowithdme.com/sitemap.xml

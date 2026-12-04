@@ -1,0 +1,89 @@
+# HANDOFF Dea AI — per 1 Desember 2026
+
+## Tujuan
+Dea AI (ai.gowithdme.com) bergaya Felo.ai. Branding pink #EC4899 + ungu, Plus Jakarta Sans, ikon Lucide inline. Dikerjakan bertahap (satu tahap per ZIP) untuk hemat limit. Pemilik bekerja dari HP (Codespace di browser), jadi semua langkah harus bisa lewat terminal Codespace dan SQL Editor Supabase.
+
+## Stack dan deploy
+Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis deploy Pages `dea-web` (index.html, css/, js/, assets/) dan Worker `dme-ai` (worker/). Login, riwayat, dan data belajar di Supabase (proyek sama dengan gowithdme.com). Tidak ada build/npm untuk situs.
+
+Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.css v24, auth.js v13, chatlog.js v11, attach.js v10, quota.js v11, app.js v17, home.js v13, thread.js v19, deeplink.js v10 (sumber kebenaran: tag <script>/<link> di `index.html`).
+
+## Status
+| Tahap | Isi | Status |
+|---|---|---|
+| 1-2 | Halaman awal dan thread | selesai |
+| 3 | Kartu sumber, globe | terlihat jalan di HP |
+| 4 | Deep Research | terlihat jalan di HP |
+| 5 | Slide | pratinjau jalan; Simpan PDF belum dikonfirmasi |
+| 6 | Tab Image/Video, link | Video terlihat jalan; Image belum dikonfirmasi |
+| 7 | Tombol + | foto terlihat jalan; PDF belum dikonfirmasi |
+| 8 | Sumber tersimpan di akun | dipasang; butuh `supabase/sumber.sql`; belum diverifikasi |
+| 9 | Perapian | dipasang, belum diverifikasi |
+| 10 | Batas tamu vs user | di kode (tamu 20/hari, user 100/hari; Deep Research + PDF khusus login). Terlihat jalan di HP pemilik 1 Des: tamu ditolak untuk Deep Research dengan ajakan masuk. Batas harian dan gerbang PDF diuji otomatis (Node, Worker tiruan), belum di produksi |
+| 11 | Sisa jatah di layar | di kode (`js/quota.js`, juga dipanggil dari `app.js` dan tab Image/Video di `thread.js`). Terlihat jalan di HP pemilik (98 dari 100, turun 3 setelah riset). Angka tidak disimpan di perangkat (menghindari angka basi saat ganti tamu/login) |
+| 12 | Tes dan bereskan | diuji otomatis di browser tanpa kepala (360px, Worker tiruan): sisa jatah, tab Image, 👍/👎 terender, riwayat tanpa obrolan kosong, gagal lalu Coba lagi, tanpa galat JS. BELUM dikonfirmasi pemilik: Simpan PDF, lampiran PDF sungguhan, tab Video asli, kartu sumber dibuka ulang dari History |
+| 14 | (tidak tercatat di sini) | lihat `git log`; jangan diasumsikan selesai atau tidak |
+| 15 | Label Indonesia, header ringkas di HP, judul 2 baris, status "lagi mengetik/lama", tombol Coba lagi; banner izin catat obrolan ikut tema gelap | sudah di-push pemilik (commit "tahap 15" dan "banner izin ikut tema gelap") |
+| 13a | Tombol 👍/👎 di bawah jawaban | di kode: `js/thread.js` (tombol + menu alasan), `js/auth.js` `cloud.rate` → rpc `rate_message`, `js/app.js` menaruh `data-mid`. Hanya akun login. Butuh `learning.sql` + `privasi_v5.sql` di Supabase. Diuji headless dengan Supabase di-stub; belum diuji di produksi |
+| kredit | Logo + nama GoWithDME ("Dibuat oleh" di footer home, "Bagian dari" di sidebar home dan panel riwayat chat) | di kode (index.html + css). Logo digambar ulang dari screenshot (kotak hijau, G gelap, garis oranye); ganti bila pemilik kirim SVG asli. Dilaporkan sudah di-push |
+| 13b | Alat tinjau 👍/👎: `supabase/tinjau.sql` | diuji di Postgres 16 lokal (muat 2x, alur 👍/👎, izin). BELUM dijalankan di Supabase asli. ZIP `dea-tahap13b.zip` dikirim, belum dikonfirmasi di-push |
+| 13c | Teks bergantian di halaman awal (`js/home.js`) | sapaan (Hai/waktu/Halo), kalimat pembuka, petunjuk Dea Agent (ketuk = isi contoh pertanyaan + atur mode). Kalimat pembuka memakai efek mengetik (typewriter) + kursor; sapaan dan petunjuk memudar. Berhenti saat mengetik/disorot (hanya perangkat berkursor)/tab tersembunyi. Gerak dikurangi (Samsung "Hapus animasi"): tetap bergilir tapi langsung ganti tanpa animasi. Perbaikan 1 Des: versi pertama sempat diam total di HP pemilik (reduced-motion mematikan semuanya, hover menempel di layar sentuh). Diuji headless: normal, reduced-motion, layar sentuh. ZIP `dea-tahap13c.zip` dikirim, belum dikonfirmasi di-push |
+| 16 | SEO: `robots.txt`, `sitemap.xml`, JSON-LD (Organization/WebSite/WebApplication), meta sosial, h1 berkata kunci (teks `.sr`), halaman statis `/fitur/` dan `/tanya-jawab/`, `404.html`, `build.sh`, `assets/apple-touch-icon.png`; ?q= otomatis noindex | di kode. WAJIB: ubah Build command Pages `dea-web` jadi `sh build.sh` (Cloudflare > Workers & Pages > dea-web > Settings > Builds). Belum di-push/diuji di produksi; Search Console belum disiapkan |
+
+| antrean event | Lengkapi event di latar belakang: `worker/event-antrean.js` (cron */10 + POST /event-antrean dari panel), SQL `event_lengkapi_queue.sql` (repo admin, SUDAH dijalankan di Supabase 3 Des 2026, diuji di transaksi yang dibatalkan). Worker hanya menyimpan usulan; Pemilik menyetujui di panel admin. Uji: `node --test tests/event-antrean.test.mjs` | di kode; BELUM di-deploy/diuji di produksi |
+
+| Deep Research halaman penuh | `worker/worker.js` (`tryInternet`): bila riset dan `browseEnabled`, 4 halaman teratas dibaca penuh (maks 6 dtk, 2600 huruf/halaman) lewat `browseTop`, disisipkan dengan `pagesContext(..., {research:true})`; nomor halaman = nomor sumber [n]. Tanpa `BROWSER_LOG_SECRET` browse mati diam-diam dan riset memakai cuplikan seperti sebelumnya. Uji: `node tests/research-browse.test.mjs` | di kode; BELUM di-deploy/diuji di produksi; WAJIB pasang secret `BROWSER_LOG_SECRET` |
+
+| Penyaring tanggal sumber | `worker/search.js` (`freshen`, `dateOf`, `isTimely`): tanggal tiap hasil dari penyedia (Tavily `published_date`, Serper `date`), alamat, teks, atau petunjuk tahun. Hanya bila `o.fresh` (chat dan riset; job admin tidak berubah) DAN pertanyaan peka waktu: hasil > ~18 bulan turun ke belakang, dibuang bila sudah ada >= 3 yang segar; tanpa tanggal = tidak dianggap basi; daftar tidak pernah kosong. `searchContext` menandai `[tanggal, LAMA]`. Uji: `node tests/search-fresh.test.mjs` | di kode; BELUM di-deploy/diuji di produksi |
+
+## Yang perlu dilakukan pemilik / dicek lebih dulu
+1. Pastikan 13b dan 13c sudah di-push (`git log --oneline | head`).
+2. Supabase SQL Editor, berurutan, semuanya aman diulang: `schema.sql` → `learning.sql` → `privasi_v5.sql` → `tinjau.sql` → (`admin_ai.sql`, `places.sql`, `admin_ai_chat.sql` dari repo admin) → `sumber.sql`. Tanpa `learning.sql`, tombol 👍/👎 hanya menampilkan "Fitur penilaian belum aktif di server."
+3. Uji nyata 👍/👎: login, kirim chat, tekan 👍, lalu `select * from training_stats;`.
+
+## Cara meninjau penilaian (setelah tinjau.sql)
+```sql
+select * from training_stats;                         -- ringkasan per mode
+select * from training_review order by perlu_dicek;   -- 👍 menunggu (perlu_dicek NULL = tampak bersih)
+select training_approve(array['<id>']::uuid[]);       -- setujui (Worker memakainya sebagai few-shot, cache maks 10 mnt)
+select training_reject(array['<id>']::uuid[]);        -- tolak
+select training_approve_clean(20);                    -- setujui sampai 20 yang tanpa tanda (lihat isinya dulu)
+select * from training_alasan;                        -- alasan 👎 terbanyak: ngarang / salah / kurang
+select * from training_review_down;                   -- 👎 + pertanyaan + jawaban
+```
+Detail di `docs/PEMBELAJARAN.md`. Jalur few-shot Worker ada di `worker/worker.js` (cari `training_logs`).
+
+## Tahap berikutnya (usulan; pemilik sudah memilih nomor 1 dan itu sudah dikerjakan sebagai 13a-13b)
+Urut kegunaan. Tanyakan pemilik mau yang mana; kerjakan satu per satu.
+2. **Riwayat di akun**: sekarang hanya 20 chat terakhir (`auth.js` `cloud.list`, limit 100 pesan per chat). Tambah pencarian riwayat, ganti nama chat, sematkan chat.
+3. **Bagikan jawaban lewat tautan publik**: sekarang hanya salin / Web Share. Perlu tabel Supabase kecil + RLS yang hati-hati (jangan bocorkan id pengguna).
+4. **Kualitas sumber**: sebagian sudah: pertanyaan berisi "gowithdme" dikunci ke domain resmi (`worker/search.js`) dan Deep Research membuang sumber tanpa kata kunci topik (`worker/research.js`). Penyaring tanggal sudah di kode (tahap 19).
+5. **Deep Research membaca halaman penuh**: SUDAH di kode (lihat tabel status); tinggal deploy, pasang `BROWSER_LOG_SECRET`, dan uji di produksi.
+6. **Slide jadi .pptx** (sekarang PDF/HTML, disusun di perangkat lewat `thread.js` `openDeck`).
+7. **Tahap 12, sisa uji oleh pemilik**: Simpan PDF, lampiran PDF, tab Video, kartu sumber dari History, banner izin catat obrolan (tutup dulu dengan Tidak/Boleh; banner menutupi kolom chat sampai dijawab).
+8. **Perapian repo**: `*.zip` sudah di `.gitignore`. Sisa lama (`dea-patch-stream/`, `*.bak-chatlog`, `apply-chatlog.mjs`) dihapus lewat `git rm` (lihat langkah di sesi 1 Des). Hapus Project Pages lama `dea-statis` setelah yakin.
+9. (Perlu repo admin) Tampilan tinjau 👍/👎 di panel admin; sekarang tinjauan lewat SQL Editor.
+
+## Hal yang diketahui
+- Sumber pencarian kadang tidak nyambung atau datanya beda tanggal.
+- Nomor [n] ditulis model, bisa tidak muncul.
+- Lampiran hanya dibaca pada pesan itu.
+- Penilaian 👍/👎 gagal bila jawaban belum tersimpan di akun (chat tamu, atau chat dibuat sebelum login): toast menjelaskannya. Tamu tidak bisa menilai.
+- `scrub_pii` (privasi_v5) menyamarkan email/telepon/angka panjang/tautan/@akun; `rate_message` versi privasi_v5 tidak menyimpan obrolan berisi sinyal usia <18 atau krisis. Penilaian yang belum disetujui dihapus otomatis setelah 90 hari.
+- Sisa lama (`dea-patch-stream/`, `*.bak-chatlog`, `apply-chatlog.mjs`) sudah dihapus bila langkah perapian 1 Des dijalankan; jika masih ada, jangan dijalankan.
+- Logo kredit adalah gambar ulang, bukan file resmi.
+
+## Aturan
+- Jangan ubah personality Dea, routing domain, atau logika Supabase/js/app.js tanpa alasan kuat (perubahan kecil seperti `data-mid` boleh bila dijelaskan).
+- Kirim hanya file yang berubah dalam ZIP, plus langkah untuk Codespace.
+- Jangan menaruh kunci API/service key di repo. Kunci "publishable" Supabase di `auth.js` memang publik; keamanan ada di RLS.
+- Push: `git pull ; unzip -o <zip> ; git add <file> ; git commit -m "..." ; git pull --rebase ; git push`
+- Bila dua ZIP mengubah berkas yang sama (mis. index.html, style.css), pasang berurutan; ZIP yang lebih baru memuat versi terbaru berkas itu.
+- Sebelum mengirim: `node --check` untuk semua JS yang diubah, uji tampilan lebar HP (360px) bila menyentuh UI, dan uji SQL di Postgres lokal bila tersedia. Jangan klaim "sudah jalan di produksi" tanpa pemilik mengonfirmasi.
+- Bahasa: Indonesia, santai tapi jelas; pemilik dipanggil "Kak". Penjelasan singkat, langkah yang bisa diikuti dari HP.
+
+## Cara mulai sesi baru
+Kirim ZIP repo terbaru (`dea-statis-main.zip`) + file ini, lalu tulis: "lanjutkan Dea AI, kerjakan nomor 2 (riwayat di akun)" atau nomor lain dari daftar di atas. Bila perlu menyambung Supabase, pemilik sudah mengizinkan; tanpa konektor, tulis SQL dan minta pemilik menjalankannya di SQL Editor.
+
+## Logo (3 Des 2026)
+Logo B dipasang (favicon, ikon iOS, OG, sidebar, halaman statis). Belum diputuskan: nama 'Dea' di sidebar serif atau Poppins. Belum dicek merek.
