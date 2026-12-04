@@ -3,6 +3,8 @@
      plan({ mode, history, hasAtt, hasMedia, today }) -> { text, effort, thinking, temp, mood, intent, crisis }
    `text` ditempel ke system prompt SETELAH persona/data, jadi persona dan data resmi tidak berubah. */
 
+import { domainPlan } from './domain.js';
+
 export function fold(v) {
   let t = String(v == null ? '' : v).toLowerCase();
   try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
@@ -281,6 +283,8 @@ export function plan(opt) {
   if (minor) safety.push(MINOR_HINT);
   if (lonely) safety.push(LONELY_HINT);
   if (serious) safety.push(SERIOUS_HINT);
+  const dom = ngobrol && !m.crisis ? domainPlan(history) : { domain: null, hint: '', temp: null, freshNet: false };
+  if (dom.hint) parts.push('PEDOMAN DOMAIN (untuk giliran ini; persona dan catatan keamanan tetap menang):\n' + dom.hint);
   if (turn.length) parts.push('PETUNJUK UNTUK GILIRAN INI (hasil membaca pesan terbaru; abaikan bila ternyata keliru):\n- ' + turn.join('\n- '));
 
   if (safety.length) parts.push('CATATAN KEAMANAN GILIRAN INI (wajib diikuti, tapi jangan disebut ke pengguna; persona dan aturan lama tetap menang):\n- ' + safety.join('\n- '));
@@ -291,11 +295,12 @@ export function plan(opt) {
   if (opt.hasMedia) temp = Math.min(temp, 0.3);
   if (m.crisis) temp = Math.min(temp, 0.5);
   if (minor || serious) temp = Math.min(temp, 0.6);
+  if (dom.temp != null) temp = Math.min(temp, dom.temp);
 
   return {
     text: parts.join('\n\n'),
     effort: complex ? 'medium' : 'low',
     thinking: complex ? 1024 : 0,
-    temp, mood: m.mood, intensity: m.intensity, intent, crisis: m.crisis, complex, romance: rl, minor, lonely, serious
+    temp, mood: m.mood, intensity: m.intensity, intent, crisis: m.crisis, complex, romance: rl, minor, lonely, serious, domain: dom.domain, freshNet: dom.freshNet
   };
 }

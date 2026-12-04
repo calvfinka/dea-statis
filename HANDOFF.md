@@ -102,3 +102,7 @@ Catatan CSP: bila ada layanan luar baru (CDN, API, font), tambahkan hostnya di `
 
 Pasang: `git pull ; unzip -o dea-tahap-a.zip ; git add -A ; git commit -m "tahap A" ; git pull --rebase ; git push`.
 Bila memakai Pages Build command `sh build.sh`, tidak ada yang perlu diubah.
+
+## Tahap B1 (4 Des 2026): pedoman per domain
+`worker/domain.js` (baru, murni, tanpa panggilan model): deteksi domain sains/teknologi/medis/politik/hiburan dari pesan terakhir (pesan lanjutan pendek ikut domain sebelumnya). `mind.js` `plan()` menempelkan blok "PEDOMAN DOMAIN", menurunkan suhu (medis/politik 0.35, sains 0.4, teknologi 0.45; hiburan tetap), dan mengembalikan `domain` + `freshNet`. `worker.js` `needsInternet` mencari di internet bila `mind.freshNet` (politik kecuali pertanyaan konsep; teknologi/hiburan bila ada petunjuk waktu). Hanya mode ngobrol, dilewati saat krisis. Tes: `node --test tests/domain.test.mjs` (171 tes lulus di sandbox). BELUM di-deploy/diuji di produksi. Berikutnya (B2): set uji kualitas per domain, lalu few-shot 👍 difilter per domain.
+Pasang: `git pull ; unzip -o dea-tahap-b1.zip ; git add -A ; git commit -m "tahap B1 domain" ; git pull --rebase ; git push`.

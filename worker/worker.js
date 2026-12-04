@@ -130,7 +130,7 @@ function needsInternet(history, siteBlock, placeBlock, mind) {
   const retry = users.length > 1 && (COMPLAIN_RE.test(' ' + fold(last) + ' ') || (last.length < 25 && DEA_GAVEUP_RE.test(fold(prevDea ? prevDea.content : ''))));
   const q = ' ' + fold((last.length < 25 || retry) && users.length > 1 ? users[users.length - 2] + ' ' + last : last) + ' ';
   if (retry && DEA_GAVEUP_RE.test(fold(prevDea ? prevDea.content : ''))) return true; // Dea tadi bilang belum tahu: cari beneran, jangan diulang
-  if (!NET_RE.test(q) && !GENERAL_NET_RE.test(q)) return false;
+  if (!NET_RE.test(q) && !GENERAL_NET_RE.test(q) && !(mind && mind.freshNet)) return false; // freshNet: politik/teknologi/hiburan yang cepat basi (worker/domain.js)
   if (HARD_NET_RE.test(q)) return true; // dunia luar (kurs, berita, skor...): data situs tidak relevan, jadi tidak boleh memveto pencarian
   const sb = String(siteBlock || '');
   if (sb.includes('Daftar ini adalah DATA')) return false; // ada event cocok di data GWM: jawab dari sana
