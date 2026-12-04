@@ -34,6 +34,7 @@ import { browseTop, pagesContext, browseEnabled } from './browse.js';
 import { loadMemory, memoryLayer, bearer as memBearer } from './memory.js';
 import { logUsage, purgeUsage, purgeTraining, topicOf, deviceOf, estTokens } from './usage.js';
 import { wrapChatLog } from './chatlog.js';
+import { handleDeepSeek } from './deepseek.js';
 
 /* Kelas Durable Object penghitung jatah; harus diekspor dari berkas utama (lihat [[durable_objects]] di wrangler.toml). */
 export { Limiter } from './guard.js';
@@ -963,6 +964,10 @@ async function pingSupabase(env) {
 
 const deaCore = {
   async fetch(request, env, ctx) {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/deepseek' && request.method === 'POST') {
+          return handleDeepSeek(request, env);
+      }
     const allowed = (env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',') : DEFAULT_ORIGINS).map(s => s.trim());
     const origin = request.headers.get('Origin') || '';
     const okOrigin = allowed.includes(origin);
