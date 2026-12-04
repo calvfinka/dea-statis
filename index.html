@@ -92,11 +92,22 @@
 
   <div id="home" class="h-app h-min">
     <header class="h-top">
+      <button type="button" class="h-ico" id="h-open-hist" aria-label="Riwayat obrolan" aria-controls="h-drawer" aria-expanded="false"><svg class="lu"><use href="#l-history"/></svg></button>
       <div class="h-top-r">
         <button type="button" class="h-ico" id="theme-home" aria-label="Mode gelap"><svg class="lu i-m"><use href="#l-moon"/></svg><svg class="lu i-s"><use href="#l-sun"/></svg></button>
         <span class="h-pill h-login"><button type="button" data-auth>Masuk</button></span>
       </div>
     </header>
+
+    <aside class="h-drawer" id="h-drawer" aria-label="Riwayat obrolan">
+      <div class="hd-top">
+        <strong>Riwayat</strong>
+        <button type="button" class="h-ico" id="h-close-hist" aria-label="Tutup riwayat"><svg class="lu"><use href="#l-x"/></svg></button>
+      </div>
+      <div class="history" id="h-history"></div>
+      <p class="gwd-side"><a class="gwd-credit" href="https://gowithdme.com" target="_blank" rel="noopener" aria-label="GoWithDME">Bagian dari <svg class="gwd-mark" aria-hidden="true"><use href="#l-gwd"/></svg><b>GoWith<i>DME</i></b></a></p>
+    </aside>
+    <div class="hd-scrim" id="h-scrim" hidden></div>
 
     <main class="h-center" id="atas">
       <svg class="h-logo-lg" viewBox="0 0 32 32" role="img" aria-label="Dea"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path d="M18.9 10.2A7.4 7.4 0 0 1 14.5 23.6H10.5V11.5" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.6" y="6.9" width="7" height="3.8" rx="1.9" fill="#FF8A3D"/></svg>

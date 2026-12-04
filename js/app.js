@@ -423,6 +423,47 @@
     if (d < 86400000) return Math.floor(d / 3600000) + " jam";
     return new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
   }
+  function paintHistory(hist) {
+    if (!hist) return;
+    hist.innerHTML = "";
+    const shown = state.chats.filter((c) => c.msgs.length || c.cloud);
+    if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? "Belum ada riwayat. Percakapan tersimpan di akunmu." : "Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun."));
+    shown.forEach((c) => {
+      const row = el("div", "hist" + (c.id === state.activeId ? " on" : ""));
+      row.setAttribute("data-id", c.id);
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "open";
+      open.appendChild(el("span", "t", c.title));
+      open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + when(c.updated)));
+      open.addEventListener("click", () => {
+        state.activeId = c.id;
+        state.persona = c.persona;
+        state.mode = c.mode;
+        save();
+        closeRail();
+        show("chat");
+        render();
+        cloudOpen(c);
+      });
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "icon-btn";
+      del.setAttribute("aria-label", "Hapus " + c.title);
+      del.innerHTML = '<span class="i-x"></span>';
+      del.addEventListener("click", () => {
+        if (c.cloud && AUTH() && AUTH().user) AUTH().cloud.remove(c.id);
+        state.chats = state.chats.filter((x) => x.id !== c.id);
+        if (state.activeId === c.id) state.activeId = state.chats[0] ? state.chats[0].id : null;
+        save();
+        render();
+      });
+      row.appendChild(open);
+      row.appendChild(del);
+      hist.appendChild(row);
+    });
+  }
+
   function render() {
     const mode = MODES[state.mode];
     const persona = PERSONAS[state.persona];
@@ -484,44 +525,8 @@
     }
     thread.appendChild(inner);
     thread.scrollTop = thread.scrollHeight;
-    const hist = $("history");
-    hist.innerHTML = "";
-    const shown = state.chats.filter((c) => c.msgs.length || c.cloud);
-    if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? "Belum ada riwayat. Percakapan tersimpan di akunmu." : "Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun."));
-    shown.forEach((c) => {
-      const row = el("div", "hist" + (c.id === state.activeId ? " on" : ""));
-      row.setAttribute("data-id", c.id);
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "open";
-      open.appendChild(el("span", "t", c.title));
-      open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + when(c.updated)));
-      open.addEventListener("click", () => {
-        state.activeId = c.id;
-        state.persona = c.persona;
-        state.mode = c.mode;
-        save();
-        closeRail();
-        show("chat");
-        render();
-        cloudOpen(c);
-      });
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "icon-btn";
-      del.setAttribute("aria-label", "Hapus " + c.title);
-      del.innerHTML = '<span class="i-x"></span>';
-      del.addEventListener("click", () => {
-        if (c.cloud && AUTH() && AUTH().user) AUTH().cloud.remove(c.id);
-        state.chats = state.chats.filter((x) => x.id !== c.id);
-        if (state.activeId === c.id) state.activeId = state.chats[0] ? state.chats[0].id : null;
-        save();
-        render();
-      });
-      row.appendChild(open);
-      row.appendChild(del);
-      hist.appendChild(row);
-    });
+    paintHistory($("history"));
+    paintHistory($("h-history"));
     $("stop").hidden = !pending;
   }
 
@@ -569,6 +574,18 @@
   function closeRail() {
     $("rail").classList.remove("open");
     $("scrim").hidden = true;
+    closeHomeHist();
+  }
+  function openHomeHist() {
+    $("h-drawer").classList.add("open");
+    $("h-scrim").hidden = false;
+    $("h-open-hist").setAttribute("aria-expanded", "true");
+    cloudSync();
+  }
+  function closeHomeHist() {
+    $("h-drawer").classList.remove("open");
+    $("h-scrim").hidden = true;
+    $("h-open-hist").setAttribute("aria-expanded", "false");
   }
   function openVoice() {
     show("chat");
@@ -791,7 +808,11 @@
     show("chat");
     render();
   });
-  $("open-rail").addEventListener("click", () => { $("rail").classList.add("open"); $("scrim").hidden = false; });
+  $("open-rail").addEventListener("click", () => { $("rail").classList.add("open"); $("scrim").hidden = false; cloudSync(); });
+  $("h-open-hist").addEventListener("click", openHomeHist);
+  $("h-close-hist").addEventListener("click", closeHomeHist);
+  $("h-scrim").addEventListener("click", closeHomeHist);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHomeHist(); });
   $("close-rail").addEventListener("click", closeRail);
   $("scrim").addEventListener("click", closeRail);
   $("stop").addEventListener("click", () => { gen++; pending = false; liveText = ""; liveShown = false; if (window.speechSynthesis) window.speechSynthesis.cancel(); render(); });
@@ -808,9 +829,13 @@
 
   if (AUTH()) {
     AUTH().onChange((event, user) => {
-      if (user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) cloudSync();
+      if (user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) cloudSync();
       if (event === "SIGNED_OUT") cloudForget();
     });
+    // sesi bisa sudah siap sebelum pendengar ini terpasang; kembali ke tab / mode desktop (muat ulang) juga disinkronkan lagi
+    if (AUTH().user) cloudSync();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) cloudSync(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) cloudSync(); });
   }
 
   setTheme(theme());

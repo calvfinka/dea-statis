@@ -1,3 +1,8 @@
+Riwayat di halaman awal (4 Des 2026)
+- Masalah: panel Riwayat hanya ada di dalam layar chat; halaman awal tidak punya jalan ke riwayat, jadi di mode desktop Chrome (HP) yang mendarat di halaman awal tampak "kosong".
+- Perbaikan: tombol Riwayat di kiri atas halaman awal + panel geser (semua lebar layar), daftar dipakai bersama dengan panel chat (paintHistory), Esc/latar menutup.
+- Sinkron akun lebih kuat: cloudSync juga jalan bila sesi sudah siap sebelum pendengar terpasang, saat tab kembali aktif, saat pageshow dari cache, TOKEN_REFRESHED, dan setiap panel riwayat dibuka.
+
 4 Des 2026 - Tahap A: CI, tes front-end, _headers (CSP), cache-busting hash, persona satu sumber (worker/persona.js) + jati diri Dea, kenali user (js/kenal.js).
 
 Dea mode ngobrol bisa menjawab apa saja + cari internet lebih luas:
