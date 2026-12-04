@@ -11,7 +11,7 @@ export async function onRequestPost(context) {
   const body = await request.text();
   try {
     const key = await crypto.subtle.importKey('raw', hexToBytes(env.DISCORD_PUBLIC_KEY), { name: 'Ed25519' }, false, ['verify']);
-    const ok = await crypto.subtle.verify({ name: 'Ed25519' }, hexToBytes(sig), new TextEncoder().encode(ts + body), key);
+    const ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, hexToBytes(sig), new TextEncoder().encode(ts + body));
     if (!ok) return new Response('Bad signature', { status: 401 });
   } catch { return new Response('Verify error', { status: 401 }); }
   const j = JSON.parse(body);
