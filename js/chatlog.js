@@ -3,13 +3,16 @@
 (function (w) {
   "use strict";
   var K = "dea_chatlog";
+  var EN = !!(w.DeaI18n && w.DeaI18n.lang === "en");
   function get() { try { return localStorage.getItem(K); } catch (e) { return null; } }
   function sync() {
     var on = get() === "1";
     var t = document.getElementById("chatlog-toggle");
     if (t) t.checked = on;
     var s = document.getElementById("chatlog-state");
-    if (s) s.textContent = on ? "Menyala: obrolanmu dicatat." : (get() === "0" ? "Mati: obrolanmu tidak dicatat." : "Belum dipilih, jadi tidak dicatat.");
+    if (s) s.textContent = on ? (EN ? "On: your chats are logged." : "Menyala: obrolanmu dicatat.") : get() === "0"
+      ? (EN ? "Off: your chats are not logged." : "Mati: obrolanmu tidak dicatat.")
+      : (EN ? "Not chosen yet, so nothing is logged." : "Belum dipilih, jadi tidak dicatat.");
   }
   function set(v) {
     try { localStorage.setItem(K, v); } catch (e) {}
@@ -45,9 +48,12 @@
     bar.id = "chatlogBar";
     bar.className = "chatlog-bar";
     bar.setAttribute("role", "dialog");
-    bar.setAttribute("aria-label", "Pencatatan obrolan");
-    bar.innerHTML = '<p>Boleh obrolanmu dengan Dea dicatat? Pemilik Dea bisa membacanya untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat <b>personal@gowithdme.com</b>. Detail di <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privasi</a>.</p>' +
-      '<div class="cl-row"><button type="button" class="cl-no" data-v="0">Tidak</button><button type="button" class="cl-yes" data-v="1">Boleh</button></div>';
+    bar.setAttribute("aria-label", EN ? "Chat logging" : "Pencatatan obrolan");
+    bar.innerHTML = (EN
+      ? '<p>May we log your chats with Dea? Dea\'s owner can read them to improve the service. They are kept for 90 days with a rough city (not GPS, not IP). Ask for deletion any time at <b>personal@gowithdme.com</b>. Details in <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privacy</a>.</p>' +
+        '<div class="cl-row"><button type="button" class="cl-no" data-v="0">No</button><button type="button" class="cl-yes" data-v="1">Allow</button></div>'
+      : '<p>Boleh obrolanmu dengan Dea dicatat? Pemilik Dea bisa membacanya untuk memperbaiki layanan. Disimpan 90 hari bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat <b>personal@gowithdme.com</b>. Detail di <a href="https://gowithdme.com/privacy" target="_blank" rel="noopener">Privasi</a>.</p>' +
+      '<div class="cl-row"><button type="button" class="cl-no" data-v="0">Tidak</button><button type="button" class="cl-yes" data-v="1">Boleh</button></div>');
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-v]");
       if (!b) return;

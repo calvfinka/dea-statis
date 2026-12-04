@@ -5,17 +5,19 @@
   var app = $("home");
   var ta = $("demo-input");
   if (!app || !ta) return;
-  var PLACE = "Tanya apa aja ke Dea...";
+  var I = window.DeaI18n, EN = !!(I && I.lang === "en");
+  var PLACE = I ? I.t("Tanya apa aja ke Dea...") : "Tanya apa aja ke Dea...";
 
   /* ---- sapaan: tamu "Hai, aku Dea"; setelah login "Selamat <waktu>, <nama>" ---- */
   var greet = $("h-greet");
-  function waktu() { var h = new Date().getHours(); return h < 4 ? "malam" : h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"; }
+  function waktu() { var h = new Date().getHours(); if (EN) return h < 4 ? "evening" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"; return h < 4 ? "malam" : h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"; }
   function paintGreet() {
     if (!greet) return;
     var A = window.DeaAuth;
     var nm = window.DeaKenal ? window.DeaKenal.name() : "";
-    if (nm) greet.textContent = "Halo " + nm + ", mau tanya apa hari ini?";
-    else greet.textContent = A && A.user ? "Selamat " + waktu() + ", " + A.name() : "Hai, aku Dea";
+    if (nm) greet.textContent = EN ? "Hi " + nm + ", what would you like to ask today?" : "Halo " + nm + ", mau tanya apa hari ini?";
+    else if (A && A.user) greet.textContent = (EN ? "Good " : "Selamat ") + waktu() + ", " + A.name();
+    else greet.textContent = EN ? "Hi, I'm Dea" : "Hai, aku Dea";
   }
   if (window.DeaAuth && window.DeaAuth.onChange) window.DeaAuth.onChange(paintGreet);
   paintGreet();

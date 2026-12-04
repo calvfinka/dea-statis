@@ -1351,3 +1351,7 @@ html.dark .h-min .h-box { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 48px -26p
   background: transparent; color: var(--pink-ink); font: 600 15px var(--sans);
 }
 #login-akun #login-out:hover { background: color-mix(in srgb, var(--pink) 8%, transparent); }
+
+/* ================= v28: tombol ganti bahasa (UI id/en) =================
+   Hapus blok ini bila js/i18n.js dilepas. */
+.h-ico.h-lang { font: 600 13px/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .04em; }

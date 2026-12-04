@@ -24,7 +24,7 @@
     if (!ready()) { if (++tries < 40) return setTimeout(fire, 100); return; }
     if (MODES[mode]) {
       var b = document.querySelectorAll("#mode-pills button");
-      for (var i = 0; i < b.length; i++) if (b[i].textContent === MODES[mode]) { b[i].click(); break; }
+      for (var i = 0; i < b.length; i++) if (b[i].textContent === (window.DeaI18n ? window.DeaI18n.t(MODES[mode]) : MODES[mode])) { b[i].click(); break; }
     }
     if (window.DeaKenal) window.DeaKenal.lewatiSekali();
     var ta = $("demo-input");

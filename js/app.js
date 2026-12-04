@@ -13,6 +13,13 @@
   };
   const CRISIS = "Aku di sini, dan kamu nggak harus nanggung ini sendirian. Kalau pikiran menyakiti diri muncul, hubungi orang yang kamu percaya sekarang, atau layanan darurat 119 / 112. Aku teman ngobrol, bukan pengganti bantuan profesional. Mau cerita pelan-pelan, aku tetap dengerin.";
 
+  const CRISIS_EN = "I'm here, and you don't have to carry this alone. If thoughts of hurting yourself come up, contact someone you trust now, or your local emergency number (112 in many countries, 119 or 112 in Indonesia). I'm someone to talk to, not a replacement for professional help. Take your time telling me, I'm still listening.";
+  const T = (s) => (window.DeaI18n ? window.DeaI18n.t(s) : s);
+  const EN = !!(window.DeaI18n && window.DeaI18n.lang === "en");
+  // tampilan saja: id persona/mode yang dikirim ke Worker tidak berubah
+  Object.values(PERSONAS).forEach((p) => { p.label = T(p.label); p.blurb = T(p.blurb); p.sample = T(p.sample); });
+  Object.values(MODES).forEach((m) => { ["label", "title", "hint", "placeholder"].forEach((k) => { m[k] = T(m[k]); }); m.prompts = m.prompts.map(T); });
+
   const $ = (id) => document.getElementById(id);
   let state = load();
   let kenalBaru = false; // pesan ini = jawaban nama dari tamu (Dea baru kenalan)
@@ -45,7 +52,7 @@
     document.documentElement.classList.toggle("dark", next === "dark");
     localStorage.setItem("dea-theme", next);
     document.querySelectorAll("#theme-home, #theme-chat").forEach((b) => {
-      b.setAttribute("aria-label", next === "dark" ? "Mode terang" : "Mode gelap");
+      b.setAttribute("aria-label", T(next === "dark" ? "Mode terang" : "Mode gelap"));
     });
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", next === "dark" ? "#1f1e1c" : "#faf9f6");
@@ -105,7 +112,7 @@
     const text = last ? last.content : "";
     const q = text.toLowerCase();
     const kind = detect(q, mode);
-    if (kind === "crisis") return CRISIS;
+    if (kind === "crisis") return EN ? CRISIS_EN : CRISIS;
     let body = "";
     if (kind === "joke") body = pick(["Kenapa pendaki bawa jaket dua? Satu buat dingin, satu buat gaya di basecamp. Yang kedua lebih berat, anehnya.", "Deadline itu kayak sunrise di Prau: kelihatan indah dari jauh, pas deket baru sadar kamu belum siap.", "Aku tadi mau bikin jokes konser, tapi tiketnya sold out. Ya sudah, yang ini gratis."], text);
     else if (kind === "gunung") body = /checklist/.test(q) ? "Checklist naik gunung, versi yang benar-benar kepake:\n\n- Sepatu yang sudah dipakai, bukan baru\n- Jaket angin dan lapisan dalam\n- Headlamp plus baterai cadangan\n- Jas hujan, air, dan camilan asin\n- Kantong sampah, obat pribadi, powerbank\n- Cek status gunung dan surat izin kalau wajib\n\nMau aku sesuaikan buat 1 hari atau menginap?" : mountain(q);
@@ -206,13 +213,13 @@
     box.setAttribute("role", "alert");
     const offline = typeof navigator.onLine === "boolean" && !navigator.onLine;
     box.appendChild(el("p", "", offline
-      ? "Sepertinya kamu sedang offline. Cek koneksi, lalu coba lagi."
+      ? T("Sepertinya kamu sedang offline. Cek koneksi, lalu coba lagi.")
       : failure.files && failure.files.length
-        ? "Dea belum bisa memproses lampirannya. Koneksi terputus atau terlalu lama. Lampirannya ikut dikirim ulang."
-        : "Dea belum bisa menjawab. Koneksi ke server terputus atau terlalu lama."));
+        ? T("Dea belum bisa memproses lampirannya. Koneksi terputus atau terlalu lama. Lampirannya ikut dikirim ulang.")
+        : T("Dea belum bisa menjawab. Koneksi ke server terputus atau terlalu lama.")));
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = "Coba lagi";
+    b.textContent = T("Coba lagi");
     b.addEventListener("click", () => { const f = failure; if (f) send(f.text, Object.assign({}, f.opts, { retry: f })); });
     box.appendChild(b);
     return box;
@@ -418,23 +425,23 @@
   }
   function when(ts) {
     const d = Date.now() - ts;
-    if (d < 60000) return "baru saja";
-    if (d < 3600000) return Math.floor(d / 60000) + " mnt";
-    if (d < 86400000) return Math.floor(d / 3600000) + " jam";
-    return new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    if (d < 60000) return T("baru saja");
+    if (d < 3600000) return Math.floor(d / 60000) + (EN ? " min" : " mnt");
+    if (d < 86400000) return Math.floor(d / 3600000) + (EN ? " hr" : " jam");
+    return new Date(ts).toLocaleDateString(EN ? "en-GB" : "id-ID", { day: "numeric", month: "short" });
   }
   function paintHistory(hist) {
     if (!hist) return;
     hist.innerHTML = "";
     const shown = state.chats.filter((c) => c.msgs.length || c.cloud);
-    if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? "Belum ada riwayat. Percakapan tersimpan di akunmu." : "Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun."));
+    if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? T("Belum ada riwayat. Percakapan tersimpan di akunmu.") : T("Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun.")));
     shown.forEach((c) => {
       const row = el("div", "hist" + (c.id === state.activeId ? " on" : ""));
       row.setAttribute("data-id", c.id);
       const open = document.createElement("button");
       open.type = "button";
       open.className = "open";
-      open.appendChild(el("span", "t", c.title));
+      open.appendChild(el("span", "t", c.title === "Obrolan baru" ? T(c.title) : c.title));
       open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + when(c.updated)));
       open.addEventListener("click", () => {
         state.activeId = c.id;
@@ -449,7 +456,7 @@
       const del = document.createElement("button");
       del.type = "button";
       del.className = "icon-btn";
-      del.setAttribute("aria-label", "Hapus " + c.title);
+      del.setAttribute("aria-label", T("Hapus ") + c.title);
       del.innerHTML = '<span class="i-x"></span>';
       del.addEventListener("click", () => {
         if (c.cloud && AUTH() && AUTH().user) AUTH().cloud.remove(c.id);
@@ -469,8 +476,8 @@
     const persona = PERSONAS[state.persona];
     $("demo-meta").textContent = persona.label + " · " + mode.label;
     $("persona-quote").textContent = "“" + persona.sample + "”";
-    $("demo-input").placeholder = "Tanya apa aja ke Dea…";
-    $("chat-input").placeholder = "Tanya apa aja ke Dea…";
+    $("demo-input").placeholder = T("Tanya apa aja ke Dea…");
+    $("chat-input").placeholder = T("Tanya apa aja ke Dea…");
     paintPicks($("persona-picks"), false);
     paintPicks($("persona-side"), true);
     paintPills($("mode-pills"));
@@ -501,7 +508,7 @@
       const empty = el("div", "empty");
       empty.appendChild(el("h1", "", mode.title));
       empty.appendChild(el("p", "sub", mode.hint));
-      empty.appendChild(el("p", "", "Suasana " + persona.label + ". " + persona.sample));
+      empty.appendChild(el("p", "", T("Suasana ") + persona.label + ". " + persona.sample));
       mode.prompts.forEach((p) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -652,7 +659,7 @@
         chat.askName = false;
         const r = K.baca(text);
         if (r.nama) { K.simpan(r.nama); kenalBaru = true; } else if (r.tolak) K.lewati();
-      } else if (firstMsg && !K.name() && K.perluTanya(text) && !K.sebut(text)) {
+      } else if (!EN && firstMsg && !K.name() && K.perluTanya(text) && !K.sebut(text)) {
         const q = { id: uid(), role: "user", content: text.slice(0, 2000), at: Date.now() };
         chat.msgs.push(q);
         chat.title = text.replace(/\s+/g, " ").slice(0, 42);

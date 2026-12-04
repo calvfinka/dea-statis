@@ -4,10 +4,11 @@
    (jatah tamu dan user berbeda, jadi angka lama tidak boleh terlihat oleh identitas lain). */
 (function () {
   var node = null, btn = null;
+  var T = function (s) { return window.DeaI18n ? window.DeaI18n.t(s) : s; };
 
   function loggedIn() {
     var b = document.querySelector("[data-auth]");
-    return !!b && b.textContent.trim() !== "Masuk";
+    return !!b && b.textContent.trim() !== T("Masuk");
   }
   function ensure() {
     if (node) return true;
@@ -19,7 +20,7 @@
     btn = document.createElement("button");
     btn.type = "button";
     btn.className = "q-login";
-    btn.textContent = "Masuk untuk jatah lebih besar";
+    btn.textContent = T("Masuk untuk jatah lebih besar");
     btn.hidden = true;
     btn.addEventListener("click", function () {
       var b = document.querySelector("[data-auth]");
@@ -32,7 +33,9 @@
   }
   function paint(limit, left) {
     if (!ensure() || !(limit > 0) || !(left >= 0)) return;
-    node.textContent = "Sisa jatah hari ini: " + left + " dari " + limit + ". ";
+    node.textContent = window.DeaI18n && window.DeaI18n.lang === "en"
+      ? "Left today: " + left + " of " + limit + ". "
+      : "Sisa jatah hari ini: " + left + " dari " + limit + ". ";
     node.className = "q-left" + (left <= 5 ? " warn" : "");
     node.hidden = false;
     btn.hidden = !(left <= 10 && !loggedIn());

@@ -463,8 +463,9 @@
     // tombol Masuk / nama akun
     function paintButtons() {
       document.querySelectorAll("[data-auth]").forEach(function (b) {
-        b.textContent = A.user ? A.name().slice(0, 14) : "Masuk";
-        b.setAttribute("aria-label", A.user ? "Akun " + A.name() : "Masuk");
+        var T = window.DeaI18n ? window.DeaI18n.t : function (s) { return s; };
+        b.textContent = A.user ? A.name().slice(0, 14) : T("Masuk");
+        b.setAttribute("aria-label", A.user ? T("Akun ") + A.name() : T("Masuk"));
       });
     }
     A.paintButtons = paintButtons;

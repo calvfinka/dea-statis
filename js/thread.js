@@ -5,11 +5,12 @@
   var th = $("thread");
   if (!th) return;
   var KEY = "dea-pack-v1";
+  var T = function (s) { return window.DeaI18n ? window.DeaI18n.t(s) : s; };
   var ICON = function (n) { return '<svg class="lu"><use href="#l-' + n + '"/></svg>'; };
 
   function toast(msg) {
     var old = document.querySelector(".h-toast"); if (old) old.remove();
-    var t = document.createElement("div"); t.className = "h-toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    var t = document.createElement("div"); t.className = "h-toast"; t.setAttribute("role", "status"); t.textContent = T(msg);
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
   }
   function copy(text, okMsg) {
@@ -55,7 +56,7 @@
         while (i < L.length && !/^\s*```\s*$/.test(L[i])) code.push(L[i++]);
         i++;
         var w = el2("div", "md-code"), h = el2("div", "md-code-h"), lg = el2("span"), cp = el2("button", "md-copy");
-        lg.textContent = m[1] || "kode"; cp.type = "button"; cp.textContent = "Salin"; cp.setAttribute("aria-label", "Salin kode");
+        lg.textContent = m[1] || T("kode"); cp.type = "button"; cp.textContent = T("Salin"); cp.setAttribute("aria-label", T("Salin kode"));
         h.appendChild(lg); h.appendChild(cp);
         var pre = el2("pre"), cd = document.createElement("code"); cd.textContent = code.join("\n"); pre.appendChild(cd);
         w.appendChild(h); w.appendChild(pre); b.appendChild(w); continue;
@@ -201,7 +202,7 @@
     var m = document.createElement("div"); m.className = "s-menu"; m.setAttribute("role", "menu"); m.hidden = true;
     items.forEach(function (it) {
       var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem");
-      b.innerHTML = ICON(it[0]); b.appendChild(document.createTextNode(it[1]));
+      b.innerHTML = ICON(it[0]); b.appendChild(document.createTextNode(T(it[1])));
       b.addEventListener("click", function () { closeMenus(); it[2](); });
       m.appendChild(b);
     });
@@ -243,11 +244,13 @@
       x.setAttribute("aria-pressed", String(!same && x.dataset.media === type));
     });
     if (same) return;
-    var box = node("div", "t-media " + type, "Sebentar, lagi dicari...");
+    var box = node("div", "t-media " + type, T("Sebentar, lagi dicari..."));
     actions.appendChild(box);
     var q = context(actions).q;
     loadMedia(type, q).then(function (items) {
-      box.textContent = items.length ? "" : "Belum ketemu " + (type === "image" ? "gambar" : "video") + " untuk pertanyaan ini.";
+      box.textContent = items.length ? "" : window.DeaI18n && window.DeaI18n.lang === "en"
+        ? "No " + (type === "image" ? "images" : "videos") + " found for this question."
+        : "Belum ketemu " + (type === "image" ? "gambar" : "video") + " untuk pertanyaan ini.";
       items.forEach(function (it) {
         if (!/^https:/i.test(it.url) || !/^https:/i.test(it.thumb)) return;
         var a = node("a"); a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -256,7 +259,7 @@
         a.appendChild(img); if (type === "video") a.appendChild(node("span", "", it.title));
         box.appendChild(a);
       });
-    }).catch(function (e) { box.textContent = e.message || "Gagal memuat. Ketuk tab lagi untuk mencoba."; });
+    }).catch(function (e) { box.textContent = e.message || T("Gagal memuat. Ketuk tab lagi untuk mencoba."); });
   }
   function context(actions) {
     var ans = actions.previousElementSibling, bar = ans && ans.previousElementSibling, q = bar && bar.previousElementSibling;
@@ -268,7 +271,7 @@
   function buildActions() {
     var d = document.createElement("div"); d.className = "t-actions";
     var c = document.createElement("span"); c.className = "a-wrap";
-    c.innerHTML = '<button type="button" class="a-ico" aria-label="Ubah jawaban jadi…" title="Ubah jawaban jadi…">' + ICON("repeat") + '</button>';
+    c.innerHTML = '<button type="button" class="a-ico" aria-label="' + T("Ubah jawaban jadi…") + '" title="' + T("Ubah jawaban jadi…") + '">' + ICON("repeat") + '</button>';
     c.appendChild(menuOf([
       ["copy", "Teks polos (salin)", function () { copy(plain(context(d).a), "Disalin sebagai teks."); }],
       ["file", "Markdown (salin)", function () { var x = context(d); copy("# " + x.q + "\n\n" + x.a, "Disalin sebagai Markdown."); }],
@@ -276,15 +279,15 @@
     ]));
     c.firstChild.addEventListener("click", function () { toggleMenu(c.lastChild); });
     var e = document.createElement("span"); e.className = "a-wrap";
-    e.innerHTML = '<button type="button" class="a-ico" aria-label="Ekspor" title="Ekspor">' + ICON("download") + '</button>';
+    e.innerHTML = '<button type="button" class="a-ico" aria-label="' + T("Ekspor") + '" title="' + T("Ekspor") + '">' + ICON("download") + '</button>';
     e.appendChild(menuOf([
       ["file", "Unduh .txt", function () { var x = context(d); save("dea-jawaban.txt", x.q + "\n\n" + plain(x.a) + "\n", "text/plain"); }],
       ["file", "Unduh .md", function () { var x = context(d); save("dea-jawaban.md", "# " + x.q + "\n\n" + x.a + "\n", "text/markdown"); }]
     ]));
     e.firstChild.addEventListener("click", function () { toggleMenu(e.lastChild); });
-    var cp = document.createElement("button"); cp.type = "button"; cp.className = "a-ico"; cp.setAttribute("aria-label", "Salin jawaban"); cp.innerHTML = ICON("copy");
+    var cp = document.createElement("button"); cp.type = "button"; cp.className = "a-ico"; cp.setAttribute("aria-label", T("Salin jawaban")); cp.innerHTML = ICON("copy");
     cp.addEventListener("click", function () { copy(plain(context(d).a), "Jawaban disalin."); });
-    var sh = document.createElement("button"); sh.type = "button"; sh.className = "a-ico"; sh.setAttribute("aria-label", "Bagikan jawaban"); sh.innerHTML = ICON("share");
+    var sh = document.createElement("button"); sh.type = "button"; sh.className = "a-ico"; sh.setAttribute("aria-label", T("Bagikan jawaban")); sh.innerHTML = ICON("share");
     sh.addEventListener("click", function () { var x = context(d); shareText(x.q + "\n\n" + plain(x.a)); });
     var up = rateBtn("Jawaban membantu", "thumbs-up"), dn = rateBtn("Jawaban kurang tepat", "thumbs-down");
     up.dataset.rate = "1"; dn.dataset.rate = "-1";
@@ -298,7 +301,7 @@
     ]));
     dn.addEventListener("click", function () { rate(d, -1, null, dw.lastChild); });
     var media = [["image", "Cari gambar"], ["video", "Cari video"]].map(function (m) {
-      var x = rateBtn(m[1], m[0]); x.dataset.media = m[0]; x.title = m[1];
+      var x = rateBtn(m[1], m[0]); x.dataset.media = m[0]; x.title = T(m[1]);
       x.addEventListener("click", function () { showMedia(d, m[0]); });
       return x;
     });
@@ -314,7 +317,7 @@
     try { var o = rated(), k = Object.keys(o); if (k.length > 300) delete o[k[0]]; o[mid] = v; localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {}
   }
   function rateBtn(label, icon) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "a-ico"; b.setAttribute("aria-label", label);
+    var b = document.createElement("button"); b.type = "button"; b.className = "a-ico"; b.setAttribute("aria-label", T(label));
     b.setAttribute("aria-pressed", "false"); b.innerHTML = ICON(icon);
     return b;
   }
@@ -355,14 +358,15 @@
     obs.disconnect();
     try {
       var inner = th.querySelector(".thread-inner"); if (!inner) return;
-      var cur = chat(); $("s-title").textContent = (inner.querySelector(".msg") && cur && cur.title) || "Dea";
+      var cur = chat(); $("s-title").textContent = (inner.querySelector(".msg") && cur && (cur.title === "Obrolan baru" ? T(cur.title) : cur.title)) || "Dea";
       inner.querySelectorAll(".msg:not(.user) .bubble").forEach(rich);
       // "[Lampiran: a.jpg]" di judul diganti label kecil (digambar CSS, jadi tidak ikut tersalin atau dicari)
       inner.querySelectorAll(".msg.user .bubble").forEach(function (b) {
         var m = /\n?\[Lampiran: ([^\]]+)\]\s*$/.exec(b.textContent);
         if (!m) return;
         var names = m[1].split(", ");
-        b.dataset.att = names.length > 1 ? names.length + " lampiran" : /\.(jpe?g|png|webp|gif|heic)$/i.test(names[0]) ? "1 foto" : "1 file";
+        var en = window.DeaI18n && window.DeaI18n.lang === "en";
+        b.dataset.att = names.length > 1 ? names.length + (en ? " attachments" : " lampiran") : /\.(jpe?g|png|webp|gif|heic)$/i.test(names[0]) ? (en ? "1 photo" : "1 foto") : "1 file";
         b.textContent = b.textContent.slice(0, m.index);
       });
       // judul panjang: tampil 2 baris, ketuk untuk membuka (teks dibungkus span; textContent tetap sama)
@@ -389,7 +393,7 @@
         }
         if (list.length) n = list.length;
         bar.hidden = !list.length;
-        bar.querySelector(".t-src span").textContent = n + " sumber";
+        bar.querySelector(".t-src span").textContent = n + (window.DeaI18n && window.DeaI18n.lang === "en" ? (n === 1 ? " source" : " sources") : " sumber");
         if (isAns && !ans.classList.contains("live")) {
           var nx = ans.nextElementSibling;
           if (!nx || !nx.classList.contains("t-actions")) { nx = buildActions(); ans.after(nx); }
@@ -483,13 +487,14 @@
   $("s-new").addEventListener("click", function () { $("new-chat").click(); });
   $("s-more").addEventListener("click", function () {
     var who = document.querySelector("#studio .s-login [data-auth]").textContent.trim();
-    $("s-acc").textContent = !who || who === "Masuk" ? "Masuk" : "Akun: " + who;
+    $("s-acc").textContent = !who || who === T("Masuk") ? T("Masuk") : T("Akun: ") + who;
     var open = toggleMenu($("s-menu")); $("s-more").setAttribute("aria-expanded", String(open));
   });
   $("s-menu").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]"); if (!b) return;
     closeMenus();
     var act = b.getAttribute("data-act");
+    if (act === "lang") { if (window.DeaI18n) window.DeaI18n.set(window.DeaI18n.other); return; }
     var proxy = { slide: "#s-slide", share: "#s-share", theme: "#theme-chat", account: "#studio .s-login [data-auth]" }[act];
     if (proxy) { document.querySelector(proxy).click(); return; }
     if (act === "download") {
@@ -497,7 +502,7 @@
       save("dea-thread.md", "# " + ((c && c.title) || "Obrolan Dea") + "\n\n" + threadText(true), "text/markdown");
     } else if (act === "delete") {
       if (!chat()) { toast("Tidak ada thread yang dihapus."); return; }
-      if (!window.confirm("Hapus thread ini? Tidak bisa dibatalkan.")) return;
+      if (!window.confirm(T("Hapus thread ini? Tidak bisa dibatalkan."))) return;
       var del = document.querySelector("#history .hist.on .icon-btn");
       if (del) del.click();
       var home = document.querySelector("[data-open-home]"); if (home) home.click();
