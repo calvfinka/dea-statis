@@ -1,7 +1,7 @@
 // functions/test-gemini.js — buka https://dea-web.pages.dev/test-gemini
 // Tes: env, Gemini (tiap model), Supabase (baca, tulis, hapus). Key tidak pernah ditampilkan.
 
-const MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 
 export async function onRequestGet(context) {
   const { env } = context;

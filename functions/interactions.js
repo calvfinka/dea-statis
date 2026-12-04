@@ -2,7 +2,7 @@
 // Env: GEMINI_API_KEY, DISCORD_PUBLIC_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (atau SUPABASE_ANON_KEY)
 // Opsional: GEMINI_MODEL (paksa 1 model)
 
-const MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 
 const PERSONA =
   'Kamu adalah Dea, AI assistant komunitas GoWithDME. Gaya: friendly, gaul, bahasa Indonesia santai, ' +
@@ -91,7 +91,7 @@ async function askGemini(env, history, question) {
   let lastErr = '';
 
   for (const model of models) {
-    const generationConfig = { maxOutputTokens: 400, temperature: 0.9 };
+    const generationConfig = { maxOutputTokens: 600, temperature: 0.9 };
     if (model.startsWith('gemini-2.5')) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
