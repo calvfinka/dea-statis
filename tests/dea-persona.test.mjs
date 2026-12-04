@@ -5,9 +5,10 @@ import { plan } from "../worker/mind.js";
 
 const h = (...t) => t.map((x) => ({ role: "user", content: x }));
 const worker = readFileSync(new URL("../worker/worker.js", import.meta.url), "utf8");
+const persona = readFileSync(new URL("../worker/persona.js", import.meta.url), "utf8");
 
 test("persona: tidak ada lagi perintah balas genit; ada aturan tolak godaan, anti yes-man, empati", () => {
-  const blok = worker.slice(worker.indexOf("const NGOBROL_PERSONA"), worker.indexOf("const EMPATHY_LAYER"));
+  const blok = persona; // persona sekarang satu sumber di worker/persona.js
   assert.ok(!/balas genit ringan|"beb" boleh lebih sering|main mata/i.test(blok));
   for (const k of ["GODAAN", "NGEGAS & DEBAT", "EMPATI", "MEMORI", "Jangan yes-man", "nutup obrolan"]) assert.ok(blok.includes(k), k);
   assert.ok(!/GENIT: pengguna yang mulai/.test(worker));

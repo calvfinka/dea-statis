@@ -1,3 +1,5 @@
+4 Des 2026 - Tahap A: CI, tes front-end, _headers (CSP), cache-busting hash, persona satu sumber (worker/persona.js) + jati diri Dea, kenali user (js/kenal.js).
+
 Dea mode ngobrol bisa menjawab apa saja + cari internet lebih luas:
    - worker/worker.js: bagian baru "PENGETAHUAN UMUM" di persona; larangan mengarang hanya untuk data GoWithDME (harga tiket, jadwal, alamat, cafe, fakta situs)
    - needsInternet: tambah pemicu umum (jabatan/tokoh, juara, rilis, "hari ini/sekarang/2026", dll.) dan pemicu protes ("kok gak tau sih", "cari dong") atau saat Dea tadi bilang "belum dimuat/belum nemu": pertanyaan sebelumnya dicari ulang

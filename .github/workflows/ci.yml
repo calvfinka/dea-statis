@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tes:
+    name: Sintaks, tes Node, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cek sintaks JS
+        run: |
+          for f in js/*.js worker/*.js scripts/*.mjs tests/*.mjs; do node --check "$f" || exit 1; done
+      - name: Persona satu sumber (system-prompt.txt harus hasil sinkron)
+        run: |
+          node scripts/sync-persona.mjs
+          git diff --exit-code prompt/system-prompt.txt
+      - name: Tes Node
+        run: node --test tests/*.test.mjs worker/*.test.mjs
+      - name: Build situs
+        run: sh build.sh
+
+  front:
+    name: Tes front-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang Playwright (hanya di folder tests/)
+        working-directory: tests
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Smoke test
+        working-directory: tests
+        env:
+          CI: "1"
+        run: node --test front.e2e.mjs

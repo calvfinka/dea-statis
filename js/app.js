@@ -15,6 +15,7 @@
 
   const $ = (id) => document.getElementById(id);
   let state = load();
+  let kenalBaru = false; // pesan ini = jawaban nama dari tamu (Dea baru kenalan)
   let pending = false;
   let liveText = ""; // teks jawaban yang sedang mengalir dari Worker (kosong = belum ada / tidak streaming)
   let liveShown = false;
@@ -142,6 +143,8 @@
           attachments: files && files.length ? files : undefined,
           web: !($("h-web") && $("h-web").getAttribute("aria-pressed") === "false"),
           user_id: userId(),
+          nama: window.DeaKenal && window.DeaKenal.name() ? window.DeaKenal.name() : undefined, // hanya nama panggilan
+          kenal_baru: kenalBaru || undefined,
         }, window.DeaChatLog ? window.DeaChatLog.fields(state.activeId, state.persona) : {})),
         signal: ctrl.signal,
       });
@@ -623,6 +626,35 @@
     failure = null;
     const files = retry ? retry.files || [] : window.DeaAttach ? window.DeaAttach.take() : [];
     const note = files.length ? "\n[Lampiran: " + files.map((f) => f.name.replace(/[\[\]]/g, "")).join(", ") + "]" : "";
+    /* Kenalan (js/kenal.js): login memakai nama akun; tamu ditanya SEKALI di pesan pertama (tanpa memanggil Worker, jadi jatah tidak terpotong). */
+    const K = window.DeaKenal;
+    const firstMsg = !chat.msgs.length;
+    kenalBaru = false;
+    if (K && !retry && !files.length) {
+      if (chat.askName) {
+        chat.askName = false;
+        const r = K.baca(text);
+        if (r.nama) { K.simpan(r.nama); kenalBaru = true; } else if (r.tolak) K.lewati();
+      } else if (firstMsg && !K.name() && K.perluTanya(text) && !K.sebut(text)) {
+        const q = { id: uid(), role: "user", content: text.slice(0, 2000), at: Date.now() };
+        chat.msgs.push(q);
+        chat.title = text.replace(/\s+/g, " ").slice(0, 42);
+        cloudSave(chat, q);
+        const ask = { id: uid(), role: "dea", content: K.TANYA, at: Date.now() };
+        chat.msgs.push(ask);
+        chat.askName = true;
+        K.lewati(); // sudah ditanya sekali: tidak ditanya lagi di obrolan lain sampai dijawab (atau 30 hari)
+        chat.updated = Date.now();
+        $("demo-input").value = "";
+        $("chat-input").value = "";
+        save();
+        render();
+        return;
+      } else if (!K.name()) {
+        const n = K.sebut(text);
+        if (n) K.simpan(n);
+      }
+    }
     let userMsg;
     if (retry) {
       // coba lagi: pesan yang sama dipakai ulang, tidak dibuat dobel di riwayat
@@ -632,8 +664,10 @@
       userMsg = { id: uid(), role: "user", content: text.slice(0, 2000 - note.length) + note, at: Date.now() };
       chat.msgs.push(userMsg);
       if (chat.title === "Obrolan baru") chat.title = text.replace(/\s+/g, " ").slice(0, 42);
+      if (kenalBaru) userMsg.kenalBaru = true;
       cloudSave(chat, userMsg);
     }
+    if (retry && userMsg.kenalBaru) kenalBaru = true;
     chat.updated = Date.now();
     if (!retry) {
       $("demo-input").value = "";
@@ -643,7 +677,8 @@
     const token = ++gen;
     save();
     render();
-    const history = chat.msgs.slice(-8);
+    // setelah kenalan: kirim pertanyaan pertamanya saja (bukan tanya-jawab nama), nama lewat field `nama` + `kenal_baru`
+    const history = kenalBaru && chat.msgs.length >= 3 ? chat.msgs.slice(0, 1) : chat.msgs.slice(-8);
     let answer = "";
     let src = [];
     const web = !($("h-web") && $("h-web").getAttribute("aria-pressed") === "false");

@@ -13,7 +13,9 @@
   function paintGreet() {
     if (!greet) return;
     var A = window.DeaAuth;
-    greet.textContent = A && A.user ? "Selamat " + waktu() + ", " + A.name() : "Hai, aku Dea";
+    var nm = window.DeaKenal ? window.DeaKenal.name() : "";
+    if (nm) greet.textContent = "Halo " + nm + ", mau tanya apa hari ini?";
+    else greet.textContent = A && A.user ? "Selamat " + waktu() + ", " + A.name() : "Hai, aku Dea";
   }
   if (window.DeaAuth && window.DeaAuth.onChange) window.DeaAuth.onChange(paintGreet);
   paintGreet();

@@ -6,7 +6,7 @@ Dea AI (ai.gowithdme.com) bergaya Felo.ai. Branding pink #EC4899 + ungu, Plus Ja
 ## Stack dan deploy
 Lihat README.md. Ringkas: repo calvfinka/dea-statis (main); `git push` otomatis deploy Pages `dea-web` (index.html, css/, js/, assets/) dan Worker `dme-ai` (worker/). Login, riwayat, dan data belajar di Supabase (proyek sama dengan gowithdme.com). Tidak ada build/npm untuk situs.
 
-Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`. Versi saat ini: style.css v16, app.js v13, auth.js v10, thread.js v14, home.js v12 (lihat berkas untuk angka pasti).
+Cache-busting OTOMATIS: `build.sh` mengganti `?v=...` di semua HTML dengan hash isi berkas, jadi tidak perlu lagi menaikkan angka manual (angka di `index.html` hanya dipakai saat dibuka tanpa build).
 
 ## Status
 | Tahap | Isi | Status |
@@ -87,3 +87,18 @@ Kirim ZIP repo terbaru (`dea-statis-main.zip`) + file ini, lalu tulis: "lanjutka
 
 ## Logo (3 Des 2026)
 Logo B dipasang (favicon, ikon iOS, OG, sidebar, halaman statis). Belum diputuskan: nama 'Dea' di sidebar serif atau Poppins. Belum dicek merek.
+
+## Tahap A (4 Des 2026): CI, tes front-end, header keamanan, cache-busting, jati diri, kenali user
+| Bagian | Isi | Status |
+|---|---|---|
+| CI | `.github/workflows/ci.yml`: `node --check`, sinkron persona, `node --test tests/*.test.mjs worker/*.test.mjs`, `sh build.sh`; job terpisah untuk tes front-end | di kode; berjalan setelah di-push |
+| Tes front-end | `tests/front.e2e.mjs` (Playwright, 360px, Worker dan Supabase TIRUAN, CSP asli dari `_headers`). `tests/package.json` memisahkan dependency agar Cloudflare Pages tidak menjalankan npm saat build | lulus 7/7 di sandbox |
+| Header keamanan | `_headers` (CSP tanpa skrip inline, nosniff, referrer, frame-ancestors none). Skrip inline dipindah ke `js/boot.js` | di kode; BELUM dicek di produksi (lihat catatan CSP) |
+| Cache-busting | `build.sh` (hash 8 huruf per berkas) | di kode, diuji |
+| Jati diri | `worker/persona.js` = SATU SUMBER persona. `prompt/system-prompt.txt` dibuat ulang lewat `node scripts/sync-persona.mjs` (CI gagal bila beda). Jawaban baku: "Gue Dea, AI-nya GoWithDME." Persona DME (mode lain) ikut memuat fakta jati diri | di kode; BELUM di-deploy |
+| Kenali user | `js/kenal.js`: login = nama dari nickname/full_name akun (BUKAN dari email); tamu ditanya sekali di pesan pertama, disimpan di localStorage `dea-nama`; Worker menerima `nama` + `kenal_baru`, dibersihkan lagi di `persona.js` (`cleanNama`, `kenalLayer`). Tidak ada nomor HP/email yang dikirim. Pesan krisis tidak disela pertanyaan nama | di kode; BELUM di-deploy |
+
+Catatan CSP: bila ada layanan luar baru (CDN, API, font), tambahkan hostnya di `_headers`, kalau tidak browser memblokirnya. Cek setelah deploy: buka situs, Console harus bersih dari "Refused to ...". Bila ada yang rusak, hapus sementara baris `Content-Security-Policy` di `_headers` lalu push.
+
+Pasang: `git pull ; unzip -o dea-tahap-a.zip ; git add -A ; git commit -m "tahap A" ; git pull --rebase ; git push`.
+Bila memakai Pages Build command `sh build.sh`, tidak ada yang perlu diubah.

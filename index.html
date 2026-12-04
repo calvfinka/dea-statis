@@ -32,26 +32,11 @@
     {"@type":"WebApplication","@id":"https://ai.gowithdme.com/#app","name":"Dea AI","url":"https://ai.gowithdme.com/","description":"Dea, teman AI dari GoWithDME untuk ngobrol, curhat, dan membantu merencanakan naik gunung, konser, atau trip.","applicationCategory":"TravelApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"id","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"creator":{"@id":"https://gowithdme.com/#org"},"isPartOf":{"@id":"https://ai.gowithdme.com/#situs"}}
   ]}
   </script>
-  <script>
-    /* Tautan dengan ?q= (dari search.gowithdme.com) berisi pertanyaan seseorang: jangan diindeks. */
-    if (/[?&]q=/.test(location.search)) {
-      var m = document.querySelector('meta[name="robots"]');
-      if (m) m.setAttribute("content", "noindex, follow");
-    }
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=23" />
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem("dea-theme");
-        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    })();
-  </script>
+  <script src="/js/boot.js?v=1"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -325,6 +310,7 @@
   </div>
   <script src="js/auth.js?v=12"></script>
   <script src="js/chatlog.js?v=11"></script>
+  <script src="js/kenal.js?v=1"></script>
   <script src="js/attach.js?v=10"></script>
   <script src="js/quota.js?v=11"></script>
   <script src="js/app.js?v=17"></script>

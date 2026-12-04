@@ -26,6 +26,7 @@
       var b = document.querySelectorAll("#mode-pills button");
       for (var i = 0; i < b.length; i++) if (b[i].textContent === MODES[mode]) { b[i].click(); break; }
     }
+    if (window.DeaKenal) window.DeaKenal.lewatiSekali();
     var ta = $("demo-input");
     ta.value = q;
     ta.dispatchEvent(new Event("input", { bubbles: true }));

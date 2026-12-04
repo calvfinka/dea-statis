@@ -13,7 +13,7 @@ Asisten Dea di **https://ai.gowithdme.com**: chat, jawaban bersumber, Deep Resea
 
 Build command `dea-web`: `sh build.sh` (output directory `dist`). Skrip `build.sh` di repo menyalin `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `css/*.css`, `js/*.js`, `assets/`, `fitur/`, `tanya-jawab/`. Berkas baru di root atau folder baru harus ditambahkan ke `build.sh`, kalau tidak tidak ikut ter-deploy.
 
-GitHub Pages sudah dimatikan. DNS: CNAME `ai` -> `dea-web.pages.dev`. Setiap mengubah CSS/JS, naikkan `?v=N` di `index.html`.
+GitHub Pages sudah dimatikan. DNS: CNAME `ai` -> `dea-web.pages.dev`. Versi berkas (`?v=`) diganti otomatis dengan hash isi oleh `build.sh`; header keamanan ada di `_headers` (disalin ke `dist/`).
 
 ## Isi repo
 
@@ -155,3 +155,9 @@ Bila chat tidak muncul di admin, cari `CHAT_LOG_FAIL` di Cloudflare > dme-ai > O
 ## Jangan dijalankan
 
 - `PATCH-worker-chat-log.md` dari repo admin: cara lama, sudah digantikan `worker/chatlog.js`. Bila dipasang juga, chat tercatat dua kali.
+
+## Tes dan CI
+`node --test tests/*.test.mjs worker/*.test.mjs` (tes Node) dan `cd tests && npm install && npx playwright install chromium && node --test front.e2e.mjs` (tes front-end). GitHub Actions menjalankan keduanya setiap push (`.github/workflows/ci.yml`).
+
+## Persona Dea
+Satu sumber: `worker/persona.js`. Setelah mengubahnya jalankan `node scripts/sync-persona.mjs` agar `prompt/system-prompt.txt` ikut.
