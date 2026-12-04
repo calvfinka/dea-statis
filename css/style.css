@@ -1214,3 +1214,59 @@ html.dark .h-min .h-box { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 48px -26p
 #studio .composer > [data-voice]:hover { background: var(--hs); color: var(--ht); }
 #studio .composer > .send { background: var(--hbtn); }
 #studio .composer > .send .lu { width: 18px; height: 18px; }
+
+/* =====================================================================
+   v25 — perapian akhir (sesi 5): animasi halus, kartu sumber, menu titik tiga/akun
+   Hanya CSS. Hapus blok ini sampai akhir berkas untuk kembali ke v24.
+   ===================================================================== */
+/* animasi: pesan masuk lebih lembut, kartu sumber muncul berurutan, menu mengembang dari pojok */
+@keyframes v25-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes v25-pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+#studio .thread-inner > .msg { animation: v25-in 300ms cubic-bezier(.2,.7,.2,1) both; }
+#studio .t-tabs.open .t-card { animation: v25-in 260ms cubic-bezier(.2,.7,.2,1) both; }
+#studio .t-tabs.open .t-card:nth-child(2) { animation-delay: 50ms; }
+#studio .t-tabs.open .t-card:nth-child(3) { animation-delay: 100ms; }
+#studio .t-tabs.open .t-card:nth-child(n+4) { animation-delay: 150ms; }
+.s-menu:not([hidden]) { animation: v25-pop 150ms cubic-bezier(.2,.7,.2,1) both; transform-origin: top right; }
+.a-wrap .s-menu:not([hidden]) { transform-origin: top left; }
+#studio .typing i { animation-duration: 1.1s; }
+#studio button, #studio .t-card, .s-menu button { transition: background-color .15s, border-color .15s, transform .12s; }
+#studio button:active { transform: scale(.96); }
+
+/* kartu sumber: tombol ringkas "N sumber" dan kartu yang lebih rapi */
+#studio .t-src { color: var(--ht); font-weight: 500; background: transparent; }
+#studio .t-src:hover { background: var(--hs); }
+#studio .t-src .lu { transition: transform .2s; }
+#studio .t-tabs .t-cards { gap: 10px; padding: 10px 2px 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+#studio .t-card {
+  flex: 0 0 min(210px, 66vw); gap: 10px; padding: 12px 14px; border-radius: 14px;
+  background: var(--hbox); border: 1px solid var(--hl); scroll-snap-align: start; min-height: 86px;
+}
+#studio .t-card:hover { border-color: color-mix(in srgb, var(--hm) 45%, var(--hl)); background: var(--hs); }
+#studio .t-card span { font: 500 13.5px/1.4 var(--hf); color: var(--ht); }
+#studio .t-card small { display: flex; align-items: center; gap: 6px; color: var(--hm); font-size: 11.5px; }
+/* nomor sumber jadi lencana kecil, selaras dengan penanda [1] di teks */
+#studio .msg .bubble sup.cite {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin: 0 1px;
+  border-radius: 99px; background: var(--hs); color: var(--hm); font: 600 10.5px/1 var(--hf); vertical-align: 2px;
+}
+
+/* menu titik tiga dan akun: kartu putih lembut, baris lega, tindakan hapus dipisah */
+.s-menu {
+  min-width: 220px; padding: 6px; border-radius: 16px; border: 1px solid var(--hl); background: var(--hbox);
+  box-shadow: 0 10px 32px rgba(31,29,26,.14), 0 2px 6px rgba(31,29,26,.06);
+}
+.s-menu button { gap: 12px; padding: 10px 12px; border-radius: 10px; font: 500 14.5px var(--hf); color: var(--ht); min-height: 42px; }
+.s-menu button:hover, .s-menu button:focus-visible { background: var(--hs); outline: 0; }
+.s-menu button.danger { margin-top: 6px; position: relative; color: #dc2626; }
+.s-menu button.danger::before { content: ""; position: absolute; left: 10px; right: 10px; top: -4px; height: 1px; background: var(--hl); }
+.s-menu .lu { width: 18px; height: 18px; }
+.s-login { border-radius: 99px; transition: background-color .15s; }
+.s-login:hover { background: var(--hs); }
+.h-avatar { background: color-mix(in srgb, var(--hp) 16%, var(--hs)); color: var(--hink); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  #studio .thread-inner > .msg, #studio .t-tabs.open .t-card, .s-menu:not([hidden]) { animation: none; }
+  #studio button:active { transform: none; }
+  #studio .t-src .lu { transition: none; }
+}
