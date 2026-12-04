@@ -52,7 +52,7 @@ async function halaman({ jawab = "Halo! Ini jawaban Dea.", viewport = { width: 3
   const page = await ctx.newPage();
   page.on("pageerror", (e) => masalah.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) masalah.push("console: " + m.text()); });
-  await page.goto("https://ai.gowithdme.com/", { waitUntil: "load" });
+  await page.goto("https://ai.gowithdme.com/?lang=id", { waitUntil: "load" });
   await page.waitForSelector("#demo-input");
   return { ctx, page, posts, masalah };
 }

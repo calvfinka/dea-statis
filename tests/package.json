@@ -1,0 +1,8 @@
+{
+  "name": "dea-tests",
+  "private": true,
+  "type": "module",
+  "description": "Hanya untuk tes front-end (Playwright). Dipisah dari root agar Cloudflare Pages tidak menjalankan npm install saat build situs.",
+  "scripts": { "e2e": "node --test front.e2e.mjs" },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
