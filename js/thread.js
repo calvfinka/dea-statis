@@ -28,10 +28,77 @@
   var plain = function (t) { return String(t).replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\s?\[\d{1,2}\]/g, ""); };
   var rawOf = function (b) { return b ? (b.dataset.raw != null ? b.dataset.raw : b.textContent) : ""; };
 
+  /* ---- blok (sesi 4): kode, tabel, daftar, judul. Tanpa innerHTML; teks asli tetap di dataset.raw ---- */
+  var BLOK = /(^|\n)(```|#{1,3} |\s*[-*] +\S|\s*\d{1,2}[.)] +\S|\|.+\|\s*\n\s*\|[\s:|-]+\|)/;
+  function inl(p, t) {
+    t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[\d{1,2}\])/g).forEach(function (x) {
+      if (!x) return;
+      var m = /^\*\*([^*\n]+)\*\*$/.exec(x);
+      if (m) { var st = document.createElement("strong"); st.textContent = m[1]; p.appendChild(st); return; }
+      m = /^`([^`\n]+)`$/.exec(x);
+      if (m) { var c = document.createElement("code"); c.className = "md-ic"; c.textContent = m[1]; p.appendChild(c); return; }
+      m = /^\[(\d{1,2})\]$/.exec(x);
+      if (m) { var sp = document.createElement("sup"); sp.className = "cite"; sp.textContent = m[1]; p.appendChild(sp); return; }
+      p.appendChild(document.createTextNode(x));
+    });
+  }
+  function el2(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+  function blocks(b, t) {
+    var L = t.replace(/\r/g, "").split("\n"), i = 0, para = [];
+    b.textContent = ""; b.classList.add("md");
+    function flush() { if (!para.length) return; var p = el2("p", "md-p"); inl(p, para.join("\n")); b.appendChild(p); para = []; }
+    function cells(r) { return r.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }); }
+    while (i < L.length) {
+      var ln = L[i], m;
+      if ((m = /^\s*```\s*([\w+#.-]*)/.exec(ln))) {
+        flush(); var code = []; i++;
+        while (i < L.length && !/^\s*```\s*$/.test(L[i])) code.push(L[i++]);
+        i++;
+        var w = el2("div", "md-code"), h = el2("div", "md-code-h"), lg = el2("span"), cp = el2("button", "md-copy");
+        lg.textContent = m[1] || "kode"; cp.type = "button"; cp.textContent = "Salin"; cp.setAttribute("aria-label", "Salin kode");
+        h.appendChild(lg); h.appendChild(cp);
+        var pre = el2("pre"), cd = document.createElement("code"); cd.textContent = code.join("\n"); pre.appendChild(cd);
+        w.appendChild(h); w.appendChild(pre); b.appendChild(w); continue;
+      }
+      if (/^\s*\|.+\|\s*$/.test(ln) && i + 1 < L.length && /^\s*\|[\s:|-]+\|\s*$/.test(L[i + 1])) {
+        flush(); var hd = cells(ln); i += 2;
+        var wrap = el2("div", "md-tbl"), tb = document.createElement("table"), th2 = document.createElement("thead"), tr = document.createElement("tr");
+        hd.forEach(function (c) { var e = document.createElement("th"); inl(e, c); tr.appendChild(e); });
+        th2.appendChild(tr); tb.appendChild(th2);
+        var body = document.createElement("tbody");
+        while (i < L.length && /^\s*\|.+\|\s*$/.test(L[i])) {
+          var r = document.createElement("tr");
+          cells(L[i++]).forEach(function (c) { var e = document.createElement("td"); inl(e, c); r.appendChild(e); });
+          body.appendChild(r);
+        }
+        tb.appendChild(body); wrap.appendChild(tb); b.appendChild(wrap); continue;
+      }
+      if ((m = /^(#{1,3}) +(.+)$/.exec(ln))) { flush(); var hh = el2("h" + (m[1].length + 2), "md-h"); inl(hh, m[2]); b.appendChild(hh); i++; continue; }
+      if (/^\s*([-*]|\d{1,2}[.)]) +\S/.test(ln)) {
+        flush(); var ord = /^\s*\d/.test(ln), list = el2(ord ? "ol" : "ul", "md-l");
+        while (i < L.length && /^\s*([-*]|\d{1,2}[.)]) +\S/.test(L[i]) && /^\s*\d/.test(L[i]) === ord) {
+          var li = document.createElement("li"); inl(li, L[i].replace(/^\s*([-*]|\d{1,2}[.)]) +/, "")); list.appendChild(li); i++;
+        }
+        b.appendChild(list); continue;
+      }
+      if (!ln.trim()) { flush(); i++; continue; }
+      para.push(ln); i++;
+    }
+    flush();
+  }
+  function copyCode(btn) {
+    var pre = btn.closest(".md-code").querySelector("pre"), txt = pre ? pre.textContent : "";
+    function ok() { btn.textContent = "Disalin"; setTimeout(function () { btn.textContent = "Salin"; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(ok, function () { btn.textContent = "Gagal"; }); return; }
+    try { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); ok(); } catch (e) { btn.textContent = "Gagal"; }
+  }
+  document.addEventListener("click", function (e) { var c = e.target.closest ? e.target.closest(".md-copy") : null; if (c) copyCode(c); });
+
   /* ---- format ringan: **tebal** dan [1] jadi elemen (tanpa innerHTML) ---- */
   function rich(b) {
     if (b.children.length || (b.closest && b.closest(".msg.live"))) return; // bubble yang sedang mengalir sudah diformat app.js
     var t = b.textContent; b.dataset.raw = t;
+    if (BLOK.test(t)) { blocks(b, t); return; }
     var parts = t.split(/(\*\*[^*\n]+\*\*|\[\d{1,2}\])/g);
     if (parts.length === 1) return;
     b.textContent = "";
