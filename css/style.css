@@ -1307,3 +1307,47 @@ html.dark .h-min .h-box { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 48px -26p
 #studio .md-tbl table { width: max-content; min-width: 100%; }
 #studio .md-tbl td, #studio .md-tbl th { overflow-wrap: normal; word-break: normal; min-width: 72px; }
 #studio .md-tbl td:last-child { min-width: 120px; }
+
+/* =====================================================================
+   v27 — kartu akun (sesi 6): avatar + nama/email ringkas, pengaturan dalam
+   satu kotak, "Keluar" di bawah. Hanya CSS; aktif hanya saat panel akun tampil.
+   Hapus blok ini sampai akhir berkas untuk kembali ke v26.
+   ===================================================================== */
+.login-card:has(#login-akun:not([hidden])) { padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
+.login-card:has(#login-akun:not([hidden])) .voice-top { align-items: center; gap: 12px; }
+.login-card:has(#login-akun:not([hidden])) .voice-top::before {
+  content: ""; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8.5' r='3.6'/%3E%3Cpath d='M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4'/%3E%3C/svg%3E") center / 26px no-repeat,
+    linear-gradient(135deg, var(--pink), var(--pink-ink));
+}
+.login-card:has(#login-akun:not([hidden])) .voice-top > div { flex: 1; min-width: 0; }
+.login-card:has(#login-akun:not([hidden])) #login-title {
+  font: 600 17px/1.3 var(--sans); letter-spacing: -.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.login-card:has(#login-akun:not([hidden])) #login-sub {
+  margin: 1px 0 0; font-size: 13px; line-height: 1.4; color: var(--mute);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.login-card:has(#login-akun:not([hidden])) #login-x { flex: none; width: 36px; height: 36px; border: 0; background: var(--paper-2); align-self: flex-start; }
+.login-card:has(#login-akun:not([hidden])) #login-x:hover { background: var(--line); }
+
+#login-akun:not([hidden]) { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+#login-akun .chatlog-set {
+  order: 1; margin: 0; padding: 14px 14px 12px; border: 0; border-radius: 16px; background: var(--paper-2);
+}
+#login-akun .chatlog-txt b { font-weight: 600; font-size: 15px; }
+#login-akun .chatlog-txt small { font-size: 12.5px; }
+#login-akun .chatlog-set .fine { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.55; color: var(--mute); }
+#login-akun .chatlog-row input { width: 44px; height: 26px; background: color-mix(in srgb, var(--mute) 38%, transparent); }
+#login-akun .chatlog-row input::after { top: 3px; left: 3px; width: 20px; height: 20px; }
+#login-akun .chatlog-row input:checked { background: var(--mint); }
+#login-akun .chatlog-row input:checked::after { transform: translateX(18px); }
+#login-akun .chatlog-row input:focus-visible { outline: 2px solid color-mix(in srgb, var(--pink) 60%, transparent); outline-offset: 2px; }
+
+#login-akun #login-out {
+  order: 2; width: 100%; height: 46px; border-radius: 14px; border: 1px solid var(--line);
+  background: transparent; color: var(--pink-ink); font: 600 15px var(--sans);
+}
+#login-akun #login-out:hover { background: color-mix(in srgb, var(--pink) 8%, transparent); }
