@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draf artikel blog — Admin GoWithDME</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#F7F8FA;--ink:#0D1110;--mute:#5A6662;--line:#E5E9E7;--brand:#0E5A46;--on:#fff;--warn:#E4501A}
+@media(prefers-color-scheme:dark){:root{--bg:#0D1110;--card:#151B19;--ink:#F1F5F3;--mute:#98A7A1;--line:#232C28;--brand:#34D399;--on:#05241A;--warn:#FF6A33}}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px}p{color:var(--mute);margin:4px 0 12px}a{color:var(--brand);overflow-wrap:anywhere}
+form,.row{display:flex;gap:8px;flex-wrap:wrap}label{display:block;font-weight:600;margin:10px 0 4px;width:100%}
+input[type=text],input[type=number],select,textarea{flex:1 1 160px;min-width:0;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+textarea{min-height:120px;resize:vertical}#body{min-height:320px;font:12.5px/1.5 ui-monospace,monospace}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--brand);color:var(--on);font:inherit;font-weight:700}button:disabled{opacity:.5}
+.cek{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0}.cek input{width:auto;flex:none}
+#status.w,.w{color:var(--warn)}ul{padding:0}li{list-style:none;margin:6px 0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+small{display:block;color:var(--mute)}iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:12px;background:#fff}
+</style>
+</head>
+<body>
+<h1>Draf artikel blog (Dea)</h1>
+<p>Masuk dulu di <a href="./">panel admin</a>. Dea hanya membuat draf. Baca, perbaiki, lalu simpan sebagai <b>draft</b>. Terbit tetap dari editor blog.</p>
+<form id="f">
+<label for="topik">Topik atau judul</label>
+<input type="text" id="topik" maxlength="150" required autocomplete="off" placeholder="mis. Jujur Saja: Aku Coba Semua AI Gratis">
+<label for="cerita">Cerita penulis (fakta pribadi, tidak akan diubah)</label>
+<textarea id="cerita" maxlength="6000" placeholder="Tempel ceritamu apa adanya. Fakta tentang kamu hanya diambil dari sini."></textarea>
+<label for="fakta">Kalimat wajib muncul persis (satu per baris, opsional)</label>
+<textarea id="fakta" maxlength="3000" style="min-height:70px"></textarea>
+<div class="row" style="width:100%">
+<div style="flex:1 1 140px"><label for="kategori">Kategori</label><select id="kategori"></select></div>
+<div style="flex:1 1 140px"><label for="gaya">Gaya</label><select id="gaya"><option value="curhat">Curhat santai ("aku")</option><option value="informatif">Informatif</option></select></div>
+<div style="flex:1 1 90px"><label for="kmin">Kata min</label><input type="number" id="kmin" value="1200" min="300" max="3000"></div>
+<div style="flex:1 1 90px"><label for="kmax">Kata maks</label><input type="number" id="kmax" value="1500" min="300" max="3500"></div>
+</div>
+<label class="cek"><input type="checkbox" id="riset"> Cari sumber di web (untuk fakta di luar ceritamu; hasilnya bernomor dan dicantumkan)</label>
+<button id="go" style="width:100%">Minta draf</button>
+</form>
+<p id="status" role="status"></p>
+<ul id="warn"></ul>
+<section id="hasil" hidden>
+<h2>Judul, slug, tag</h2>
+<label for="judul">Judul</label><input type="text" id="judul" maxlength="120">
+<label for="slug">Slug</label><input type="text" id="slug" maxlength="80" autocapitalize="none">
+<small id="slugcek"></small>
+<label for="tags">Tag (pisahkan koma, maks 8)</label><input type="text" id="tags">
+<label for="meta">Meta description (pilih atau tulis sendiri, maks 160)</label><select id="metapilih"></select><input type="text" id="meta" maxlength="160">
+<h2>Pratinjau</h2>
+<iframe id="pratinjau" sandbox="" title="Pratinjau artikel"></iframe>
+<h2>Isi (HTML, boleh diedit)</h2>
+<textarea id="body"></textarea><small id="kata"></small>
+<label class="cek"><input type="checkbox" id="catatanai"> Tambahkan catatan di akhir bahwa draf ini dibantu AI</label>
+<button id="simpan" style="width:100%">Simpan sebagai draft di blog</button>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script><script src="js/supa.js"></script><script src="js/draf-artikel.js"></script>
+</body>
+</html>

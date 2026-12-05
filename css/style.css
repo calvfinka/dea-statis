@@ -733,6 +733,9 @@ sup.cite {
 .att-list { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 760px; margin: 0 auto 6px; }
 .att-list[hidden] { display: none; }
 .att-chip { border: 1px solid rgba(236,72,153,.5); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.att-wait { cursor: progress; opacity: .7; }
+.att-drag::after { content: "Lepas berkas di sini (foto, PDF, teks, Word, Excel, PowerPoint, suara)"; position: fixed; inset: 12px; z-index: 9999; display: grid; place-items: center; padding: 24px; text-align: center; font-weight: 700; font-size: 16px; border: 2px dashed rgba(236,72,153,.7); border-radius: 20px; background: rgba(255,255,255,.88); color: #1f1d1a; pointer-events: none; }
+html.dark .att-drag::after { background: rgba(31,30,28,.9); color: #ece8e1; }
 #c-plus .lu { width: 18px; height: 18px; }
 #chat-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #c-plus { flex: 0 0 auto; }

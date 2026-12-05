@@ -17,6 +17,7 @@ import { plan } from './mind.js';
 import { NGOBROL_PERSONA, JATI_DIRI_DME, kenalLayer } from './persona.js';
 import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
+import { artikelDraft } from './artikel.js';
 import { artisCek, cekSatu } from './cek.js';
 import { eventAuto } from './event-auto.js';
 import { eventPoster } from './event-poster.js';
@@ -1340,6 +1341,17 @@ async function artisLlm(system, user, env) {
   for (const job of jobs) { try { return await job(); } catch (e) { last = e; } }
   throw last;
 }
+/* Draf artikel blog (admin): jawaban panjang (maks 6000 token di Grok) dan suhu sedang supaya gaya tidak kaku. Urutan model sama: Grok, Gemini, Groq. */
+async function artikelLlm(system, user, env) {
+  const history = [{ role: 'user', content: user }], o = { temp: 0.6, maxTokens: 6000 };
+  const jobs = [];
+  if (env.GROK_API_KEY) jobs.push(() => callGrok(grokModel(env), history, system, env.GROK_API_KEY, [], 90000, o));
+  if (env.GEMINI_API_KEY) jobs.push(() => callGemini(history, system, env.GEMINI_API_KEY, [], 90000, o, gemModel(env)));
+  if (env.GROQ_API_KEY) jobs.push(() => callGroq(groqModel(env), history, system, env.GROQ_API_KEY, [], 90000, o));
+  let last = new Error('tanpa_kunci_model');
+  for (const job of jobs) { try { return await job(); } catch (e) { last = e; } }
+  throw last;
+}
 /* Baca poster (admin): Gemini dulu (paling kuat untuk gambar), lalu Grok. Groq tidak dipakai karena modelnya tidak dijamin bisa membaca gambar. */
 async function posterLlm(system, user, items, env) {
   const history = [{ role: 'user', content: user }], o = { temp: 0, maxTokens: 3000 };
@@ -1357,6 +1369,7 @@ export default {
   ...chatApp,
   fetch(request, env, ctx) {
     if (new URL(request.url).pathname === '/artis-draft') return artisDraft(request, env, { llm: artisLlm, cek: cekSatu, mb: mbSources });
+    if (new URL(request.url).pathname === '/artikel-draft') return artikelDraft(request, env, { llm: artikelLlm });
     if (new URL(request.url).pathname === '/artis-cek') return artisCek(request, env);
     if (new URL(request.url).pathname === '/event-auto') return eventAuto(request, env, { llm: artisLlm });
     if (new URL(request.url).pathname === '/event-poster') return eventPoster(request, env, { vision: posterLlm });

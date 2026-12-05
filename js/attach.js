@@ -154,33 +154,65 @@
   // total badan permintaan di Worker dibatasi 8 MB
   function size(list) { return list.reduce(function (a, x) { return a + (x.data || x.text || "").length; }, 0); }
 
-  var boxes = [];
+  var boxes = [], pending = [], sizes = new WeakMap(); // pending = nama berkas yang sedang dibaca; sizes = ukuran asli (tidak ikut terkirim)
+  function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
+  function shortName(s) { s = String(s || "berkas"); return s.length <= 26 ? s : s.slice(0, 18) + "…" + s.slice(-7); }
   function paint() {
     boxes.forEach(function (box) {
-      box.textContent = ""; box.hidden = !items.length;
+      box.textContent = ""; box.hidden = !items.length && !pending.length;
       items.forEach(function (it, i) {
         var chip = document.createElement("button"); chip.type = "button"; chip.className = "att-chip";
-        chip.setAttribute("aria-label", "Hapus " + it.name); chip.textContent = it.name + "  ×";
+        var sz = sizes.get(it);
+        chip.setAttribute("aria-label", "Hapus " + it.name); chip.textContent = shortName(it.name) + (sz ? " · " + fmtSize(sz) : "") + "  ×";
         chip.addEventListener("click", function () { items.splice(i, 1); paint(); });
         box.appendChild(chip);
       });
+      pending.forEach(function (name) {
+        var chip = document.createElement("span"); chip.className = "att-chip att-wait";
+        chip.textContent = "Membaca " + shortName(name) + "…"; box.appendChild(chip);
+      });
     });
   }
+  // satu pintu untuk tombol +, seret-lepas, dan tempel: berkas dibaca satu per satu, yang gagal tidak menghentikan yang lain
+  function addFiles(list) {
+    var files = Array.prototype.slice.call(list || []);
+    return files.reduce(function (chain, f) {
+      return chain.then(function () {
+        if (items.length >= MAX) { toast("Maksimal " + MAX + " lampiran."); return; }
+        pending.push(f.name || "berkas"); paint();
+        return convert(f).then(function (a) {
+          if (size(items.concat(a)) > 7500000) { toast("Total lampiran terlalu besar."); return; }
+          sizes.set(a, f.size || 0); items.push(a);
+        }).catch(function (e) { toast((f.name ? f.name + ": " : "") + (e.message || "File gagal dibaca.")); })
+          .then(function () { pending.splice(pending.indexOf(f.name || "berkas"), 1); paint(); });
+      });
+    }, Promise.resolve());
+  }
+  function hasFiles(e) { var dt = e.dataTransfer; return !!dt && Array.prototype.indexOf.call(dt.types || [], "Files") >= 0; }
+  var drag = 0;
+  function dragEnd() { drag = 0; document.body.classList.remove("att-drag"); }
+  document.addEventListener("dragenter", function (e) { if (hasFiles(e)) { drag++; document.body.classList.add("att-drag"); } });
+  document.addEventListener("dragleave", function (e) { if (hasFiles(e) && --drag <= 0) dragEnd(); });
+  document.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); }); // tanpa ini browser membuka berkasnya
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragEnd();
+    var fs = e.dataTransfer.files; if (!fs || !fs.length) return;
+    if (!boxes.length) { toast("Buka kolom obrolan dulu, lalu seret berkasnya ke sini."); return; }
+    addFiles(fs);
+  });
+  // tempel (Ctrl+V / tahan lama lalu Tempel): screenshot atau berkas dari clipboard; teks biasa tetap tertempel seperti biasa
+  document.addEventListener("paste", function (e) {
+    var cd = e.clipboardData, fs = cd && cd.files; if (!fs || !fs.length || !boxes.length) return;
+    e.preventDefault(); addFiles(fs);
+  });
   var input = document.createElement("input");
   input.type = "file"; input.multiple = true; input.hidden = true; input.id = "att-input";
   input.accept = "image/*,application/pdf,text/*,audio/*,.txt,.md,.csv,.json,.docx,.xlsx,.pptx,.mp3,.m4a,.wav,.ogg,.aac,.flac";
   document.body.appendChild(input);
   input.addEventListener("change", function () {
     var files = Array.prototype.slice.call(input.files || []); input.value = "";
-    files.reduce(function (chain, f) {
-      return chain.then(function () {
-        if (items.length >= MAX) { toast("Maksimal " + MAX + " lampiran."); return; }
-        return convert(f).then(function (a) {
-          if (size(items.concat(a)) > 7500000) { toast("Total lampiran terlalu besar."); return; }
-          items.push(a); paint();
-        }).catch(function (e) { toast(e.message || "File gagal dibaca."); });
-      });
-    }, Promise.resolve());
+    addFiles(files);
   });
 
   [["demo-form", "h-plus"], ["chat-form", "c-plus"]].forEach(function (p) {
@@ -195,5 +227,5 @@
     if (ta && items.length && !ta.value.trim()) ta.value = "Tolong jelaskan lampiran ini";
   }, true);
 
-  window.DeaAttach = { take: function () { var out = items; items = []; paint(); return out; } };
+  window.DeaAttach = { take: function () { var out = items; items = []; paint(); return out; }, add: addFiles, fmtSize: fmtSize };
 })();
