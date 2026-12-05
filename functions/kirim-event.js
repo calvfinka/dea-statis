@@ -1,15 +1,17 @@
 // functions/kirim-event.js — kirim event BARU dari Supabase ke channel Discord GoWithDME.
-// Dipanggil berkala (GitHub Actions) dengan: POST /kirim-event   Header: Authorization: Bearer <CRON_SECRET>
+// Dipanggil berkala (GitHub Actions): POST /kirim-event   Header: Authorization: Bearer <CRON_SECRET>
 // Uji tanpa mengirim apa pun: POST /kirim-event?dry=1
 //
 // Env wajib : CRON_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// Env webhook (isi yang kamu pakai; minimal satu):
-//   DISCORD_WEBHOOK_NEW_EVENT        -> #new-event (semua event baru)
-//   DISCORD_WEBHOOK_KONSER           -> #konser    (kategori konser & festival)
-//   DISCORD_WEBHOOK_NAIKGUNUNG       -> #naik-gunung (kategori naikgunung)
-//   DISCORD_WEBHOOK_KOTA_<SLUG>      -> channel kota, mis. DISCORD_WEBHOOK_KOTA_JAKARTA, _BANDUNG, _YOGYAKARTA
+// Otomatis  : DISCORD_BOT_TOKEN -> bot mencari channel BERDASARKAN NAMA di server (tanpa webhook/ID):
+//             new-event (semua event), konser (konser+festival), naik-gunung (naikgunung),
+//             dan channel kota dengan nama = slug kota (jakarta, bandung, semarang, ...).
+// Opsional  : DISCORD_GUILD_ID (kalau bot ada di banyak server), dan webhook per channel
+//             (DISCORD_WEBHOOK_NEW_EVENT, _KONSER, _NAIKGUNUNG, DISCORD_WEBHOOK_KOTA_<SLUG>);
+//             kalau webhook ada untuk suatu channel, webhook dipakai (bukan bot) agar tidak dobel.
 
 const SITE = 'https://gowithdme.com';
+const DISCORD = 'https://discord.com/api/v10';
 const MAKS_PER_RUN = 5;
 
 const json = (obj, status = 200) =>
@@ -32,16 +34,56 @@ const tgl = (s) => {
 
 const potong = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 
-function webhookUntuk(e, env) {
-  const urls = [];
-  if (env.DISCORD_WEBHOOK_NEW_EVENT) urls.push(env.DISCORD_WEBHOOK_NEW_EVENT);
-  if ((e.category === 'konser' || e.category === 'festival') && env.DISCORD_WEBHOOK_KONSER) urls.push(env.DISCORD_WEBHOOK_KONSER);
-  if (e.category === 'naikgunung' && env.DISCORD_WEBHOOK_NAIKGUNUNG) urls.push(env.DISCORD_WEBHOOK_NAIKGUNUNG);
-  if (e.city_slug) {
-    const k = 'DISCORD_WEBHOOK_KOTA_' + String(e.city_slug).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (env[k]) urls.push(env[k]);
+// ---------- peta channel (nama -> id), di-cache 10 menit ----------
+let cache = { at: 0, map: null };
+
+async function petaChannel(env) {
+  if (!env.DISCORD_BOT_TOKEN) return {};
+  if (cache.map && Date.now() - cache.at < 600000) return cache.map;
+  try {
+    const H = { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN };
+    let gid = env.DISCORD_GUILD_ID;
+    if (!gid) {
+      const r = await fetch(DISCORD + '/users/@me/guilds', { headers: H, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return {};
+      const gs = await r.json();
+      const g = gs.find((x) => /gowithdme/i.test(x.name)) || (gs.length === 1 ? gs[0] : null);
+      if (!g) return {};
+      gid = g.id;
+    }
+    const r2 = await fetch(`${DISCORD}/guilds/${gid}/channels`, { headers: H, signal: AbortSignal.timeout(8000) });
+    if (!r2.ok) return {};
+    const chs = await r2.json();
+    const map = {};
+    for (const c of chs) {
+      if (c.type === 0 || c.type === 5) map[String(c.name).toLowerCase().replace(/^[^a-z0-9]+/, '')] = c.id;
+    }
+    cache = { at: Date.now(), map };
+    return map;
+  } catch (_) {
+    return {};
   }
-  return [...new Set(urls)];
+}
+
+const webhookEnv = (k, env) => {
+  if (k === 'new-event') return env.DISCORD_WEBHOOK_NEW_EVENT;
+  if (k === 'konser') return env.DISCORD_WEBHOOK_KONSER;
+  if (k === 'naik-gunung') return env.DISCORD_WEBHOOK_NAIKGUNUNG;
+  return env['DISCORD_WEBHOOK_KOTA_' + String(k).toUpperCase().replace(/[^A-Z0-9]/g, '')];
+};
+
+function targetUntuk(e, env, peta) {
+  const keys = ['new-event'];
+  if (e.category === 'konser' || e.category === 'festival') keys.push('konser');
+  if (e.category === 'naikgunung') keys.push('naik-gunung');
+  if (e.city_slug) keys.push(String(e.city_slug).toLowerCase());
+  const out = [];
+  for (const k of [...new Set(keys)]) {
+    const wh = webhookEnv(k, env);
+    if (wh) out.push({ nama: k, via: 'webhook', url: wh });
+    else if (peta[k]) out.push({ nama: k, via: 'bot', id: peta[k] });
+  }
+  return out;
 }
 
 function embedEvent(e) {
@@ -68,11 +110,19 @@ function embedEvent(e) {
   return emb;
 }
 
-async function kirimKe(url, embed) {
-  const r = await fetch(url, {
+async function kirimKe(t, embed, env) {
+  if (t.via === 'webhook') {
+    const r = await fetch(t.url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'Dea', embeds: [embed], allowed_mentions: { parse: [] } }),
+      signal: AbortSignal.timeout(10000),
+    });
+    return r.ok;
+  }
+  const r = await fetch(`${DISCORD}/channels/${t.id}/messages`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'Dea', embeds: [embed], allowed_mentions: { parse: [] } }),
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN },
+    body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
     signal: AbortSignal.timeout(10000),
   });
   return r.ok;
@@ -100,14 +150,23 @@ export async function onRequestPost({ request, env }) {
   }
   if (!Array.isArray(antrean)) antrean = [];
 
-  if (dry) return json({ dry: true, antrean: antrean.map((e) => ({ title: e.title, category: e.category, kota: e.city_name, webhook: webhookUntuk(e, env).length })) });
+  const peta = await petaChannel(env);
+
+  if (dry) {
+    return json({
+      dry: true,
+      channel_terbaca_bot: Object.keys(peta).length,
+      antrean: antrean.map((e) => ({ title: e.title, kota: e.city_name, target: targetUntuk(e, env, peta).map((t) => t.nama + '(' + t.via + ')') })),
+    });
+  }
 
   const hasil = [];
   for (const e of antrean) {
-    const targets = webhookUntuk(e, env);
+    const targets = targetUntuk(e, env, peta);
     let ok = 0;
-    for (const u of targets) {
-      try { if (await kirimKe(u, embedEvent(e))) ok++; } catch (_) { /* lanjut */ }
+    const gagal = [];
+    for (const t of targets) {
+      try { if (await kirimKe(t, embedEvent(e), env)) ok++; else gagal.push(t.nama); } catch (_) { gagal.push(t.nama); }
       await new Promise((r) => setTimeout(r, 400));
     }
     if (ok > 0) {
@@ -118,7 +177,7 @@ export async function onRequestPost({ request, env }) {
         });
       } catch (_) { /* akan dicoba lagi di putaran berikutnya */ }
     }
-    hasil.push({ title: e.title, dikirim_ke: ok, dari: targets.length });
+    hasil.push({ title: e.title, dikirim_ke: ok, dari: targets.length, ...(gagal.length ? { gagal } : {}) });
   }
   return json({ diproses: hasil.length, hasil });
 }
@@ -126,14 +185,15 @@ export async function onRequestPost({ request, env }) {
 // Halaman cek status (bisa dibuka di browser): GET /kirim-event
 // Tidak menampilkan isi secret. HAPUS fungsi ini setelah semuanya jalan.
 export async function onRequestGet({ env }) {
+  const peta = await petaChannel(env);
   return json({
-    versi: 'v3-status',
+    versi: 'v4-bot-otomatis',
     cron_secret_terbaca: !!env.CRON_SECRET,
-    panjang_cron_secret: env.CRON_SECRET ? String(env.CRON_SECRET).length : 0,
     supabase_url: !!env.SUPABASE_URL,
     supabase_service_role_key: !!env.SUPABASE_SERVICE_ROLE_KEY,
+    bot_token: !!env.DISCORD_BOT_TOKEN,
+    channel_terbaca_bot: Object.keys(peta).length,
+    channel_ditemukan: ['new-event', 'konser', 'naik-gunung', 'jakarta', 'bandung', 'semarang', 'yogyakarta', 'bogor', 'malang', 'surabaya'].filter((k) => peta[k]),
     webhook_new_event: !!env.DISCORD_WEBHOOK_NEW_EVENT,
-    webhook_konser: !!env.DISCORD_WEBHOOK_KONSER,
-    webhook_naikgunung: !!env.DISCORD_WEBHOOK_NAIKGUNUNG,
   });
 }
