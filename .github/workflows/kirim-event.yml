@@ -1,0 +1,18 @@
+name: Kirim event ke Discord
+# Tiap 15 menit memanggil Pages Function /kirim-event: event BARU (status published) diposting ke channel Discord.
+# Butuh secret repo CRON_SECRET (sama dengan env CRON_SECRET di Cloudflare). Kosong = diam, tidak error.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil /kirim-event
+        env:
+          SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          [ -n "$SECRET" ] || { echo "CRON_SECRET belum diisi, lewati"; exit 0; }
+          curl -sS -m 90 -X POST -H "Authorization: Bearer $SECRET" https://dea-web.pages.dev/kirim-event | head -c 800
