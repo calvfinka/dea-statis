@@ -80,7 +80,8 @@ async function kirimKe(url, embed) {
 
 export async function onRequestPost({ request, env }) {
   const auth = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.CRON_SECRET || !sama(auth, env.CRON_SECRET)) return new Response('unauthorized', { status: 401 });
+  if (!env.CRON_SECRET) return new Response('CRON_SECRET belum terbaca di server (cek Variables Production + retry deployment)', { status: 503 });
+  if (!sama(auth, env.CRON_SECRET)) return new Response('unauthorized', { status: 401 });
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'SUPABASE env kosong' }, 500);
 
   const dry = new URL(request.url).searchParams.get('dry') === '1';
