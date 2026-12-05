@@ -122,3 +122,18 @@ export async function onRequestPost({ request, env }) {
   }
   return json({ diproses: hasil.length, hasil });
 }
+
+// Halaman cek status (bisa dibuka di browser): GET /kirim-event
+// Tidak menampilkan isi secret. HAPUS fungsi ini setelah semuanya jalan.
+export async function onRequestGet({ env }) {
+  return json({
+    versi: 'v3-status',
+    cron_secret_terbaca: !!env.CRON_SECRET,
+    panjang_cron_secret: env.CRON_SECRET ? String(env.CRON_SECRET).length : 0,
+    supabase_url: !!env.SUPABASE_URL,
+    supabase_service_role_key: !!env.SUPABASE_SERVICE_ROLE_KEY,
+    webhook_new_event: !!env.DISCORD_WEBHOOK_NEW_EVENT,
+    webhook_konser: !!env.DISCORD_WEBHOOK_KONSER,
+    webhook_naikgunung: !!env.DISCORD_WEBHOOK_NAIKGUNUNG,
+  });
+}
