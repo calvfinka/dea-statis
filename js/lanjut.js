@@ -30,10 +30,13 @@
   /* Obrolan perasaan atau krisis: tidak ada saran (Dea cukup mendengarkan). */
   var RE_PERASAAN = /\b(sedih|nangis|menangis|capek hidup|putus asa|bunuh|mengakhiri hidup|menyakiti diri|kesepian|depresi|cemas|panik|takut|galau|hancur|stres|stress|sakit hati|patah hati|kangen|rindu|sayang|pacar|i feel sad|lonely|anxious|depressed|suicid)/i;
 
+  var RE_SALAM = /^(halo+|hallo|helo|hai+|hi+|hello|hey|woi|yo|p|permisi|assalamualaikum|selamat (pagi|siang|sore|malam))\b/i;
+
   function pilih(q, a, lang) {
     var L = BAHASA[lang === "en" ? "en" : "id"];
     var tanya = String(q || ""), jawab = String(a || "");
     if (jawab.length < 140) return [];
+    if (RE_SALAM.test(tanya.trim()) && tanya.trim().split(/\s+/).length <= 5) return [];   // sapaan: tidak perlu saran
     if (RE_PERASAAN.test(tanya)) return [];
     var out = [];
     var kode = /```/.test(jawab);
