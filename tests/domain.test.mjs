@@ -44,9 +44,9 @@ test("teknologi dan hiburan: dicari hanya bila ada petunjuk waktu", () => {
   assert.equal(P("jelasin plot film inception dong").freshNet, false);
 });
 
-test("hiburan tidak menurunkan suhu santai; obrolan umum tetap 0.85", () => {
-  assert.equal(P("film apa yang seru buat ditonton bareng temen").temp, 0.85);
-  assert.equal(P("menurut kamu pindah ke bandung enak nggak").temp, 0.85);
+test("hiburan tidak menurunkan suhu santai; obrolan umum tetap 0.8", () => {
+  assert.equal(P("film apa yang seru buat ditonton bareng temen").temp, 0.8);
+  assert.equal(P("menurut kamu pindah ke bandung enak nggak").temp, 0.8);
 });
 
 test("krisis dan mode non-ngobrol tidak memakai domain", () => {

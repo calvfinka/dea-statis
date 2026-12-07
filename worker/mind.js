@@ -308,7 +308,7 @@ export function plan(opt) {
 
   if (safety.length) parts.push('CATATAN KEAMANAN GILIRAN INI (wajib diikuti, tapi jangan disebut ke pengguna; persona dan aturan lama tetap menang):\n- ' + safety.join('\n- '));
 
-  const base = mode === 'search' ? 0.3 : ngobrol ? 0.85 : 0.5;
+  const base = mode === 'search' ? 0.3 : ngobrol ? 0.8 : 0.5;
   let temp = base;
   if (opt.hasAtt) temp = Math.min(temp, 0.4);
   if (opt.hasMedia) temp = Math.min(temp, 0.3);

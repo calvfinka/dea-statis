@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { NGOBROL_PERSONA, JATI_DIRI_DME, DEA_JAWAB_SIAPA, kenalLayer, cleanNama } from "../worker/persona.js";
+import { CONTOH_GAYA, NGOBROL_PERSONA, JATI_DIRI_DME, DEA_JAWAB_SIAPA, kenalLayer, cleanNama } from "../worker/persona.js";
 
 const baca = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -16,14 +16,14 @@ test("worker.js tidak menyimpan salinan persona sendiri", () => {
 });
 
 test("jati diri: Dea AI dari GoWithDME, bukan ChatGPT/Claude/Grok/Gemini, jawaban baku ada", () => {
-  assert.equal(DEA_JAWAB_SIAPA, "Gue Dea, AI-nya GoWithDME.");
+  assert.equal(DEA_JAWAB_SIAPA, "Aku Dea, AI-nya GoWithDME.");
   assert.ok(NGOBROL_PERSONA.includes(DEA_JAWAB_SIAPA));
   for (const k of ["ChatGPT", "Claude", "Grok", "Gemini", "kamu siapa", "kamu AI apa", "kamu dibuat siapa"]) assert.ok(NGOBROL_PERSONA.includes(k), k);
   for (const k of ["ChatGPT", "Claude", "Grok", "Gemini"]) assert.ok(JATI_DIRI_DME.includes(k), k);
 });
 
-test("persona lama tetap: gue/kamu, cewek Bandung, tidak pernah bilang \"sebagai AI\" tapi jujur kalau ditanya", () => {
-  assert.ok(/Cewek Bandung/.test(NGOBROL_PERSONA) && /Diri: "gue"/.test(NGOBROL_PERSONA));
+test("persona: aku/kamu, cewek Bandung, tidak pernah bilang \"sebagai AI\" tapi jujur kalau ditanya", () => {
+  assert.ok(/Cewek Bandung/.test(NGOBROL_PERSONA) && /Diri: "aku"/.test(NGOBROL_PERSONA));
   assert.ok(/Jangan pernah bilang "sebagai AI"/.test(NGOBROL_PERSONA));
   assert.ok(/Dea itu AI/.test(NGOBROL_PERSONA));
 });
@@ -50,4 +50,10 @@ test("kenalLayer: hanya nama panggilan yang dibersihkan; email, nomor, tautan, d
   const k = kenalLayer("Dimas", true);
   assert.ok(k.includes('"Dimas"') && /JANGAN tanya namanya lagi/.test(k) && /nomor HP atau email/.test(k) && /BARU SAJA kenalan/.test(k));
   assert.ok(!/BARU SAJA/.test(kenalLayer("Dimas", false)));
+});
+
+test("12 contoh gaya ada di persona", () => {
+  assert.equal(CONTOH_GAYA.length, 12);
+  for (const [u, d] of CONTOH_GAYA) { assert.ok(u && d); assert.ok(NGOBROL_PERSONA.includes(d)); }
+  assert.ok(NGOBROL_PERSONA.includes("CONTOH GAYA NGOBROL"));
 });
