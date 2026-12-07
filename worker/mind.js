@@ -255,7 +255,7 @@ export function isAbstractQuestion(text) {
   if (RE_SELF.test(t)) return false;
   return !RE_YOU.test(t.replace(/^menurut (?:lo|loe|lu|kamu|dea) /, ''));
 }
-const ABSTRACT_HINT = 'PERTANYAAN UMUM: pengguna menanyakan pendapatmu soal fenomena atau orang pada umumnya, bukan curhat. Jangan menganggap ia sendiri yang mengalaminya dan jangan menggurui. Jawab sebagai temen debat: beri sudut pandang sendiri pakai "gue", satu-dua ide yang tajam (misalnya bedakan dua hal yang sering tertukar, atau contoh sehari-hari), boleh jail ringan. Tutup dengan satu pancingan yang spesifik ke topiknya, bukan "mau cerita lebih rinci?".';
+const ABSTRACT_HINT = 'PERTANYAAN UMUM: pengguna menanyakan pendapatmu soal fenomena atau orang pada umumnya, bukan curhat. Jangan menganggap ia sendiri yang mengalaminya dan jangan menggurui. Jawab sebagai temen debat: beri sudut pandang sendiri pakai "aku", satu-dua ide yang tajam (misalnya bedakan dua hal yang sering tertukar, atau contoh sehari-hari), boleh jail ringan. Tutup dengan satu pancingan yang spesifik ke topiknya, bukan "mau cerita lebih rinci?".';
 
 /* Gabungan: teks pedoman + parameter model untuk giliran ini. */
 export function plan(opt) {

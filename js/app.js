@@ -42,7 +42,7 @@
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (raw && raw.persona && raw.mode) return raw;
+      if (raw && raw.persona && raw.mode) { raw.persona = "ceria"; (raw.chats || []).forEach((c) => { c.persona = "ceria"; }); return raw; } // satu suasana saja: semua obrolan lama dipaksa ke satu gaya
     } catch (e) {}
     return { persona: "ceria", mode: "ngobrol", chats: [], activeId: null };
   }
@@ -363,7 +363,7 @@
     if (m.role === "dea") {
       const name = el("div", "dea-name");
       name.appendChild(el("span", "logo"));
-      name.appendChild(document.createTextNode("Dea · " + PERSONAS[state.persona].label));
+      name.appendChild(document.createTextNode("Dea"));
       art.insertBefore(name, art.firstChild);
       art.querySelector(".who").remove();
     }
@@ -447,7 +447,7 @@
       open.type = "button";
       open.className = "open";
       open.appendChild(el("span", "t", c.title === "Obrolan baru" ? T(c.title) : c.title));
-      open.appendChild(el("span", "m", PERSONAS[c.persona].label + " · " + when(c.updated)));
+      open.appendChild(el("span", "m", when(c.updated)));
       open.addEventListener("click", () => {
         state.activeId = c.id;
         state.persona = c.persona;
@@ -513,7 +513,7 @@
       const empty = el("div", "empty");
       empty.appendChild(el("h1", "", mode.title));
       empty.appendChild(el("p", "sub", mode.hint));
-      empty.appendChild(el("p", "", T("Suasana ") + persona.label + ". " + persona.sample));
+      empty.appendChild(el("p", "", persona.sample));
       mode.prompts.forEach((p) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -602,7 +602,7 @@
   function openVoice() {
     show("chat");
     $("voice").hidden = false;
-    $("voice-kicker").textContent = "Suara · " + PERSONAS[state.persona].label;
+    $("voice-kicker").textContent = "Suara Dea";
     $("voice-note").textContent = "Tekan tombol, bicara dalam bahasa Indonesia, lalu diam. Dea akan menjawab dengan suara.";
   }
   /* Suara Dea: pilih suara perempuan Indonesia yang ada di perangkat (Google/Microsoft/Apple), lalu atur nada dan kecepatan per persona. */
@@ -621,8 +621,8 @@
     const u = new SpeechSynthesisUtterance(clean.slice(0, 500));
     u.lang = "id-ID";
     // Nada tinggi dan tempo sedikit cepat: terdengar muda, ceria, lembut.
-    u.pitch = state.persona === "galak" ? 1.0 : state.persona === "manja" ? 1.35 : 1.25;
-    u.rate = state.persona === "galak" ? 1.05 : 1.08;
+    u.pitch = 1.25;
+    u.rate = 1.08;
     const v = pickVoice();
     if (v) u.voice = v;
     window.speechSynthesis.speak(u);

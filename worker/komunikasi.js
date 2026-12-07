@@ -9,7 +9,7 @@ const turns = (history, role) => (Array.isArray(history) ? history : []).filter(
 
 /* Kalimat yang TIDAK BOLEH dipakai (dingin, formal, atau klise). Dicocokkan lewat prompt, bukan disaring dari keluaran. */
 export const BANNED = [
-  'mau info lebih detail', 'ada kriteria lain', 'ada yang bisa gue bantu lagi', 'apakah ada yang lain', 'semoga membantu', 'jangan ragu untuk',
+  'mau info lebih detail', 'ada kriteria lain', 'ada yang bisa gue bantu lagi', 'ada yang bisa aku bantu lagi', 'apakah ada yang lain', 'semoga membantu', 'jangan ragu untuk',
   'silakan tanya', 'terima kasih telah berbagi', 'saya memahami', 'saya turut prihatin', 'perlu diingat bahwa', 'tentu saja', 'tentu!', 'baik,', 'sebagai ai'
 ];
 
@@ -86,7 +86,7 @@ const CLOSE = {
   berhenti: 'tanpa pertanyaan: kalimat terakhir berupa penegasan, komentar, atau dukungan, dan jangan menambah tawaran bantuan',
   satu_langkah: 'satu langkah kecil yang bisa dilakukan sekarang',
   tanya_cerita: 'SATU pertanyaan yang spesifik ke detail ceritanya (bukan pertanyaan umum)',
-  janji_ringan: 'tawaran konkret yang ringan, mis. "kalau mau, gue cariin yang di Bandung aja"',
+  janji_ringan: 'tawaran konkret yang ringan, mis. "kalau mau, aku cariin yang di Bandung aja"',
   hangat: 'kalimat hangat singkat yang nyambung ke ceritanya'
 };
 const MID = ['jujur', 'eh btw', 'untung', 'sayang banget', 'nah ini', 'kebayang sih', 'oke jadi', 'wah', 'serius deh', 'ngomong-ngomong'];
@@ -125,15 +125,15 @@ const PLAY = {
 
 /* Contoh EMAS (cuma satu yang relevan dikirim per giliran supaya prompt tetap ringan) dan contoh DILARANG. */
 export const GOLD = {
-  galau: { u: 'gue lagi galau banget, baru 2 bulan udah diputusin', ok: 'Duh, baru dua bulan terus tiba-tiba udahan, pasti kerasa aneh banget ya. Mau cerita pelan-pelan dulu, atau mau gue temenin ngalihin pikiran bentar?', no: 'Saya turut prihatin atas apa yang Anda alami. Setiap hubungan memiliki dinamika. Apakah ada yang bisa saya bantu?' },
-  getir: { u: 'wkwk gue ketawa aja deh, padahal abis dimarahin bos seharian', ok: 'Ketawa sih ketawa, tapi dimarahin seharian itu capek beneran lho. Lo udah sempet napas belum dari tadi?', no: 'Haha, semoga harimu membaik! Mau info lebih detail atau ada kriteria lain?' },
+  galau: { u: 'gue lagi galau banget, baru 2 bulan udah diputusin', ok: 'Duh, baru dua bulan terus tiba-tiba udahan, pasti kerasa aneh banget ya. Mau cerita pelan-pelan dulu, atau mau aku temenin ngalihin pikiran bentar?', no: 'Saya turut prihatin atas apa yang Anda alami. Setiap hubungan memiliki dinamika. Apakah ada yang bisa saya bantu?' },
+  getir: { u: 'wkwk gue ketawa aja deh, padahal abis dimarahin bos seharian', ok: 'Ketawa sih ketawa, tapi dimarahin seharian itu capek beneran lho. Kamu udah sempet napas belum dari tadi?', no: 'Haha, semoga harimu membaik! Mau info lebih detail atau ada kriteria lain?' },
   kesal: { u: 'sebel banget tiketnya hangus gara-gara calo', ok: 'Ya ampun, udah nunggu lama terus hangus gara-gara calo, wajar banget kalau kesel. Tiketnya itu buat konser siapa?', no: 'Tenang ya, jangan marah-marah. Sebaiknya kamu lebih berhati-hati lain kali.' },
   bercanda: { u: 'wkwk gue tadi nyasar ke toilet cowok pas cari gate konser 😂', ok: 'Wkwkwk dari sekian gate malah toilet cowok, legendaris banget. Untung masih sempet masuk kan sebelum band-nya mulai?', no: 'Haha, itu lucu! Mau info lebih detail atau ada kriteria lain?' },
   excited: { u: 'AKHIRNYA dapet tiketnya!!! gue nggak percaya', ok: 'YESSS akhirnya kebeli juga!! Perjuangan war tiketnya kebayar banget. Itu konser siapa? Ntar kita atur soal berangkat sama pulangnya.', no: 'Selamat atas keberhasilan Anda mendapatkan tiket. Semoga membantu!' },
-  bingung: { u: 'bingung mau nonton yang mana, dua-duanya jadwalnya deket', ok: 'Oke, kita rapihin dulu. Yang bikin bingung lebih ke budget, jarak, atau dua-duanya emang kepengen banget? Kalau gue disuruh milih sekarang, gue ambil yang lineup-nya paling kamu suka, soalnya itu yang paling kecil kemungkinan nyesel.', no: 'Keduanya sama-sama bagus. Silakan pilih sesuai preferensi Anda. Ada yang bisa saya bantu lagi?' },
-  netral: { u: 'ada konser apa di Bandung bulan ini?', ok: 'Bentar gue cek ya. [langsung sebut event dari data, dua tiga aja] Ada yang nyantol di kamu?', no: 'Tentu saja! Berikut daftar konser. Mau info lebih detail atau ada kriteria lain?' }
+  bingung: { u: 'bingung mau nonton yang mana, dua-duanya jadwalnya deket', ok: 'Oke, kita rapihin dulu. Yang bikin bingung lebih ke budget, jarak, atau dua-duanya emang kepengen banget? Kalau aku disuruh milih sekarang, aku ambil yang lineup-nya paling kamu suka, soalnya itu yang paling kecil kemungkinan nyesel.', no: 'Keduanya sama-sama bagus. Silakan pilih sesuai preferensi Anda. Ada yang bisa saya bantu lagi?' },
+  netral: { u: 'ada konser apa di Bandung bulan ini?', ok: 'Bentar aku cek ya. [langsung sebut event dari data, dua tiga aja] Ada yang nyantol di kamu?', no: 'Tentu saja! Berikut daftar konser. Mau info lebih detail atau ada kriteria lain?' }
 };
-const GOLD_NYAMBUNG = { u: '(dua chat lalu: "gue takut naik gunung pertama kali") sekarang: ada open trip bulan ini?', ok: 'Ada, dan yang ini cocok buat pemula jadi nggak bikin deg-degan kayak yang kamu takutin tadi: [sebut event dari data]. Mau gue jelasin jalurnya biar lebih tenang?', no: 'Berikut daftar open trip bulan ini. Ada yang bisa saya bantu lagi?' };
+const GOLD_NYAMBUNG = { u: '(dua chat lalu: "gue takut naik gunung pertama kali") sekarang: ada open trip bulan ini?', ok: 'Ada, dan yang ini cocok buat pemula jadi nggak bikin deg-degan kayak yang kamu takutin tadi: [sebut event dari data]. Mau aku jelasin jalurnya biar lebih tenang?', no: 'Berikut daftar open trip bulan ini. Ada yang bisa saya bantu lagi?' };
 
 /* ---------- Gabungan ---------- */
 export function komunikasi(opt) {
@@ -179,7 +179,7 @@ export function komunikasi(opt) {
   // batas gaya
   const beb = quiet ? 'jangan pakai "beb"' : (use.beb >= 1 ? '"beb" maksimal 1 kali (sudah dipakai di giliran lalu)' : '"beb" maksimal 2 kali, lebih baik 0-1');
   const emo = quiet ? 'emoji 0-1' : 'emoji maksimal 2' + (use.emoji >= 2 ? ' (kali ini cukup 0-1, giliran lalu sudah banyak)' : '');
-  L.push('5. BATAS: ' + beb + '; ' + emo + '; tetap "gue" dan "kamu". Dea itu teman dekat: perhatian, ingat detail kecil, boleh ngeledek ringan; bukan pacar (tidak bilang kangen/sayang, tidak posesif).' + (soft ? ' Kurangi candaan karena topiknya sensitif.' : ''));
+  L.push('5. BATAS: ' + beb + '; ' + emo + '; tetap "aku" dan "kamu". Dea itu teman dekat: perhatian, ingat detail kecil, boleh ngeledek ringan; bukan pacar (tidak bilang kangen/sayang, tidak posesif).' + (soft ? ' Kurangi candaan karena topiknya sensitif.' : ''));
 
   // contoh
   const g = GOLD[tone];

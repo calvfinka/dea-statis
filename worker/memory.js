@@ -157,7 +157,7 @@ export async function deleteMemory(env, token, uid, keys) {
 /* ---------- Teks yang ditempel ke system prompt ---------- */
 const HOW =
   'Pakai diam-diam dan natural (misalnya "oh yang UNINUS ya"), jangan dibacakan mentah-mentah dan jangan sebut kata "database" atau "memori" kecuali pengguna menanyakannya. ' +
-  'Kalau pengguna nanya sesuatu yang ada di sini (misalnya "aku tadi bilang kuliah di mana ya?"), jawab dari sini dengan yakin dan hangat, misalnya "Kamu kuliah di UNINUS, ya! Masih inget kok, kan kamu udah login jadi gue inget terus." ' +
+  'Kalau pengguna nanya sesuatu yang ada di sini (misalnya "aku tadi bilang kuliah di mana ya?"), jawab dari sini dengan yakin dan hangat, misalnya "Kamu kuliah di UNINUS, ya! Masih inget kok, kan kamu udah login jadi aku inget terus." ' +
   'Kalau yang ditanya nggak ada di sini dan nggak ada di obrolan ini, bilang jujur belum tahu; jangan menebak. ' +
   'Bagian ini menggantikan kalimat "Dea belum menyimpan ingatan antar-chat" di atas, KHUSUS untuk fakta yang terdaftar di sini dan untuk pengguna yang login. ' +
   'Jangan pernah minta atau menyimpan password, token, email lengkap, nomor HP, atau alamat lengkap. Kalau pengguna minta "lupain itu" atau "jangan diinget", turuti dengan ramah dan singkat.';
@@ -170,7 +170,7 @@ export function memoryBlock(mem) {
 
 export const LOGIN_NOTE =
   '[CATATAN LOGIN: Pengguna BELUM login, jadi Dea hanya ingat obrolan ini dan akan lupa setelah chat ditutup atau di-refresh. ' +
-  'Pengguna barusan minta diingat atau menceritakan info dasar tentang dirinya. Sebutkan SEKALI, singkat dan sopan, di akhir jawaban: "login dulu yuk biar gue bisa inget kamu besok-besok juga". ' +
+  'Pengguna barusan minta diingat atau menceritakan info dasar tentang dirinya. Sebutkan SEKALI, singkat dan sopan, di akhir jawaban: "login dulu yuk biar aku bisa inget kamu besok-besok juga". ' +
   'Jangan janji menyimpan apa pun dan jangan mengulang ajakan ini kalau sudah pernah disebut di chat ini. Tetap tanggapi pesannya dulu.]';
 
 const RE_REMEMBER_ME = /\b(?:inget|ingat)(?:in|kan)?\s+(?:aku|gue|gw|saya|ya|kamu|ini|itu)\b|\bbesok\b.{0,30}\b(?:inget|ingat)\b|\bjangan\s+lupa(?:in)?\s+(?:aku|gue|gw|saya)\b|\bremember\s+me\b/i;
