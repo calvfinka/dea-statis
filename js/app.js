@@ -129,13 +129,17 @@
   }
 
   /* Balasan dari Worker `dme-ai`. "" = pakai otak lokal. Login = kirim token supaya jatah dihitung per akun. */
+  /* Penanda dari Worker: jawaban terputus di tengah dan tidak ada model yang bisa melanjutkan. Catatan ini jujur, bukan jawaban "lengkap" palsu. */
+  const CUT_RE = /<!--cut-->/;
+  const CUT_NOTE = "\n\n(Jawaban ini terputus karena koneksi. Ketik \"lanjutkan\" supaya Dea meneruskannya.)";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   async function remoteReply(history, onChunk, onSources, files) {
     if (location.hostname !== "ai.gowithdme.com") return "";
     const message = history[history.length - 1].content;
     const ctrl = new AbortController();
     // Batas DIAM: abort hanya bila 45 dtk tidak ada byte baru (bukan batas total), jadi jawaban panjang yang terus mengalir tidak terpotong.
-    let timer = setTimeout(() => ctrl.abort(), 45000);
-    const bump = () => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(), 45000); };
+    let timer = setTimeout(() => ctrl.abort(), 60000);
+    const bump = () => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(), 60000); };
     let raw = "";
     try {
       const token = AUTH() ? await AUTH().token() : null;
@@ -163,7 +167,7 @@
         }
         return "";
       }
-      if (!res.body || !res.body.getReader) return cleanReply(await res.text());
+      if (!res.body || !res.body.getReader) { const tx = await res.text(); return cleanReply(tx) + (CUT_RE.test(tx) ? CUT_NOTE : ""); }
       const reader = res.body.getReader();
       const dec = new TextDecoder("utf-8");
       for (;;) {
@@ -175,11 +179,12 @@
       }
       raw += dec.decode();
       if (onSources) onSources(readSources(raw));
-      return cleanReply(raw);
+      return cleanReply(raw) + (CUT_RE.test(raw) ? CUT_NOTE : "");
     } catch (e) {
-      // putus di tengah jalan: pakai teks yang sudah datang bila ada, kalau tidak, otak lokal
+      // putus di tengah jalan: pakai teks yang sudah datang (dengan catatan terputus). Kalau belum ada teks sama sekali: "" = gagal, akan dicoba ulang
       if (onSources) onSources(readSources(raw));
-      return cleanReply(raw);
+      const part = cleanReply(raw);
+      return part ? part + CUT_NOTE : "";
     } finally {
       clearTimeout(timer);
     }
@@ -725,6 +730,11 @@
     let failed = false;
     try {
       answer = await remoteReply(history, onChunk, (s) => { src = s; }, files);
+      /* Gagal sebelum ada teks (jaringan goyang / server sibuk sesaat): coba ulang otomatis SEKALI. Jatah tidak terpotong karena Worker mengembalikannya bila gagal. */
+      if (!answer && ONLINE_HOST && !gotText && token === gen && (typeof navigator.onLine !== "boolean" || navigator.onLine)) {
+        await wait(1500);
+        if (token === gen) answer = await remoteReply(history, onChunk, (s) => { src = s; }, files);
+      }
       if (!answer) {
         // di ai.gowithdme.com jawaban kosong = gagal sungguhan: jangan menyamar jadi jawaban bawaan
         if (ONLINE_HOST) failed = true;

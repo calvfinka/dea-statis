@@ -115,3 +115,16 @@ Pasang: `git pull ; unzip -o dea-tahap-b2.zip ; git add -A ; git commit -m "taha
 ## Tahap B3 (4 Des 2026): pertanyaan umum tidak memicu mode empati
 Temuan dari tangkapan layar produksi: "Menurut lo, kenapa orang bisa ngerasa kesepian padahal dikelilingi banyak orang?" terbaca mood sedih + sinyal kesepian, sehingga Dea menggurui dan kehilangan gaya. `worker/mind.js`: `isAbstractQuestion()` (dibuka kerangka tanya umum, tanpa gue/aku/saya, tanpa ucapan langsung ke Dea); bila benar dan bukan krisis, mood negatif jadi netral, sinyal kesepian tidak menyala, dan ditempel `ABSTRACT_HINT` (beropini pakai "gue", tanpa menggurui, penutup spesifik) bila bukan domain khusus. Bila ada "gue/aku", mode empati tetap penuh. `plan()` mengembalikan `abstract`. Soal emas abs-1..abs-5 + aturan online `pakaiGue`, `tanpaPenutupGenerik`. 217 tes lulus di sandbox; BELUM di-deploy.
 Pasang: `git pull ; unzip -o dea-tahap-b3.zip ; git add -A ; git commit -m "tahap B3 pertanyaan umum" ; git pull --rebase ; git push`.
+
+## Tahap C (7 Des 2026): obrolan tahan gagal + mulai cepat
+Temuan dari data `ai_usage` 30 hari (Supabase): 306 permintaan, 48 gagal (~16%), hampir semua `kuota` (429 dari provider; Groq paling sering). Tidak ada satu pun baris `grok` (cek `GROK_API_KEY` terpasang atau tidak: `GET /health` -> `grok`).
+| Bagian | Isi | Status |
+|---|---|---|
+| Jatah dikembalikan | `refund()` di guard.js sudah ada tapi tidak pernah dipanggil. Sekarang `giveBack()` di worker.js dipanggil saat semua model gagal, FAIL_TEXT jalur Thinking, dan pencarian internet mati tanpa jawaban | di kode, diuji |
+| Aliran macet | `sseText` punya batas diam per bacaan (`STREAM_IDLE_MS`, bawaan 25 dtk); dulu bisa menggantung selamanya setelah token pertama | di kode, diuji |
+| Jawaban terpotong | aliran yang berakhir tanpa sinyal selesai (finish_reason/finishReason/[DONE]) dianggap putus. `restOf()` melanjutkan dari model berikutnya (pesan asisten + `CONTINUE_NOTE`); bila tak ada yang bisa, kirim `<!--cut-->` dan layar menulis catatan jujur | di kode, diuji |
+| Klien | `js/app.js`: coba ulang otomatis SEKALI bila gagal sebelum ada teks; catatan terputus; batas diam 60 dtk | di kode, diuji di Chrome |
+| Mulai cepat | `js/home.js` + `css/style.css`: 4 chip (Gunung, Konser, Trip, Curhat) di bawah kotak chat, ID/EN | di kode, diuji |
+| Tes | `tests/ketahanan.test.mjs` (7 skenario gangguan), 4 tes baru di `tests/front.e2e.mjs`. 271 tes unit + 11 e2e lulus | |
+Catatan: `STREAM_IDLE_MS` bisa diubah lewat env. BELUM di-deploy/diuji di produksi.
+Pasang: `git pull ; unzip -o dea-tahap-c.zip ; git add -A ; git commit -m "tahap C tahan gagal" ; git pull --rebase ; git push`.

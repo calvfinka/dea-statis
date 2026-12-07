@@ -26,7 +26,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, GET, OPTIONS" };
 
 let browser;
-async function halaman({ jawab = "Halo! Ini jawaban Dea.", viewport = { width: 360, height: 740 } } = {}) {
+async function halaman({ jawab = "Halo! Ini jawaban Dea.", viewport = { width: 360, height: 740 }, respon = null } = {}) {
   const ctx = await browser.newContext({ viewport });
   const posts = [], masalah = [];
   await ctx.route("**/*", async (route) => {
@@ -42,6 +42,7 @@ async function halaman({ jawab = "Halo! Ini jawaban Dea.", viewport = { width: 3
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
       let b = {}; try { b = JSON.parse(req.postData() || "{}"); } catch (e) {}
       posts.push(b);
+      if (respon) { const r = respon(posts.length); return route.fulfill({ status: r.status || 200, body: r.body, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } }); }
       return route.fulfill({ status: 200, body: jawab, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
     }
     if (u.hostname === "cdn.jsdelivr.net") return route.fulfill({ status: 200, body: "/* stub */", headers: { "content-type": "text/javascript" } });
@@ -147,5 +148,49 @@ test("pesan krisis dari tamu tidak disela pertanyaan nama", { skip: lewati }, as
   await page.waitForSelector(`#thread .bubble:has-text("Halo! Ini jawaban Dea")`);
   assert.equal(posts.length, 1);
   assert.equal((await teks(page, "#thread .bubble")).filter((t) => /kenalan dulu/i.test(t)).length, 0);
+  await ctx.close();
+});
+
+test("gagal sesaat (503) -> dicoba ulang otomatis sekali, pengguna langsung dapat jawaban", { skip: lewati }, async () => {
+  const { ctx, page, posts } = await halaman({ respon: (n) => n === 1 ? { status: 503, body: '{"code":"busy"}' } : { body: "Jawaban setelah coba ulang otomatis." } });
+  await page.evaluate(() => localStorage.setItem("dea-nama", "Dimas"));
+  await page.reload();
+  await page.waitForSelector("#demo-input");
+  await kirimHome(page, "halo dea, ceritain dong");
+  await page.waitForFunction(() => /setelah coba ulang otomatis/.test(document.body.innerText), null, { timeout: 15000 });
+  assert.equal(posts.length, 2);
+  assert.equal(await page.locator(".t-fail").count(), 0);
+  await ctx.close();
+});
+test("gagal terus -> kartu gagal dengan tombol Coba lagi (tidak diulang tanpa henti)", { skip: lewati }, async () => {
+  const { ctx, page, posts } = await halaman({ respon: () => ({ status: 503, body: '{"code":"busy"}' }) });
+  await page.evaluate(() => localStorage.setItem("dea-nama", "Dimas"));
+  await page.reload();
+  await page.waitForSelector("#demo-input");
+  await kirimHome(page, "halo dea, ceritain dong");
+  await page.waitForSelector(".t-fail", { timeout: 15000 });
+  assert.equal(posts.length, 2);
+  await ctx.close();
+});
+test("jawaban terputus (penanda dari Worker) -> catatan jujur ditampilkan, penanda tidak bocor", { skip: lewati }, async () => {
+  const { ctx, page } = await halaman({ respon: () => ({ body: "Awal jawaban yang panjang\n\n<!--cut-->" }) });
+  await page.evaluate(() => localStorage.setItem("dea-nama", "Dimas"));
+  await page.reload();
+  await page.waitForSelector("#demo-input");
+  await kirimHome(page, "halo dea, ceritain dong");
+  await page.waitForFunction(() => /terputus karena koneksi/.test(document.body.innerText), null, { timeout: 15000 });
+  assert.ok(!/cut-->/.test(await page.evaluate(() => document.body.innerText)));
+  await ctx.close();
+});
+
+test("mulai cepat: ketuk chip mengirim pertanyaan ke Worker", { skip: lewati }, async () => {
+  const { ctx, page, posts } = await halaman({ jawab: "Jawaban rencana gunung." });
+  await page.evaluate(() => localStorage.setItem("dea-nama", "Dimas"));
+  await page.reload();
+  await page.waitForSelector("#h-chips button");
+  assert.equal(await page.locator("#h-chips button").count(), 4);
+  await page.locator("#h-chips button").first().click();
+  await page.waitForFunction(() => /Jawaban rencana gunung/.test(document.body.innerText), null, { timeout: 15000 });
+  assert.match(posts[0].history.at(-1).content, /naik gunung/);
   await ctx.close();
 });

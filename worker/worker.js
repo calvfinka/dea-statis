@@ -17,7 +17,7 @@ import { pahamLayer } from './paham.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { NGOBROL_PERSONA, JATI_DIRI_DME, kenalLayer } from './persona.js';
-import { identify, charge, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
+import { identify, charge, refund, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artikelDraft } from './artikel.js';
 import { artisCek, cekSatu } from './cek.js';
@@ -92,6 +92,8 @@ const EMPATHY_LAYER = [
 ].join('\n');
 
 /* ---------- Mode Thinking + Mode Internet (lapisan tambahan di paling bawah prompt Dea; persona dan data event TIDAK diubah) ---------- */
+const CUT_MARK = '\n\n<!--cut-->'; // penanda untuk layar: jawaban terputus di tengah dan tidak bisa dilanjutkan server (dibuang klien, diganti catatan)
+const CONTINUE_NOTE = '(Sistem: jawabanmu barusan terputus di tengah kalimat. Lanjutkan LANGSUNG dari kata terakhir, jangan mengulang, jangan membuka dengan sapaan atau permintaan maaf, dan jangan menyebut bahwa kamu terputus.)';
 const THINK_LINE = '_Dea lagi mikir..._\n\n';
 const BUILD = 'internet-v3';
 const NETFAIL_MARK = '<!--netfail-->'; // penanda untuk layar: pencarian internet GAGAL (dibuang klien)
@@ -747,13 +749,23 @@ const pickGemini = (j) => {
   return p ? p.map((x) => x.text || '').join('') : '';
 };
 
-async function* sseText(res, pick) {
+/* Aliran SSE dengan dua penjaga: (1) batas DIAM per bacaan (STREAM_IDLE_MS, bawaan 25 dtk) supaya aliran macet tidak menggantung selamanya,
+   (2) sinyal selesai (finish_reason / finishReason / [DONE]). Aliran yang berakhir TANPA sinyal selesai = terputus di tengah -> galat 'cut',
+   supaya jawaban terpotong tidak dianggap lengkap. */
+let STREAM_IDLE_MS = 25000; // dapat diubah lewat env STREAM_IDLE_MS (diset tiap permintaan)
+const finishedChunk = (j) => !!(j && ((j.choices && j.choices[0] && j.choices[0].finish_reason) || (j.candidates && j.candidates[0] && j.candidates[0].finishReason)));
+async function* sseText(res, pick, idleMs) {
   const rd = res.body.getReader();
   const dec = new TextDecoder();
-  let buf = '';
+  const idle = idleMs || STREAM_IDLE_MS;
+  let buf = '', done_ = false;
+  const readIdle = () => {
+    let t;
+    return Promise.race([rd.read(), new Promise((_, rej) => { t = setTimeout(() => { const e = new Error('idle'); e.status = 0; e.idle = true; rej(e); }, idle); })]).finally(() => clearTimeout(t));
+  };
   try {
     for (;;) {
-      const { done, value } = await rd.read();
+      const { done, value } = await readIdle();
       if (done) break;
       buf += dec.decode(value, { stream: true });
       let i;
@@ -762,13 +774,15 @@ async function* sseText(res, pick) {
         buf = buf.slice(i + 1);
         if (!line.startsWith('data:')) continue;
         const d = line.slice(5).trim();
-        if (d === '[DONE]') return;
+        if (d === '[DONE]') { done_ = true; return; }
         let j;
         try { j = JSON.parse(d); } catch (e) { continue; }
         const t = pick(j);
+        if (finishedChunk(j)) done_ = true;
         if (t) yield t;
       }
     }
+    if (!done_) { const e = new Error('cut'); e.status = 0; e.cut = true; throw e; }
   } finally { try { rd.cancel(); } catch (e) {} }
 }
 
@@ -1040,6 +1054,7 @@ const deaCore = {
     if (request.method !== 'POST') return json({ code: 'method', message: 'Gunakan POST.' }, 405, okOrigin ? origin : null);
     if (!okOrigin) return json({ code: 'origin', message: 'Origin tidak diizinkan.' }, 403, null);
 
+    STREAM_IDLE_MS = parseInt(env && env.STREAM_IDLE_MS, 10) || 25000;
     const ip = ipKey(request.headers.get('CF-Connecting-IP'));
     if (limited(ip)) return json({ code: 'rate', message: 'Terlalu banyak permintaan. Tunggu sebentar ya.' }, 429, origin);
 
@@ -1087,7 +1102,8 @@ const deaCore = {
     // Tahap 10: Deep Research dan PDF hanya untuk akun login. Ditolak SEBELUM memotong jatah.
     const lock = loginOnly(ident.kind, !!topic, hasPdf, hasAudio);
     if (lock) return json({ code: 'login', message: lock }, 403, origin);
-    const quota = await charge(env, ident, hasImg || hasPdf || hasAudio ? MEDIA_COST : topic ? RESEARCH_COST : 1);
+    const costPaid = hasImg || hasPdf || hasAudio ? MEDIA_COST : topic ? RESEARCH_COST : 1;
+    const quota = await charge(env, ident, costPaid);
     if (!quota.ok) {
       return json({ code: quota.reason, message: denyMessage(quota, ident.kind), retryAfter: quota.retryAfter, limit: quota.limit, remaining: quota.remaining },
         429, origin, Object.assign({ 'Retry-After': String(quota.retryAfter) }, quotaHeaders(quota)));
@@ -1200,13 +1216,14 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     let lastErr = '';
 
     /* Satu langkah model. Bila Grok/Gemini menolak pengaturan (400), ulangi sekali tanpa pengaturan itu sebelum pindah ke cadangan. */
-    const openStep = async (st) => {
+    const openStep = async (st, hist) => {
+      const hs = hist || history;
       const sms = media ? ms : firstMs(st, env); // media tetap 22 dtk; teks memakai batas token-pertama yang lebih ketat
       const run = (o) => st.k === 'grok'
-        ? openGrok(st.model, history, system, env.GROK_API_KEY, items, sms, o)
+        ? openGrok(st.model, hs, system, env.GROK_API_KEY, items, sms, o)
         : st.k === 'groq'
-          ? openGroq(st.model, history, system, env.GROQ_API_KEY, items, sms, o)
-          : openGemini(history, system, env.GEMINI_API_KEY, items, sms, o, st.model);
+          ? openGroq(st.model, hs, system, env.GROQ_API_KEY, items, sms, o)
+          : openGemini(hs, system, env.GEMINI_API_KEY, items, sms, o, st.model);
       try { return await run(opts); }
       catch (e) { if ((st.k === 'gemini' || st.k === 'grok') && e && e.status === 400) return await run({ ...opts, plain: true }); throw e; }
     };
@@ -1238,6 +1255,30 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
 
     /* Mode Internet. Urutan: (1) searchInternet() = Tavily / Serper; hasilnya DISISIPKAN ke prompt lalu rantai model biasa (Gemini -> Groq) menyusun jawaban,
        (2) cadangan: Gemini + Google Search, (3) bila semuanya gagal: kalimat tetap yang jujur (bukan model yang berimprovisasi "belum punya data"). */
+    /* Jatah dikembalikan bila permintaan akhirnya tidak terlayani (semua model gagal / pencarian mati tanpa jawaban). Tidak menahan balasan. */
+    const giveBack = () => { try { const p = refund(env, ident, costPaid); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; } catch (e) { return null; } };
+
+    /* Aliran tahan putus: bila model putus / macet / berhenti tanpa sinyal selesai SETELAH jawaban mulai tampil, lanjutkan dari model berikutnya
+       (jawaban sebelumnya dikirim sebagai pesan asisten + perintah lanjut). Bila tak ada yang bisa melanjutkan, kirim penanda CUT_MARK supaya layar
+       memberi tahu bahwa jawaban terpotong (bukan diam-diam dianggap lengkap). */
+    const restOf = (st0, h0) => (async function* () {
+      let got = String(h0.first || ''), cur = h0, idx = steps.indexOf(st0);
+      for (;;) {
+        try {
+          for (;;) { const n = await cur.it.next(); if (n.done) return; got += n.value; yield n.value; }
+        } catch (e) { noteErr(steps[idx] || st0, e); }
+        let resumed = false;
+        for (let k = idx + 1; k < steps.length; k++) {
+          try {
+            const hist = history.concat([{ role: 'assistant', content: got }, { role: 'user', content: CONTINUE_NOTE }]);
+            cur = await openStep(steps[k], hist);
+            idx = k; got += String(cur.first); resumed = true; yield cur.first; break;
+          } catch (e2) { noteErr(steps[k], e2); }
+        }
+        if (!resumed) { yield CUT_MARK; return; }
+      }
+    })();
+
     let netSites = null, netMark = '';
     const tryInternet = async () => {
       if (!wantNet) return null;
@@ -1272,6 +1313,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         const net = await tryInternet();
         if (net) {
           track({ ok: !net.down, err: net.down ? 'net_down' : undefined, provider: 'gemini', model: gemModel(env) + '+search', total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(net.text.length) });
+          if (net.down) giveBack();
           yield (net.down ? NETFAIL_MARK : '') + net.text + netTail(net);
           return;
         }
@@ -1282,12 +1324,13 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
           const ttft = Date.now() - t0;
           let chars = String(h.first).length;
           yield h.first;
-          try { for (;;) { const n = await h.it.next(); if (n.done) break; chars += String(n.value).length; yield n.value; } } catch (e) { /* putus di tengah: teks yang sudah terkirim tetap dipakai */ }
+          try { const r = restOf(st, h); for (;;) { const n = await r.next(); if (n.done) break; chars += String(n.value).length; yield n.value; } } catch (e) { /* tidak terjadi: restOf menelan galat */ }
           const tail = sourcesTail(); if (tail) yield tail;
           track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) });
           return;
         }
         failInfo();
+        giveBack();
         yield FAIL_TEXT;
       })();
       return streamResponse({ first: '', it: gen }, origin, cardsPrefix(cards) + THINK_LINE + (wantNet ? NET_MARK : ''), qh, null, tidyNew());
@@ -1296,6 +1339,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     const net = await tryInternet();
     if (net) {
       track({ ok: !net.down, err: net.down ? 'net_down' : undefined, provider: 'gemini', model: gemModel(env) + '+search', total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(net.text.length) });
+      if (net.down) giveBack();
       return json({ text: makeTidy(2, 2).all(net.text) + netTail(net) }, 200, origin, qh);
     }
     for (const st of steps) {
@@ -1303,7 +1347,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         if (wantStream) {
           const h = await openStep(st);
           const ttft = Date.now() - t0;
-          return streamResponse(h, origin, cardsPrefix(cards), qh, (chars) => track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) }), tidyNew());
+          return streamResponse({ first: h.first, it: restOf(st, h) }, origin, cardsPrefix(cards), qh, (chars) => track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) }), tidyNew());
         }
         const text = await callStep(st);
         track({ ok: true, provider: st.k, model: st.model, total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(text.length) });
@@ -1311,6 +1355,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
       } catch (e) { noteErr(st, e); }
     }
     const { allAuth, gone } = failInfo();
+    await giveBack();
     if (gone) return json({ code: 'down', message: 'Layanan AI sedang dalam perbaikan. Pemilik situs sudah dikabari, coba lagi nanti ya.' }, 503, origin);
     if (media && !allAuth) {
       // Jangan bilang "ramai" tanpa arah: beri tahu bahwa yang gagal adalah membaca lampiran, dan lampiran bisa dikirim ulang.

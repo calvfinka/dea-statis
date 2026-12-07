@@ -41,4 +41,26 @@
     var nc = $("new-chat");
     if (nc) nc.click();
   }, true);
+
+  /* ---- jalan pintas: 4 pertanyaan awal yang paling relevan dengan Dea (gunung, konser, trip, curhat). Ketuk = kirim; hilang setelah obrolan dimulai. ---- */
+  var form = $("demo-form");
+  if (form && !$("h-chips")) {
+    var CH = EN
+      ? [["Hiking", "Plan an easy 2-day hike for a beginner"], ["Concerts", "How do I plan a night out at a concert without overspending?"], ["Trips", "Plan a relaxed 3-day trip to Yogyakarta"], ["Just talk", "I'm tired today, can I vent for a bit?"]]
+      : [["Gunung", "Susunin rencana naik gunung 2 hari buat pemula"], ["Konser", "Gimana cara nonton konser tanpa bikin dompet jebol?"], ["Trip", "Bikinin itinerary Jogja 3 hari 2 malam yang santai"], ["Curhat", "Gue lagi capek banget hari ini, boleh curhat?"]];
+    var box = document.createElement("div");
+    box.id = "h-chips"; box.className = "h-chips";
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", EN ? "Quick starts" : "Mulai cepat");
+    CH.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = c[0]; b.title = c[1];
+      b.addEventListener("click", function () {
+        ta.value = c[1];
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      });
+      box.appendChild(b);
+    });
+    form.insertAdjacentElement("afterend", box);
+  }
 })();
