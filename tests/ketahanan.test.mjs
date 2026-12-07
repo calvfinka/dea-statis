@@ -83,3 +83,11 @@ test("200 tapi isi galat / kosong / kena safety -> pindah model", silent(async (
   behave = { grok: () => new Response("", { status: 200 }), gemini: () => gemSse(["G ok"]), groq: () => sse(["Q"]) };
   assert.match((await chat()).text, /G ok/);
 }));
+test("hitungan dikirim ke model sebagai hasil mesin (pasti benar)", silent(async () => {
+  let sys = "";
+  const cap = (init) => { try { sys = JSON.parse(init.body).messages[0].content; } catch (e) {} return sse(["ok"]); };
+  behave = { grok: cap, gemini: bad(500), groq: bad(500) };
+  const r = await chat("berapa 1.250.000 x 12 ?");
+  assert.equal(r.status, 200);
+  assert.match(sys, /HASIL HITUNG/); assert.match(sys, /= 15\.000\.000/);
+}));

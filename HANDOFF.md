@@ -128,3 +128,15 @@ Temuan dari data `ai_usage` 30 hari (Supabase): 306 permintaan, 48 gagal (~16%),
 | Tes | `tests/ketahanan.test.mjs` (7 skenario gangguan), 4 tes baru di `tests/front.e2e.mjs`. 271 tes unit + 11 e2e lulus | |
 Catatan: `STREAM_IDLE_MS` bisa diubah lewat env. BELUM di-deploy/diuji di produksi.
 Pasang: `git pull ; unzip -o dea-tahap-c.zip ; git add -A ; git commit -m "tahap C tahan gagal" ; git pull --rebase ; git push`.
+
+## Tahap D (7 Des 2026): otak lebih cermat, jawaban rapi, tampilan ringkas
+Memasang ulang berkas tahap C yang sama (app.js, style.css, worker.js, front.e2e.mjs, ketahanan.test.mjs); ZIP D memuat versi terbaru, jadi pasang D setelah C (atau D saja).
+| Bagian | Isi | Status |
+|---|---|---|
+| Kalkulator | `worker/hitung.js` (murni, tanpa eval): 1.250.000, 1,5, 2jt, 500rb, "15% dari 2jt", "dikali/dibagi", ^, kurung. Hasil masuk prompt sebagai `[HASIL HITUNG ... PASTI BENAR]` (mode ngobrol, bukan krisis). Tanggal, nomor telepon, versi tidak dihitung. Uji: `node --test tests/hitung.test.mjs` | di kode, diuji |
+| Cara menjawab | `JAWAB_NOTE` di worker.js: jawaban langsung dulu, isi terstruktur (daftar/tabel/kode), cek ulang angka dan nama, jujur soal ketidakpastian. Hanya saat Dea berpikir dalam dan bukan obrolan perasaan/krisis/romantis/di bawah umur; persona tidak diubah | di kode |
+| Bar aksi jawaban | `js/thread.js`: 4 aksi utama (Salin, 👍, 👎, Buat ulang) + menu Lainnya (Bagikan, Cari gambar/video, Markdown, Slide, Unduh .txt/.md). Buat ulang: event `dea:regen` ditangani `app.js` lewat jalur coba-lagi (pesan tidak dobel). Ikon `l-refresh` di index.html | di kode, diuji di Chrome |
+| Sapaan | `css/style.css`: sapaan seimbang dua baris, ukuran menyesuaikan, nama panjang tidak melebar | di kode |
+| Tes | 277 unit + 12 e2e lulus | |
+Temuan produksi: 244 dari 306 jawaban (30 hari) lewat Groq gpt-oss-120b; Grok tidak pernah terpakai. Kecerdasan Dea paling dibatasi model ini; memasang `GROK_API_KEY` (atau memakai model Gemini terbaik untuk pertanyaan sulit) memberi lonjakan kualitas terbesar. BELUM di-deploy.
+Pasang: `git pull ; unzip -o dea-tahap-d.zip ; git add -A ; git commit -m "tahap D" ; git pull --rebase ; git push`.

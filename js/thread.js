@@ -270,25 +270,8 @@
   }
   function buildActions() {
     var d = document.createElement("div"); d.className = "t-actions";
-    var c = document.createElement("span"); c.className = "a-wrap";
-    c.innerHTML = '<button type="button" class="a-ico" aria-label="' + T("Ubah jawaban jadi…") + '" title="' + T("Ubah jawaban jadi…") + '">' + ICON("repeat") + '</button>';
-    c.appendChild(menuOf([
-      ["copy", "Teks polos (salin)", function () { copy(plain(context(d).a), "Disalin sebagai teks."); }],
-      ["file", "Markdown (salin)", function () { var x = context(d); copy("# " + x.q + "\n\n" + x.a, "Disalin sebagai Markdown."); }],
-      ["slides", "Slide", function () { openDeck(d.previousElementSibling, context(d).q); }]
-    ]));
-    c.firstChild.addEventListener("click", function () { toggleMenu(c.lastChild); });
-    var e = document.createElement("span"); e.className = "a-wrap";
-    e.innerHTML = '<button type="button" class="a-ico" aria-label="' + T("Ekspor") + '" title="' + T("Ekspor") + '">' + ICON("download") + '</button>';
-    e.appendChild(menuOf([
-      ["file", "Unduh .txt", function () { var x = context(d); save("dea-jawaban.txt", x.q + "\n\n" + plain(x.a) + "\n", "text/plain"); }],
-      ["file", "Unduh .md", function () { var x = context(d); save("dea-jawaban.md", "# " + x.q + "\n\n" + x.a + "\n", "text/markdown"); }]
-    ]));
-    e.firstChild.addEventListener("click", function () { toggleMenu(e.lastChild); });
     var cp = document.createElement("button"); cp.type = "button"; cp.className = "a-ico"; cp.setAttribute("aria-label", T("Salin jawaban")); cp.innerHTML = ICON("copy");
     cp.addEventListener("click", function () { copy(plain(context(d).a), "Jawaban disalin."); });
-    var sh = document.createElement("button"); sh.type = "button"; sh.className = "a-ico"; sh.setAttribute("aria-label", T("Bagikan jawaban")); sh.innerHTML = ICON("share");
-    sh.addEventListener("click", function () { var x = context(d); shareText(x.q + "\n\n" + plain(x.a)); });
     var up = rateBtn("Jawaban membantu", "thumbs-up"), dn = rateBtn("Jawaban kurang tepat", "thumbs-down");
     up.dataset.rate = "1"; dn.dataset.rate = "-1";
     up.addEventListener("click", function () { rate(d, 1); });
@@ -300,12 +283,22 @@
       ["file", "Kurang lengkap", function () { rate(d, -1, "kurang"); }]
     ]));
     dn.addEventListener("click", function () { rate(d, -1, null, dw.lastChild); });
-    var media = [["image", "Cari gambar"], ["video", "Cari video"]].map(function (m) {
-      var x = rateBtn(m[1], m[0]); x.dataset.media = m[0]; x.title = T(m[1]);
-      x.addEventListener("click", function () { showMedia(d, m[0]); });
-      return x;
-    });
-    [cp, up, dw, sh, media[0], media[1], c, e].forEach(function (x) { d.appendChild(x); });
+    /* Aksi utama: Salin, 👍, 👎, Buat ulang. Sisanya (bagikan, gambar, video, markdown, slide, unduh) dilipat di menu "Lainnya". */
+    var rg = document.createElement("button"); rg.type = "button"; rg.className = "a-ico a-regen"; rg.setAttribute("aria-label", T("Buat ulang jawaban")); rg.title = T("Buat ulang jawaban"); rg.innerHTML = ICON("refresh");
+    rg.addEventListener("click", function () { document.dispatchEvent(new CustomEvent("dea:regen")); });
+    var mo = document.createElement("span"); mo.className = "a-wrap";
+    mo.innerHTML = '<button type="button" class="a-ico" aria-label="' + T("Lainnya") + '" title="' + T("Lainnya") + '">' + ICON("dots") + '</button>';
+    mo.appendChild(menuOf([
+      ["share", "Bagikan", function () { var x = context(d); shareText(x.q + "\n\n" + plain(x.a)); }],
+      ["image", "Cari gambar", function () { showMedia(d, "image"); }],
+      ["video", "Cari video", function () { showMedia(d, "video"); }],
+      ["file", "Salin sebagai Markdown", function () { var x = context(d); copy("# " + x.q + "\n\n" + x.a, "Disalin sebagai Markdown."); }],
+      ["slides", "Jadikan slide", function () { openDeck(d.previousElementSibling, context(d).q); }],
+      ["download", "Unduh .txt", function () { var x = context(d); save("dea-jawaban.txt", x.q + "\n\n" + plain(x.a) + "\n", "text/plain"); }],
+      ["download", "Unduh .md", function () { var x = context(d); save("dea-jawaban.md", "# " + x.q + "\n\n" + x.a + "\n", "text/markdown"); }]
+    ]));
+    mo.firstChild.addEventListener("click", function () { toggleMenu(mo.lastChild); });
+    [cp, up, dw, rg, mo].forEach(function (x) { d.appendChild(x); });
     return d;
   }
 

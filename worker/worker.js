@@ -14,6 +14,7 @@ import { komunikasi } from './komunikasi.js';
 import { claudeLogic } from './claude.js';
 import { compactHistory, ringkasNote } from './ringkas.js';
 import { pahamLayer } from './paham.js';
+import { hitungNote } from './hitung.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { NGOBROL_PERSONA, JATI_DIRI_DME, kenalLayer } from './persona.js';
@@ -117,6 +118,10 @@ const INTERNET_NOTE =
   '(3) sebut tanggal/harga/jam apa adanya, ingatkan bahwa bisa berubah dan cek penjual atau situs resmi untuk tiket; (4) jangan menempelkan tautan mentah atau mengutip panjang. Gaya, panjang, "beb" maksimal 2x, dan emoji maksimal 2 tetap seperti biasa.';
 const DATE_NOTE = '[TANGGAL] Hari ini {TODAY} (WIB). Pengetahuan bawaanmu bisa tertinggal: jabatan, tokoh, juara, harga, rilis, dan kejadian terbaru bisa sudah berganti. Kalau tidak ada hasil pencarian internet di bawah dan pertanyaannya soal hal terkini, jangan menyebut jawaban dengan yakin dari ingatan; bilang terus terang bahwa infonya mungkin sudah berubah dan sarankan cek sumber resmi. Jangan menebak angka spesifik (kode pos, nomor, alamat, jarak) kalau tidak yakin.';
 const UMUM_NOTE = '[PENGETAHUAN UMUM] Kamu juga boleh menjawab pertanyaan di luar topik mode ini (pengetahuan umum, tugas, coding, dan sebagainya) dengan benar dan singkat, jangan menolak dengan alasan "cuma bahas trip". Setelah itu boleh arahkan pelan-pelan kembali ke topik mode ini kalau relevan.';
+/* Cara menjawab pertanyaan faktual / teknis / analisis (hanya saat Dea berpikir dalam dan bukan obrolan perasaan): jawaban dulu, lalu isi terstruktur, lalu cek ulang. Gaya Dea tetap. */
+const JAWAB_NOTE = '[CARA MENJAWAB PERTANYAAN FAKTUAL / TEKNIS / ANALISIS]\n' +
+  '1) Buka dengan jawaban langsung dalam 1-2 kalimat, baru penjelasan. 2) Susun isi agar mudah dipindai: daftar bernomor untuk langkah, poin untuk hal sejajar, tabel markdown bila membandingkan 2+ hal pada 3+ aspek, blok kode untuk kode, judul "## " hanya bila ada lebih dari 3 bagian. Jangan menumpuk format untuk jawaban pendek. ' +
+  '3) Sebelum menulis, cek ulang angka, nama, tanggal, dan alur logika; pisahkan jelas mana yang pasti dan mana yang perkiraan; kalau tidak yakin, katakan terus terang, jangan mengarang. 4) Boleh tutup dengan satu saran lanjutan yang spesifik, bukan basa-basi. Gaya Dea (santai, hangat, to the point) tetap dipertahankan.';
 const FAIL_TEXT = 'Duh, gue lagi nggak bisa jawab nih, servernya lagi ramai banget. Coba kirim lagi sebentar lagi ya.';
 
 /* Perlu cari internet? Hanya soal event / tiket / jadwal / harga / cuaca, dan hanya bila datanya TIDAK ada di data situs, tempat (Supabase), atau memori. */
@@ -1148,6 +1153,7 @@ const deaCore = {
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) system += '\n\n' + kom; }
     if (heavy && cl.text) system += '\n\n' + cl.text;
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
+    if (isNgobrol && !mind.crisis) { const hn = hitungNote(history[history.length - 1].content); if (hn) system += '\n\n' + hn; } // hitungan dikerjakan mesin (hitung.js)
     if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
     let pz = { text: '', deep: false };
     if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) system += '\n\n' + pz.text; }
@@ -1164,6 +1170,7 @@ const deaCore = {
     const wantNet = research || !isSearch && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, isNgobrol ? siteBlock : evCtx, placeBlock, mind);
     const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || pz.deep || (data && data.thinking === true)));
     if (think) system += '\n\n' + thinkNote(history);
+    if (isNgobrol && think && !(mind.crisis || mind.serious || mind.lonely || mind.romance || mind.minor)) system += '\n\n' + JAWAB_NOTE;
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
     const tidyNew = () => (isNgobrol ? makeTidy(2, 2) : null);
 

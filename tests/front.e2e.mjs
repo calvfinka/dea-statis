@@ -194,3 +194,25 @@ test("mulai cepat: ketuk chip mengirim pertanyaan ke Worker", { skip: lewati }, 
   assert.match(posts[0].history.at(-1).content, /naik gunung/);
   await ctx.close();
 });
+
+test("bar aksi: 4 aksi utama + menu Lainnya; Buat ulang mengirim ulang pertanyaan tanpa menggandakan pesan", { skip: lewati }, async () => {
+  const { ctx, page, posts } = await halaman({ respon: (n) => ({ body: n === 1 ? "Jawaban pertama dari Dea." : "Jawaban kedua setelah dibuat ulang." }) });
+  await page.evaluate(() => localStorage.setItem("dea-nama", "Dimas"));
+  await page.reload(); await page.waitForSelector("#demo-input");
+  await kirimHome(page, "jelaskan singkat apa itu API");
+  await page.waitForFunction(() => /Jawaban pertama dari Dea/.test(document.body.innerText), null, { timeout: 15000 });
+  const nUser = await page.locator(".msg.user").count();
+  await page.locator(".msg:not(.user) .bubble").last().click();
+  await page.waitForSelector(".t-actions.open");
+  assert.equal(await page.locator(".t-actions.open > .a-ico, .t-actions.open > .a-wrap").count(), 5);
+  await page.locator(".t-actions.open .a-wrap").last().locator("button").first().click();
+  assert.ok((await page.locator(".t-actions.open .s-menu:not([hidden]) button").count()) >= 5);
+  await page.keyboard.press("Escape"); await page.evaluate(() => document.body.click());
+  await page.locator(".t-actions.open .a-regen").click();
+  await page.waitForFunction(() => /Jawaban kedua setelah dibuat ulang/.test(document.body.innerText), null, { timeout: 15000 });
+  assert.equal(posts.length, 2);
+  assert.equal(await page.locator(".msg.user").count(), nUser);
+  assert.ok(!/Jawaban pertama dari Dea/.test(await page.evaluate(() => document.body.innerText)));
+  await page.screenshot({ path: "/home/claude/scratch/bar.png" });
+  await ctx.close();
+});

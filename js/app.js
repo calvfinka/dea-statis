@@ -630,6 +630,17 @@
   // Daftar suara di sebagian browser baru terisi belakangan; muat ulang saat siap.
   if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
+  /* Buat ulang: tombol di bawah jawaban terakhir. Jawaban terakhir dibuang dari riwayat lalu pertanyaannya dikirim lagi lewat jalur "coba lagi" (pesan tidak dobel). */
+  document.addEventListener("dea:regen", () => {
+    if (pending) return;
+    const chat = active();
+    if (!chat || chat.msgs.length < 2) return;
+    const last = chat.msgs[chat.msgs.length - 1], q = chat.msgs[chat.msgs.length - 2];
+    if (last.role !== "dea" || q.role !== "user") return;
+    chat.msgs.pop();
+    send(q.content, { retry: { text: q.content, files: [], msgId: q.id, opts: {} } });
+  });
+
   async function send(raw, opts) {
     const retry = opts && opts.retry ? opts.retry : null;
     const text = retry ? retry.text : (raw || "").trim();
