@@ -1,0 +1,44 @@
+name: Notif Discord
+# Kabar ke Discord: (1) tiap ada push ke main, (2) hasil CI (lulus/gagal).
+# Butuh secret repo DISCORD_WEBHOOK_URL (GitHub > Settings > Secrets and variables > Actions). Kosong = diam, tidak error.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  kabar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kirim ke Discord
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PUSH_MSG: ${{ github.event.head_commit.message }}
+          PUSH_WHO: ${{ github.event.head_commit.author.name }}
+          PUSH_SHA: ${{ github.sha }}
+          RUN_MSG: ${{ github.event.workflow_run.head_commit.message }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          [ -n "$HOOK" ] || { echo "DISCORD_WEBHOOK_URL belum diisi, lewati"; exit 0; }
+          if [ "$EVENT" = "push" ]; then
+            judul="Pembaruan baru di main"; warna=5793266; sha="$PUSH_SHA"; pesan="$PUSH_MSG"
+            isi="oleh ${PUSH_WHO:-?}. Cloudflare sedang men-deploy Pages dan Worker (sekitar 1-2 menit)."
+            url="https://github.com/$REPO/commit/$sha"
+          else
+            sha="$RUN_SHA"; pesan="$RUN_MSG"; url="$RUN_URL"
+            if [ "$RUN_RESULT" = "success" ]; then judul="CI lulus"; warna=5763719; isi="Semua tes hijau."
+            else judul="CI GAGAL ($RUN_RESULT)"; warna=15548997; isi="Ada yang merah, cek log di tautan."; fi
+          fi
+          pesan=$(printf '%s' "$pesan" | head -n1 | cut -c1-200)
+          jq -n --arg t "$judul" --arg d "$isi" --arg m "$pesan" --arg s "$(printf '%s' "$sha" | cut -c1-7)" --arg u "$url" --argjson c "$warna" \
+            '{username:"Dea CI",embeds:[{title:$t,url:$u,color:$c,description:($d+"\n\n**"+$s+"** "+$m)}]}' > body.json
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d @body.json "$HOOK")
+          echo "Discord: HTTP $code"
+          [ "$code" -lt 300 ]

@@ -1,0 +1,16 @@
+# Header keamanan Cloudflare Pages (berlaku untuk semua halaman).
+# Skrip inline sudah dipindah ke js/boot.js, jadi script-src tidak butuh 'unsafe-inline'.
+# style-src masih 'unsafe-inline' karena JS memakai el.style (risiko jauh lebih kecil dari skrip inline).
+# Bila menambah layanan luar (CDN, API, font), tambahkan hostnya di sini; kalau tidak, browser memblokirnya.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://dme-ai.calvfinka.workers.dev https://jhqkylnqvhrljpaknjcg.supabase.co wss://jhqkylnqvhrljpaknjcg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: microphone=(self), camera=(self), geolocation=(), payment=()
+
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache

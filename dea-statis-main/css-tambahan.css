@@ -1,0 +1,7 @@
+
+/* === Saran Lanjutan (js/lanjut.js): tombol pertanyaan lanjutan di bawah jawaban terakhir. Hapus blok ini untuk menonaktifkan tampilan. === */
+.t-next { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px 34px; padding: 0; }
+.t-next-b { max-width: 100%; padding: 8px 14px; border: 1px solid var(--hl, #e8e4dd); border-radius: 99px; background: var(--hbox, #fff); color: var(--ht, #1f1d1a); font: 500 13.5px/1.35 var(--hf, system-ui, sans-serif); text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+.t-next-b:hover, .t-next-b:focus-visible { background: var(--hpsoft, #fbeef4); border-color: var(--hp, #ec4899); outline: none; }
+@media (max-width: 719px) { .t-next { margin-left: 0; } }
+/* === akhir Saran Lanjutan === */

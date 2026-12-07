@@ -1,0 +1,42 @@
+Riwayat di halaman awal (4 Des 2026)
+- Masalah: panel Riwayat hanya ada di dalam layar chat; halaman awal tidak punya jalan ke riwayat, jadi di mode desktop Chrome (HP) yang mendarat di halaman awal tampak "kosong".
+- Perbaikan: tombol Riwayat di kiri atas halaman awal + panel geser (semua lebar layar), daftar dipakai bersama dengan panel chat (paintHistory), Esc/latar menutup.
+- Sinkron akun lebih kuat: cloudSync juga jalan bila sesi sudah siap sebelum pendengar terpasang, saat tab kembali aktif, saat pageshow dari cache, TOKEN_REFRESHED, dan setiap panel riwayat dibuka.
+
+4 Des 2026 - Tahap A: CI, tes front-end, _headers (CSP), cache-busting hash, persona satu sumber (worker/persona.js) + jati diri Dea, kenali user (js/kenal.js).
+
+Dea mode ngobrol bisa menjawab apa saja + cari internet lebih luas:
+   - worker/worker.js: bagian baru "PENGETAHUAN UMUM" di persona; larangan mengarang hanya untuk data GoWithDME (harga tiket, jadwal, alamat, cafe, fakta situs)
+   - needsInternet: tambah pemicu umum (jabatan/tokoh, juara, rilis, "hari ini/sekarang/2026", dll.) dan pemicu protes ("kok gak tau sih", "cari dong") atau saat Dea tadi bilang "belum dimuat/belum nemu": pertanyaan sebelumnya dicari ulang
+   - worker/search.js buildSearchQuery: kalimat protes digabung dengan pertanyaan sebelumnya
+   - prompt/system-prompt.txt dan supabase/functions/_shared/format.js disamakan
+   DEPLOY ULANG Worker (cd worker && sh deploy.sh) agar berlaku.
+
+Logo baru Dea (pilihan B: kotak pink-ungu, D putih, palang oranye):
+   - assets/favicon.svg, assets/apple-touch-icon.png (180px, penuh tanpa sudut), assets/og.jpg (ikon diganti)
+   - logo inline di index.html (header + sidebar), 404.html, fitur/, tanya-jawab/
+   - tautan favicon/ikon iOS diberi ?v=2 agar cache browser diperbarui
+   Nama "Dea" di sidebar tetap serif (belum diputuskan diganti Poppins).
+   Cek merek dulu (DJKI + pencarian gambar terbalik) sebelum dipakai resmi.
+
+Berkas yang berubah (timpa di Codespace):
+
+1. worker/worker.js
+   - NGOBROL_PERSONA dikompres (~967 karakter)
+   - max_tokens 1800 -> 4000
+   - EMPATHY_LAYER hanya dilampirkan bila mind.serious / lonely / romance / crisis / complex
+   - Fungsi, endpoint, query Supabase TIDAK diubah
+
+Cara timpa:
+  cp worker/worker.js <repo-kamu>/worker/worker.js
+
+Lalu deploy ulang Worker.
+
+v23 - Halaman awal minimal + login baru:
+   - index.html: halaman awal hanya logo Dea, sapaan, dan kotak chat (sidebar, chip, badge Dea Agent, tombol Create/Pro/globe, petunjuk, dan teks bergilir dihapus). Tombol Masuk + tema tetap ada di pojok kanan atas, tautan Fitur/Panduan/Tanya Jawab/Privasi satu baris tipis di bawah.
+   - js/home.js ditulis ulang (sapaan "Hai, aku Dea" untuk tamu, "Selamat <waktu>, <nama>" setelah login). #h-web tetap ada tersembunyi (dipakai app.js, pencarian web selalu aktif).
+   - Login (#login di index.html + js/auth.js): tab Masuk/Daftar, Passkey, WhatsApp OTP, email+password, daftar dengan nama panggilan + persetujuan, panel "cek email" + kirim ulang, ikon Google/Facebook/Discord/GitHub/Spotify. Alur disalin dari auth.js gowithdme.com (Edge Function send-otp, verify-otp, auth-passkey; metadata `nickname`).
+   - js/chatlog.js: kotak izin catat obrolan tidak menimpa jendela Masuk yang sedang terbuka.
+   - css/style.css v23, auth.js v12, home.js v13, chatlog.js v11.
+
+[tampilan ala Claude + PWA] css/claude-ui.css (lapisan baru setelah style.css: palet hangat, header tombol bulat, lembaran bulat, jawaban Dea sebagai teks mengalir, kotak ketik melayang, dialog jadi lembar bawah di HP), manifest.webmanifest, sw.js, js/pwa.js, ikon assets/icon-*.png. Untuk kembali ke tampilan lama: hapus <link> claude-ui.css di index.html.
