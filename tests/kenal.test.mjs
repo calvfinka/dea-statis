@@ -62,3 +62,13 @@ test("membaca jawaban: nama, kalimat perkenalan, penolakan, dan pertanyaan lain"
   assert.equal(K.sebut("namaku Dimas, mau tanya gunung"), "Dimas");
   assert.equal(K.sebut("rekomendasi gunung buat pemula"), "");
 });
+
+test("kata sehari-hari (lanjut, oke, halo) bukan nama; nama lama yang salah ikut terbuang", () => {
+  const { K, store } = muat();
+  for (const s of ["lanjut", "Lanjut", "oke", "halo", "iya dong", "gunung"]) { assert.equal(K.clean(s), "", s); assert.equal(cleanNama(s), "", s); }
+  assert.equal(K.clean("Dimas"), "Dimas");
+  assert.equal(K.clean("Siti Nur"), "Siti Nur");
+  store.set("dea-nama", "lanjut");
+  assert.equal(K.name(), "");
+  assert.equal(K.baca("lanjut").nama, undefined);
+});
