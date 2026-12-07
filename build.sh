@@ -5,7 +5,7 @@
 set -e
 rm -rf dist
 mkdir -p dist/css dist/js dist/fitur dist/tanya-jawab dist/panduan
-cp index.html 404.html robots.txt sitemap.xml _headers dist/
+cp index.html 404.html robots.txt sitemap.xml _headers manifest.webmanifest sw.js dist/
 cp css/*.css dist/css/
 cp js/*.js dist/js/
 cp -r assets dist/

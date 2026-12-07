@@ -38,3 +38,5 @@ v23 - Halaman awal minimal + login baru:
    - Login (#login di index.html + js/auth.js): tab Masuk/Daftar, Passkey, WhatsApp OTP, email+password, daftar dengan nama panggilan + persetujuan, panel "cek email" + kirim ulang, ikon Google/Facebook/Discord/GitHub/Spotify. Alur disalin dari auth.js gowithdme.com (Edge Function send-otp, verify-otp, auth-passkey; metadata `nickname`).
    - js/chatlog.js: kotak izin catat obrolan tidak menimpa jendela Masuk yang sedang terbuka.
    - css/style.css v23, auth.js v12, home.js v13, chatlog.js v11.
+
+[tampilan ala Claude + PWA] css/claude-ui.css (lapisan baru setelah style.css: palet hangat, header tombol bulat, lembaran bulat, jawaban Dea sebagai teks mengalir, kotak ketik melayang, dialog jadi lembar bawah di HP), manifest.webmanifest, sw.js, js/pwa.js, ikon assets/icon-*.png. Untuk kembali ke tampilan lama: hapus <link> claude-ui.css di index.html.

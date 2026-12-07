@@ -1,0 +1,129 @@
+/* =====================================================================
+   claude-ui.css — lapisan tampilan bersih ala Claude + mode PWA.
+   Dimuat SETELAH style.css. Hanya mengubah warna, radius, jarak, dan tata letak pesan;
+   tidak menyentuh JS. Hapus <link> ke berkas ini di index.html untuk kembali ke tampilan lama.
+   ===================================================================== */
+:root {
+  --cl-bg: #f0eee9; --cl-sheet: #f9f8f5; --cl-card: #ffffff; --cl-soft: #ebe8e1;
+  --cl-ink: #161513; --cl-mute: #6c6a63; --cl-line: #e4e1d9;
+  --cl-user: #e6ebf2; --cl-send: #161513; --cl-send-ink: #ffffff;
+  --cl-shadow: 0 1px 2px rgba(22,21,19,.05), 0 14px 34px -16px rgba(22,21,19,.22);
+  --cl-ease: cubic-bezier(.2,.8,.2,1);
+}
+html.dark {
+  --cl-bg: #1b1a18; --cl-sheet: #242321; --cl-card: #2c2b28; --cl-soft: #33312e;
+  --cl-ink: #efece6; --cl-mute: #a29d93; --cl-line: #3a3834;
+  --cl-user: #363a42; --cl-send: #efece6; --cl-send-ink: #161513;
+  --cl-shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 34px -16px rgba(0,0,0,.65);
+}
+body { background: var(--cl-bg); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a, .hist { touch-action: manipulation; }
+::selection { background: color-mix(in srgb, var(--cl-ink) 16%, transparent); }
+
+/* ---- satu palet hangat untuk halaman awal, thread, laci ---- */
+.h-app, html.dark .h-app, #studio, html.dark #studio {
+  --hb: var(--cl-sheet); --hs: var(--cl-soft); --hl: var(--cl-line); --ht: var(--cl-ink);
+  --hm: var(--cl-mute); --hbox: var(--cl-card); --hpsoft: var(--cl-soft); --hink: var(--cl-ink);
+}
+.h-app.h-min, html.dark .h-app.h-min { --hb: var(--cl-sheet); background: var(--cl-sheet); }
+#studio, #studio .stage, #studio .stage-bar { background: var(--cl-bg); }
+
+/* ---- tombol bulat di header (pola Claude) ---- */
+.h-min .h-top, #studio .stage-bar { padding-top: calc(10px + env(safe-area-inset-top)); }
+.h-min .h-top { background: var(--cl-bg); padding-bottom: 10px; }
+.h-min .h-ico, #studio .stage-bar .s-sq, #studio .stage-bar #open-rail {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--cl-card); color: var(--cl-ink);
+  box-shadow: 0 1px 2px rgba(22,21,19,.06); display: grid; place-items: center;
+}
+.h-min .h-ico:hover, #studio .stage-bar .s-sq:hover, #studio .stage-bar #open-rail:hover { background: var(--cl-soft); }
+.h-min .h-login { height: 44px; border: 0; background: var(--cl-card); box-shadow: 0 1px 2px rgba(22,21,19,.06); }
+#studio .s-title { font: 600 17px/1.3 var(--hf); color: var(--cl-ink); }
+
+/* ---- halaman awal: lembaran bulat di bawah header ---- */
+.h-app.h-min { background: var(--cl-bg); }
+.h-app.h-min .h-center {
+  background: var(--cl-sheet); border-radius: 28px 28px 0 0; margin-top: 2px;
+  box-shadow: 0 -1px 0 var(--cl-line);
+}
+.h-min .h-title { color: var(--cl-ink); font-weight: 400; }
+.h-min .h-logo-lg { box-shadow: none; }
+.h-min .h-box, #studio .dock .composer {
+  background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 28px; box-shadow: var(--cl-shadow);
+  transition: border-color .2s, box-shadow .2s;
+}
+.h-min .h-box:focus-within, #studio .dock .composer:focus-within {
+  border-color: color-mix(in srgb, var(--cl-ink) 24%, var(--cl-line));
+}
+.h-min .h-box textarea, #studio .composer textarea { font-size: 16px; color: var(--cl-ink); }
+.h-min .h-foot { background: var(--cl-sheet); }
+
+/* ---- tombol di kotak ketik: netral, kirim = hitam (terbalik di mode gelap) ---- */
+.h-min .h-round, #studio .composer > .icon-btn, #studio .composer > .c-stop { background: var(--cl-soft); color: var(--cl-ink); border: 0; }
+.h-min .h-round.plain { background: var(--cl-soft); }
+.h-min .h-send, #studio .composer > .send {
+  background: var(--cl-send); color: var(--cl-send-ink); border: 0;
+  transition: transform .15s var(--cl-ease), opacity .2s;
+}
+.h-min .h-send:active, #studio .composer > .send:active { transform: scale(.92); }
+#studio .composer > .send:disabled, .h-min .h-send:disabled { opacity: .35; }
+
+/* ---- thread: pesan pengguna = gelembung lembut, jawaban Dea = teks mengalir ---- */
+#studio .thread { background: var(--cl-sheet); border-radius: 28px 28px 0 0; margin-top: 2px; padding: 8px 18px 16px; }
+#studio .thread-inner { width: min(740px, 100%); }
+#studio .thread-inner > .msg.user, #studio .msg.user { max-width: 86%; }
+#studio .msg.user .bubble {
+  background: var(--cl-user); color: var(--cl-ink); padding: 10px 16px; border-radius: 22px 22px 8px 22px;
+  font: 400 16px/1.55 var(--hf);
+}
+#studio .thread-inner > .msg:not(.user) { padding-left: 0; margin-top: 18px; animation: clRise .35s var(--cl-ease) both; }
+#studio .msg:not(.user) .dea-name { display: none; }
+#studio .msg:not(.user) .bubble {
+  background: transparent; border: 0; padding: 0; border-radius: 0; font-size: 16px; line-height: 1.72; color: var(--cl-ink);
+}
+#studio .thread-inner > .typing { margin: 16px 0 0; padding: 6px 0; background: none; border: 0; }
+#studio .t-tabs { margin-left: 0; }
+#studio .t-src { background: var(--cl-card); border-color: var(--cl-line); }
+#studio .t-actions { margin-left: -8px; }
+#studio .t-actions .a-ico:hover { background: var(--cl-soft); }
+.t-card, #studio .t-card { background: var(--cl-card); border-color: var(--cl-line); border-radius: 16px; }
+#studio .md pre, #studio .bubble pre { background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 14px; }
+@keyframes clRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- dock datar menyatu dengan lembaran ---- */
+#studio .dock { background: var(--cl-sheet); border-top: 0; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+#studio .fine { color: var(--cl-mute); opacity: .85; }
+
+/* ---- laci riwayat & menu ---- */
+.h-drawer, #studio .rail { background: var(--cl-bg); border-right: 0; }
+@media (max-width: 1099px) { .h-drawer, #studio .rail { border-radius: 0 28px 28px 0; } }
+.h-drawer .hist, #studio .hist { border-radius: 16px; }
+.h-drawer .hist.on, .h-drawer .hist:hover, #studio .hist.on, #studio .hist:hover { background: var(--cl-soft); }
+.h-drawer .hist .t, #studio .hist .t { font-size: 15px; }
+#studio .rail .btn.wide { height: 44px; border-radius: 16px; background: var(--cl-card); border-color: var(--cl-line); }
+.hd-scrim, #studio .scrim { backdrop-filter: blur(2px); }
+.s-menu { background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 20px; padding: 8px; box-shadow: var(--cl-shadow); animation: clPop .16s var(--cl-ease); transform-origin: top right; }
+.s-menu button { height: 44px; border-radius: 12px; font-size: 15px; }
+.s-menu button:hover { background: var(--cl-soft); }
+@keyframes clPop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---- dialog Masuk / Suara = lembar bawah di HP ---- */
+.voice { backdrop-filter: blur(2px); }
+.voice-card { background: var(--cl-sheet); border-color: var(--cl-line); }
+@media (max-width: 640px) {
+  .voice { padding: 0; }
+  .voice-card { width: 100%; max-width: none; max-height: 92dvh; overflow-y: auto; border-radius: 28px 28px 0 0; border-bottom: 0; padding: 14px 20px calc(22px + env(safe-area-inset-bottom)); animation: clSheet .3s var(--cl-ease); }
+  .voice-card::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--cl-line); margin: 0 auto 14px; }
+}
+@keyframes clSheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- mode PWA terpasang (tanpa bilah browser) ---- */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior: none; }
+  body { -webkit-user-select: none; user-select: none; }
+  textarea, input, .thread, .msg .bubble { -webkit-user-select: text; user-select: text; }
+  .h-min .h-foot-links { display: none; }
+}
+@media (max-width: 860px) { .h-app.h-min .h-center { padding-bottom: 8vh; } }
+@media (prefers-reduced-motion: reduce) {
+  #studio .thread-inner > .msg:not(.user), .s-menu, .voice-card { animation: none; }
+}
