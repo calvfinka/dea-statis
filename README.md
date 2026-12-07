@@ -161,3 +161,10 @@ Bila chat tidak muncul di admin, cari `CHAT_LOG_FAIL` di Cloudflare > dme-ai > O
 
 ## Persona Dea
 Satu sumber: `worker/persona.js`. Setelah mengubahnya jalankan `node scripts/sync-persona.mjs` agar `prompt/system-prompt.txt` ikut.
+
+## Event dari Poster: membaca tautan Instagram
+
+`worker/event-poster.js` membuka tautan postingan (parameter pelacak seperti `?dmpr=` / `?igsh=` dibuang), membaca halaman biasa **dan** halaman embed Instagram, lalu menggabungkan gambar/slide dan caption-nya.
+Bila Instagram menolak Worker (tanpa gambar atau caption), dicoba layanan pratinjau publik cadangan (`ddinstagram.com`, hanya menerima tautan postingan publik).
+Matikan cadangan itu dengan secret/variabel Worker `IG_MIRRORS` = kosong; atau ganti dengan daftar alamat https dipisah koma.
+Kategori `naikgunung` (open trip/pendakian) mengisi gunung, mdpl, kesulitan, durasi, kuota, dan WhatsApp, hanya bila tertulis di poster/caption.

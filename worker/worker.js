@@ -203,11 +203,6 @@ function fold(v) {
   try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
   return t.replace(/[^a-z0-9]+/g, ' ').trim();
 }
-function wibWaktu(now) {
-  const d = new Date((now == null ? Date.now() : now) + 7 * 3600 * 1000), h = d.getUTCHours(), m = d.getUTCMinutes();
-  const b = h < 4 ? 'dini hari' : h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam';
-  return '[WAKTU] Sekarang sekitar jam ' + String(h).padStart(2, '0') + '.' + String(m).padStart(2, '0') + ' WIB (' + b + '). Pakai hanya bila relevan (mis. salam pagi/malam); jangan menebak kegiatan user dari jam, dan user bisa saja di WITA/WIT.';
-}
 function wibToday(now) { return new Date((now == null ? Date.now() : now) + 7 * 3600 * 1000).toISOString().slice(0, 10); }
 
 async function loadEvents(env) {
@@ -1158,7 +1153,6 @@ const deaCore = {
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) system += '\n\n' + kom; }
     if (heavy && cl.text) system += '\n\n' + cl.text;
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
-    if (isNgobrol) system += '\n\n' + wibWaktu(); // jam WIB: cegah Dea mengarang "jam 3 pagi" saat menyapa
     if (isNgobrol && !mind.crisis) { const hn = hitungNote(history[history.length - 1].content); if (hn) system += '\n\n' + hn; } // hitungan dikerjakan mesin (hitung.js)
     if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
     let pz = { text: '', deep: false };

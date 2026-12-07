@@ -51,7 +51,7 @@
   function setTheme(next) {
     document.documentElement.classList.toggle("dark", next === "dark");
     localStorage.setItem("dea-theme", next);
-    document.querySelectorAll("#theme-home, #theme-chat").forEach((b) => {
+    document.querySelectorAll("#theme-home, #theme-chat, #sb-theme").forEach((b) => {
       b.setAttribute("aria-label", T(next === "dark" ? "Mode terang" : "Mode gelap"));
     });
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -437,12 +437,24 @@
     if (d < 86400000) return Math.floor(d / 3600000) + (EN ? " hr" : " jam");
     return new Date(ts).toLocaleDateString(EN ? "en-GB" : "id-ID", { day: "numeric", month: "short" });
   }
+  function histGroup(ts) {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const days = Math.floor((d0.getTime() - ts) / 86400000) + (ts >= d0.getTime() ? 0 : 1);
+    if (ts >= d0.getTime()) return T("Hari ini");
+    if (days <= 1) return T("Kemarin");
+    if (days <= 7) return T("7 hari terakhir");
+    if (days <= 30) return T("30 hari terakhir");
+    return T("Lebih lama");
+  }
   function paintHistory(hist) {
     if (!hist) return;
     hist.innerHTML = "";
     const shown = state.chats.filter((c) => c.msgs.length || c.cloud);
     if (!shown.length) hist.appendChild(el("p", "fine", signedIn() ? T("Belum ada riwayat. Percakapan tersimpan di akunmu.") : T("Belum ada riwayat. Percakapan tersimpan di perangkat ini. Masuk untuk menyimpannya di akun.")));
+    let lastGrp = "";
     shown.forEach((c) => {
+      const grp = histGroup(c.updated);
+      if (grp !== lastGrp) { lastGrp = grp; hist.appendChild(el("p", "hist-group", grp)); }
       const row = el("div", "hist" + (c.id === state.activeId ? " on" : ""));
       row.setAttribute("data-id", c.id);
       const open = document.createElement("button");
@@ -541,6 +553,8 @@
     thread.scrollTop = thread.scrollHeight;
     paintHistory($("history"));
     paintHistory($("h-history"));
+    paintHistory($("sb-history"));
+    document.dispatchEvent(new Event("dea:history"));
     $("stop").hidden = !pending;
   }
 

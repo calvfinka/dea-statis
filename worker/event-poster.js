@@ -8,7 +8,7 @@
    Worker tidak menulis ke database. */
 import { ADMIN_ORIGIN, isOwner, parseJson } from './artis.js';
 import { kotaCocok, kategoriDari, tanggalKoreksi } from './event-koreksi.js';
-import { validasi, styleProfile, safeGet, ambilGambar, cariDuplikat, validIso, wibToday, addDays, clean, meta, decode, KATEGORI } from './event-auto.js';
+import { validasi, styleProfile, safeGet, ambilGambar, cariDuplikat, validIso, wibToday, addDays, clean, meta, decode, norm, cover, KATEGORI, KATEGORI_POSTER } from './event-auto.js';
 
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const MIME = { 'image/jpeg': '/9j/', 'image/png': 'iVBORw0KGgo', 'image/webp': 'UklGR' };
@@ -79,35 +79,101 @@ export function bacaEmbedIg(html) {
   return { image: first, images: gabungGambar([first, ...gambarDariJson(html)], 'https://www.instagram.com/'), caption: txt, handle: String(user).replace(/^@/, '').trim() };
 }
 
+/* Caption asli dari data JSON di halaman embed (edge_media_to_caption). Gagal = ''. */
+export function captionDariJson(html) {
+  const i = html.indexOf('edge_media_to_caption'); if (i < 0) return '';
+  let seg = html.slice(i, i + 9000);
+  if (/^[^{]{0,12}\{\\+"edges/.test(seg)) seg = seg.replace(/\\"/g, '"');
+  const m = /"text":"((?:[^"\\]|\\.)*)"/.exec(seg); if (!m) return '';
+  try { return JSON.parse('"' + m[1] + '"'); } catch (e) { return ''; }
+}
+/* Gabung beberapa potongan keterangan tanpa mengulang isi yang sama (yang lebih panjang menang). */
+export function gabungCaption(...parts) {
+  const out = [];
+  for (const p of parts.map((x) => String(x || '').trim()).filter(Boolean)) {
+    const n = norm(p); let dup = false;
+    for (let i = 0; i < out.length; i++) { const m = norm(out[i]); if (m.includes(n)) { dup = true; break; } if (n.includes(m)) { out[i] = p; dup = true; break; } }
+    if (!dup) out.push(p);
+  }
+  return out.join('\n');
+}
+/* og:/twitter: dari halaman web biasa */
+function bacaOg(html, base) {
+  const img = abs(meta(html, 'og:image') || meta(html, 'twitter:image'), base), desc = cut(bersihCaptionIg(ent(meta(html, 'og:description') || meta(html, 'description'))), CAP_MAX), title = cut(ent(meta(html, 'og:title') || meta(html, 'twitter:title')), 300);
+  const handle = (/\(@([A-Za-z0-9._]{1,30})\)/.exec(title) || /@([A-Za-z0-9._]{1,30})/.exec(title) || [])[1] || '';
+  const judulCap = /instagram/i.test(title) ? ((/:\s*["“]([\s\S]{20,})["”]?\s*$/.exec(title) || [])[1] || '') : title;
+  const imgs = gabungGambar([...metaSemua(html, 'og:image'), ...metaSemua(html, 'twitter:image'), ...gambarDariJson(html)], base);
+  return { image: img, images: imgs.length ? imgs : (img ? [img] : []), caption: gabungCaption(judulCap, desc), handle, ada: !!(img || desc.length > 30) };
+}
+async function bacaHalaman(url, f) {
+  for (const ua of UA_LIST) {
+    const g = await safeGet(url, f, { ua, max: 900000, ms: 7000 });
+    if (!g) continue;
+    if (/^image\/(jpeg|png|webp)/.test(g.type)) return { image: g.url, images: [g.url], caption: '', handle: '', url: g.url };
+    if (!/html/.test(g.type)) continue;
+    const o = bacaOg(decode(g.buf), g.url);
+    if (o.ada) return { image: o.image, images: o.images, caption: o.caption, handle: o.handle, url: g.url };
+  }
+  return null;
+}
+/* Cadangan terakhir: layanan pratinjau publik pihak ketiga (hanya tautan postingan publik yang dikirim). Matikan dengan env IG_MIRRORS="" di Worker. */
+export const IG_MIRRORS = ['https://www.ddinstagram.com'];
+async function bacaMirror(kode, f, mirrors) {
+  for (const m of mirrors) {
+    const g = await safeGet(String(m).replace(/\/+$/, '') + '/p/' + kode + '/', f, { ua: UA_LIST[0], max: 900000, ms: 7000 });
+    if (!g || !/html/.test(g.type)) continue;
+    const o = bacaOg(decode(g.buf), g.url);
+    if (o.ada) return { image: o.image, images: o.images, caption: o.caption, handle: o.handle };
+  }
+  return null;
+}
+
+/* Hasil: { image, images, caption, handle, url, dari:[...] } atau null.
+   Instagram: parameter pelacak (?dmpr=, ?igsh=) dibuang; halaman biasa + halaman embed dibaca lalu DIGABUNG (embed memuat keterangan penuh dan semua slide);
+   bila masih tanpa gambar/keterangan, baru dicoba layanan pratinjau cadangan. */
 export async function bacaTautan(link, deps = {}) {
   let u; try { u = new URL(String(link || '').trim()); } catch (e) { return null; }
   if (u.protocol !== 'https:') return null;
   const f = deps.fetch || fetch;
   /* (1) tautan gambar langsung */
-  if (/\.(jpe?g|png|webp)(\?|$)/i.test(u.pathname + u.search)) return { image: u.href, images: [u.href], caption: '', handle: '', url: u.href };
-  /* (2) Instagram: coba halaman biasa dulu, lalu halaman embed publik */
-  let res = null;
-  for (const ua of UA_LIST) {
-    const g = await safeGet(u.href, f, { ua, max: 900000, ms: 7000 });
-    if (!g) continue;
-    if (/^image\/(jpeg|png|webp)/.test(g.type)) return { image: g.url, images: [g.url], caption: '', handle: '', url: g.url };
-    if (!/html/.test(g.type)) continue;
-    const html = decode(g.buf), img = abs(meta(html, 'og:image') || meta(html, 'twitter:image'), g.url), desc = cut(bersihCaptionIg(ent(meta(html, 'og:description') || meta(html, 'description'))), CAP_MAX), title = cut(ent(meta(html, 'og:title') || meta(html, 'twitter:title')), 300);
-    const handle = (/\(@([A-Za-z0-9._]{1,30})\)/.exec(title) || /@([A-Za-z0-9._]{1,30})/.exec(title) || [])[1] || '';
-    const imgs = gabungGambar([...metaSemua(html, 'og:image'), ...metaSemua(html, 'twitter:image'), ...gambarDariJson(html)], g.url);
-    if (img || desc.length > 30) { res = { image: img, images: imgs.length ? imgs : (img ? [img] : []), caption: [title, desc].filter(Boolean).join('\n'), handle, url: g.url }; break; }
-  }
-  if (IG_RE.test(u.hostname) && (!res || !res.image)) {
-    const kode = kodeIg(u);
-    if (kode) {
-      const g = await safeGet('https://www.instagram.com/p/' + kode + '/embed/captioned/', f, { ua: UA_LIST[2], max: 1500000, ms: 8000 });
-      if (g && /html/.test(g.type)) {
-        const e = bacaEmbedIg(decode(g.buf)), image = abs(e.image, g.url);
-        if (image || e.caption) res = { image: image || (res && res.image) || '', images: gabungGambar([...(e.images || []), ...((res && res.images) || [])], u.href), caption: [res && res.caption, e.caption].filter(Boolean).join('\n'), handle: e.handle || (res && res.handle) || '', url: u.href };
-      }
+  if (/\.(jpe?g|png|webp)(\?|$)/i.test(u.pathname + u.search)) return { image: u.href, images: [u.href], caption: '', handle: '', url: u.href, dari: ['gambar'] };
+  const ig = IG_RE.test(u.hostname), kode = ig ? kodeIg(u) : '', bersih = ig ? u.origin + u.pathname : u.href;
+  const hasil = [], dari = [];
+  const hal = await bacaHalaman(bersih, f);
+  if (hal) { hasil.push(hal); dari.push('halaman'); }
+  if (ig && kode) {
+    const g = await safeGet('https://www.instagram.com/p/' + kode + '/embed/captioned/', f, { ua: UA_LIST[2], max: 1500000, ms: 8000 });
+    if (g && /html/.test(g.type)) {
+      const html = decode(g.buf), e = bacaEmbedIg(html), image = abs(e.image, g.url), cj = cut(captionDariJson(html), CAP_MAX);
+      if (image || e.caption || cj) { hasil.push({ image, images: gabungGambar([...(e.images || [])], 'https://www.instagram.com/'), caption: gabungCaption(cj, e.caption), handle: e.handle }); dari.push('embed'); }
     }
+    const kurang = () => !hasil.some((h) => h.images && h.images.length) || gabungCaption(...hasil.map((h) => h.caption)).length < 60;
+    const mirrors = Array.isArray(deps.mirrors) ? deps.mirrors : IG_MIRRORS;
+    if (kurang() && mirrors.length) { const m = await bacaMirror(kode, f, mirrors); if (m) { hasil.push(m); dari.push('cadangan'); } }
   }
-  return res;
+  if (!hasil.length) return null;
+  const images = gabungGambar(hasil.flatMap((h) => (h.images && h.images.length ? h.images : h.image ? [h.image] : [])), bersih);
+  return { image: images[0] || '', images, caption: gabungCaption(...hasil.map((h) => h.caption)).slice(0, CAP_MAX + 1000), handle: hasil.map((h) => h.handle).find(Boolean) || '', url: (hal && hal.url) || bersih, dari };
+}
+
+/* Isian khusus pendakian. Tiap isian harus tertulis di poster/keterangan; yang tidak terbukti dikosongkan. */
+const DIF_RE = { pemula: /\b(pemula|beginner|newbie|easy|mudah|santai|ramah pemula)\b/, menengah: /\b(menengah|intermediate|moderate|sedang)\b/, sulit: /\b(sulit|hard|susah|ekstrem|extreme|advanced|berat)\b/ };
+const DIF_ALIAS = { pemula: 'pemula', beginner: 'pemula', easy: 'pemula', mudah: 'pemula', menengah: 'menengah', intermediate: 'menengah', moderate: 'menengah', sedang: 'menengah', sulit: 'sulit', hard: 'sulit', susah: 'sulit', ekstrem: 'sulit', extreme: 'sulit', advanced: 'sulit', berat: 'sulit' };
+const angkaBersih = (t) => String(t || '').replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1');
+export function isianPendakian(raw, teks) {
+  const T = String(teks || ''), Tn = angkaBersih(T), out = { mountain: null, altitude_mdpl: null, difficulty: null, duration: null, quota: null, contact_wa: null }, cat = [];
+  const gn = clean(raw.mountain, 60); if (gn && cover(T, gn) >= 0.8) out.mountain = gn; else if (gn) cat.push('nama gunung belum terbukti');
+  const alt = parseInt(String(raw.altitude_mdpl || '').replace(/\D/g, ''), 10);
+  if (alt >= 100 && alt <= 8900 && new RegExp('(^|\\D)' + alt + '(\\D|$)').test(Tn)) out.altitude_mdpl = alt;
+  const dif = DIF_ALIAS[norm(raw.difficulty)];
+  if (dif && DIF_RE[dif].test(norm(T))) out.difficulty = dif;
+  const dur = clean(raw.duration, 40); if (dur && /\d/.test(dur) && (' ' + norm(T) + ' ').includes(' ' + norm(dur) + ' ')) out.duration = dur;
+  const q = parseInt(String(raw.quota || '').replace(/\D/g, ''), 10);
+  if (q >= 1 && q <= 500 && (new RegExp('(kuota|quota|slot|peserta|maks\\w*|max|pax|limit)\\D{0,16}(^|\\D)' + q + '(\\D|$)', 'i').test(Tn) || new RegExp('(^|\\D)' + q + '\\s*(slot|peserta|pax|orang|seat)', 'i').test(Tn))) out.quota = q;
+  let wa = String(raw.contact_wa || '').replace(/\D/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  if (/^62\d{8,13}$/.test(wa)) { const lokal = '0' + wa.slice(2), digits = T.replace(/[\s.\-()]/g, ''); if (digits.includes(lokal) || digits.replace(/^\+/, '').includes(wa) || digits.includes('+' + wa)) out.contact_wa = wa; }
+  if (!out.mountain) cat.push('nama gunung kosong: isi manual');
+  return { isi: out, catatan: cat };
 }
 
 export function systemPoster(today, gaya, contoh) {
@@ -119,8 +185,9 @@ export function systemPoster(today, gaya, contoh) {
     'Untuk KONSER: line-up = headliner dan pengisi acara yang tertulis (poster dan caption digabung, tanpa duplikat). Bila tiket bertingkat (presale 1, presale 2, on the spot, VIP, festival, CAT 1, dst.), tulis di price persis seperti tertulis, mis. \"Presale 1 Rp150.000 · Presale 2 Rp200.000\"; jangan menjumlah atau menghitung. Bila hanya ada \"link tiket di bio\" tanpa tautan tertulis, kosongkan ticket_url. category = konser untuk acara yang inti-nya penampilan musisi/band/penyanyi.',
     'Langkah 1: salin SELURUH teks yang terbaca di poster apa adanya ke "teks". Langkah 2: isi "event" HANYA dari teks itu dan keterangan.',
     'Bila ini bukan event (iklan produk, quote, dsb.) atau tanggalnya tidak terbaca, balas {"teks":"...","event":null}.',
-    'Balas HANYA JSON: {"teks":"","event":{"title":"","category":"festival","city":"","start":"YYYY-MM-DD","end":"","venue":"","price":"","organizer":"","genre":"","lineup":"","description":"","ticket_url":""}}',
-    'category salah satu: ' + KATEGORI.join(', ') + '. Bila tahun tidak tertulis, pakai tahun terdekat setelah hari ini. title = nama event saja. city = kota/kabupaten saja. price persis seperti tertulis ("Gratis" bila gratis). lineup = nama pengisi acara yang tertulis, dipisah koma (kosong untuk pameran).',
+    'PENDAKIAN: bila ini open trip / pendakian bareng / ekspedisi gunung, category = naikgunung. Isi mountain (nama gunung), altitude_mdpl (angka saja, hanya bila tertulis), difficulty (pemula/menengah/sulit, hanya bila tertulis), duration (mis. "2 hari 1 malam"), quota (jumlah peserta/slot bila tertulis), contact_wa (nomor WhatsApp yang tertulis di poster/caption). venue = basecamp/titik kumpul, price = biaya per orang persis seperti tertulis, city = kota basecamp/titik kumpul, lineup dan genre kosong. Untuk kategori lain biarkan isian pendakian kosong.',
+    'Balas HANYA JSON: {"teks":"","event":{"title":"","category":"festival","city":"","start":"YYYY-MM-DD","end":"","venue":"","price":"","organizer":"","genre":"","lineup":"","description":"","ticket_url":"","mountain":"","altitude_mdpl":"","difficulty":"","duration":"","quota":"","contact_wa":""}}',
+    'category salah satu: ' + KATEGORI_POSTER.join(', ') + '. Bila tahun tidak tertulis, pakai tahun terdekat setelah hari ini. title = nama event saja. city = kota/kabupaten saja. price persis seperti tertulis ("Gratis" bila gratis). lineup = nama pengisi acara yang tertulis, dipisah koma (kosong untuk pameran).',
     'description: Bahasa Indonesia, kalimat sendiri, tanpa tautan/markdown/hashtag, ' + (gaya.emoji ? 'emoji seperlunya' : 'tanpa emoji') + ', sekitar ' + (gaya.descMed || 250) + ' karakter (batas ' + gaya.descMin + '-' + gaya.descMax + '), hanya fakta dari poster.',
     'GAYA: tulis seperti postingan-postingan sebelumnya (format judul, pola harga, cara menulis line-up, nada dan panjang deskripsi).',
     'CONTOH POSTINGAN SEBELUMNYA:\n' + (contoh.length ? contoh.map((e, i) => (i + 1) + '. judul: ' + e.title + ' | harga: ' + (e.price_label || '') + ' | tempat: ' + (e.venue || '') + ' | line-up: ' + String(e.lineup || '').replace(/\n/g, ' / ') + '\n   deskripsi: ' + String(e.description || '').replace(/\n/g, ' / ').slice(0, 500)).join('\n') : '(belum ada contoh)')
@@ -132,7 +199,7 @@ export async function buildPoster(body, env, deps) {
   const today = validIso(body.today) ? body.today : wibToday();
   const kota = (Array.isArray(body.cities) ? body.cities : []).filter((c) => c && c.id != null && clean(c.name, 80)).slice(0, 800).map((c) => ({ id: c.id, name: clean(c.name, 80) }));
   if (!kota.length) return { ok: false, code: 'bad', message: 'Daftar kota kosong.' };
-  const existing = (Array.isArray(body.existing) ? body.existing : []).slice(0, 4000).filter((e) => e && e.title && validIso(e.event_date)).map((e) => ({ title: String(e.title).slice(0, 160), city_id: e.city_id, event_date: e.event_date, end_date: validIso(e.end_date) || null }));
+  const existing = (Array.isArray(body.existing) ? body.existing : []).slice(0, 4000).filter((e) => e && e.title && validIso(e.event_date)).map((e) => ({ title: String(e.title).slice(0, 160), city_id: e.city_id, event_date: e.event_date, end_date: validIso(e.end_date) || null, id: e.id }));
   const contoh = (Array.isArray(body.style) ? body.style : []).slice(0, 6).map((e) => ({ title: clean(e.title, 160), price_label: clean(e.price_label, 100), venue: clean(e.venue, 120), lineup: String(e.lineup || '').slice(0, 300), description: String(e.description || '').slice(0, 800) })).filter((e) => e.title);
   const gaya = styleProfile(contoh);
   const imgs = bersihGambar(body.images);
@@ -142,10 +209,12 @@ export async function buildPoster(body, env, deps) {
   if (!items.length && !tautan0(body) && caption.length < 60) return { ok: false, code: 'bad', message: 'Unggah gambar poster atau tempel tautan postingannya.' };
   /* satu atau beberapa tautan (maks. 3, mis. tiap slide / tiap halaman); semua gambar digabung jadi SATU event */
   const tautan = [...new Set([...(Array.isArray(body.links) ? body.links : []), body.link].map((x) => String(x || '').trim()).filter(Boolean))].slice(0, 3);
-  let tautanGagal = 0;
+  let tautanGagal = 0; const dari = [];
+  const mirrors = env && typeof env.IG_MIRRORS === 'string' ? env.IG_MIRRORS.split(',').map((x) => x.trim()).filter((x) => /^https:\/\//.test(x)) : undefined;
   for (const lk of tautan) {
-    const t = await (deps.link || bacaTautan)(lk, deps);
+    const t = await (deps.link || bacaTautan)(lk, { ...deps, mirrors });
     if (!t) { tautanGagal++; continue; }
+    (t.dari || []).forEach((d) => { if (!dari.includes(d)) dari.push(d); });
     url = url || t.url; caption = [caption, t.caption].filter(Boolean).join('\n').slice(0, CAP_MAX + 1000); handle = handle || t.handle;
     if (unggah) continue; // gambar unggahan dipakai apa adanya; tautan hanya menambah keterangan
     for (const gu of (t.images && t.images.length ? t.images : t.image ? [t.image] : [])) {
@@ -155,7 +224,7 @@ export async function buildPoster(body, env, deps) {
       if (g) { items.push({ type: 'image', mime: g.type, data: b64(g.buf), name: 'poster' }); posterExt.push(gu); }
     }
   }
-  if (tautan.length && tautanGagal === tautan.length && !items.length) return { ok: false, code: 'link', message: 'Tautan tidak bisa dibaca (akun privat atau dibatasi Instagram). Unggah screenshot posternya saja.' };
+  if (tautan.length && tautanGagal === tautan.length && !items.length) return { ok: false, code: 'link', message: 'Tautan tidak bisa dibaca (akun privat atau dibatasi Instagram). Unggah screenshot posternya saja, atau tempel caption-nya di kolom Caption.' };
   if (!items.length && caption.length < 60) return { ok: false, code: 'link', message: 'Tautan dibuka tetapi tidak ada gambar poster atau keterangan yang bisa dibaca (kemungkinan akun privat atau dibatasi). Unggah screenshot posternya saja.' };
   if (!items.length) caption = caption.slice(0, CAP_MAX);
 
@@ -183,14 +252,16 @@ export async function buildPoster(body, env, deps) {
   /* Poster jarang menulis tahun: bila teks tak memuat tahun sama sekali, tahun dari tanggal mulai dianggap tersirat (draft tetap diperiksa manusia). */
   const T0 = T1 + tambahan, tersirat = /(^|\D)20\d\d(\D|$)/.test(T1) ? '' : ' ' + String(raw.event.start || '').slice(0, 4);
   const sumber = [{ title: 'poster', url: url || 'https://poster.lokal/unggahan', snippet: (T0 + tersirat).slice(0, 6000), page: null }];
-  const v = validasi({ ...raw.event, s: 1 }, sumber, { today, kota, gaya });
+  const v = validasi({ ...raw.event, s: 1 }, sumber, { today, kota, gaya, kategori: KATEGORI_POSTER });
   if (!v.ok) return { ok: false, code: 'validasi', message: 'Isi poster belum bisa dipastikan: ' + v.alasan + '.', teks };
   const ev = v.ev, dup = cariDuplikat(existing, ev);
+  if (ev.category === 'naikgunung') { const h = isianPendakian(raw.event, T0); Object.assign(ev, h.isi); ev.catatan.push(...h.catatan); ev.lineup = null; ev.genre = null; }
   ev.status = 'draft'; // batasan bawaan: dari poster tidak pernah terbit otomatis
   ev.posters = posterExt.slice(0, MAX_IMG); ev.poster_from = posterExt.length ? 'tautan' : 'unggahan';
   ev.catatan = [...new Set([...(ev.catatan || []).filter((c) => !/link tiket/.test(c)), ...koreksi, 'dari poster: cek tanggal, harga, dan nama sebelum terbit'])];
   ev.source_ig = handle || '';
-  return { ok: true, event: ev, teks: teks.slice(0, 600), duplikat: dup ? { title: dup.title, event_date: dup.event_date } : null, gambar: items.length, today };
+  return { ok: true, event: ev, teks: teks.slice(0, 600), duplikat: dup ? { title: dup.title, event_date: dup.event_date, id: dup.id } : null, gambar: items.length, today,
+    baca: { gambar: items.length, caption: caption.length, dari: unggah ? ['unggahan', ...dari] : dari } };
 }
 
 export async function eventPoster(request, env, deps) {

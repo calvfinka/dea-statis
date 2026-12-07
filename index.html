@@ -42,6 +42,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=26" />
   <link rel="stylesheet" href="css/claude-ui.css?v=1" />
+  <link rel="stylesheet" href="css/sidebar.css?v=1" />
   <script src="/js/boot.js?v=1"></script>
   <script src="/js/pwa.js?v=1" defer></script>
 </head>
@@ -97,6 +98,35 @@
   </svg>
 
   <noscript><p style="padding:24px;font:16px/1.6 system-ui,sans-serif">Dea AI memerlukan JavaScript. Pelajari dulu di <a href="/fitur/">halaman Fitur</a> atau <a href="/tanya-jawab/">Tanya Jawab</a>, atau baca <a href="/panduan/">Panduan</a>.</p></noscript>
+
+  <aside class="sb" id="sb" aria-label="Navigasi Dea">
+    <div class="sb-head">
+      <button type="button" class="sb-brand" data-open-home aria-label="Beranda Dea">
+        <svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#dea-grad)"/><path d="M18.9 10.2A7.4 7.4 0 0 1 14.5 23.6H10.5V11.5" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.6" y="6.9" width="7" height="3.8" rx="1.9" fill="#FF8A3D"/></svg>
+        <strong>Dea</strong>
+      </button>
+      <button type="button" class="sb-ico" id="sb-toggle" aria-label="Ciutkan sidebar" aria-expanded="true" title="Sidebar (Ctrl+B)"><svg class="lu"><use href="#l-panel"/></svg></button>
+    </div>
+    <nav class="sb-nav" aria-label="Menu utama">
+      <button type="button" class="sb-item sb-new" id="sb-new"><span class="sb-ic"><svg class="lu"><use href="#l-plus"/></svg></span><span class="sb-tx">Obrolan baru</span></button>
+      <button type="button" class="sb-item" id="sb-search-btn"><span class="sb-ic"><svg class="lu"><use href="#l-search"/></svg></span><span class="sb-tx">Cari obrolan</span></button>
+      <a class="sb-item" href="https://gowithdme.com/id/event" target="_blank" rel="noopener"><span class="sb-ic"><svg class="lu"><use href="#l-radio"/></svg></span><span class="sb-tx">Live Event</span></a>
+      <a class="sb-item" href="/panduan/"><span class="sb-ic"><svg class="lu"><use href="#l-book"/></svg></span><span class="sb-tx">Panduan</span></a>
+    </nav>
+    <div class="sb-search" id="sb-search" hidden>
+      <svg class="lu"><use href="#l-search"/></svg>
+      <input type="search" id="sb-q" placeholder="Cari di riwayat…" aria-label="Cari obrolan" autocomplete="off" />
+    </div>
+    <p class="sb-label">Obrolan</p>
+    <div class="history sb-history" id="sb-history"></div>
+    <div class="sb-foot">
+      <button type="button" class="sb-acct" id="sb-acct" aria-label="Akun">
+        <span class="sb-av" id="sb-av">D</span>
+        <span class="sb-who"><b id="sb-name">Tamu</b><small id="sb-sub">Masuk untuk menyimpan riwayat</small></span>
+      </button>
+      <button type="button" class="sb-ico" id="sb-theme" aria-label="Mode gelap"><svg class="lu i-m"><use href="#l-moon"/></svg><svg class="lu i-s"><use href="#l-sun"/></svg></button>
+    </div>
+  </aside>
 
   <div id="home" class="h-app h-min">
     <header class="h-top">
@@ -338,6 +368,7 @@
   <script src="js/home.js?v=14"></script>
   <script src="js/thread.js?v=19"></script>
   <script src="js/lanjut.js?v=1"></script>
+  <script src="js/sidebar.js?v=1"></script>
   <script src="js/deeplink.js?v=11"></script>
 </body>
 </html>

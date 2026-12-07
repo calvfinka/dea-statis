@@ -13,6 +13,8 @@ import { terapkanSumber } from './belajar.js';
 
 const DAY = 86400000;
 export const KATEGORI = ['festival', 'pameran', 'konser', 'komedi', 'seminar', 'meetup', 'lainnya'];
+/* Event dari Poster juga mengenal pendakian (open trip); event otomatis dari pencarian tetap memakai KATEGORI biasa. */
+export const KATEGORI_POSTER = [...KATEGORI, 'naikgunung'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const BULAN_RE = { 1: 'januari|january|jan', 2: 'februari|pebruari|february|feb', 3: 'maret|march|mar', 4: 'april|apr', 5: 'mei|may', 6: 'juni|june|jun', 7: 'juli|july|jul', 8: 'agustus|august|agu|agt|aug', 9: 'september|sept|sep', 10: 'oktober|october|okt|oct', 11: 'november|nopember|nov', 12: 'desember|december|des|dec' };
 const BULAN_NO = {}; for (const [n, s] of Object.entries(BULAN_RE)) for (const w of s.split('|')) BULAN_NO[w] = +n;
@@ -279,7 +281,8 @@ export function validasi(raw, sources, ctx) {
   const cname = clean(raw.city, 80), tcity = kota.find((c) => norm(c.name) === norm(cname)) || kota.find((c) => norm(cname).replace(/^(kota|kabupaten|kab) /, '') === norm(c.name));
   if (!tcity) return tolak('kota "' + (cname || '?') + '" belum ada di daftar kota (tambahkan dulu lewat form event)');
   if (cover(T + ' ' + (ld ? ld.locality : ''), tcity.name) < 1) return tolak('kota tidak tertulis di sumber');
-  let category = KATEGORI.includes(norm(raw.category)) ? norm(raw.category) : 'festival';
+  const kategoriOk = ctx.kategori || KATEGORI;
+  let category = kategoriOk.includes(norm(raw.category)) ? norm(raw.category) : 'festival';
   const venue = cover(T, raw.venue) >= 0.8 ? clean(raw.venue, 120) : '';
   if (!venue) cat.push('tempat belum terbukti');
   const organizer = cover(T, raw.organizer) >= 0.8 ? clean(raw.organizer, 100) : (ld && ld.organizer && cover(T, ld.organizer) >= 0.8 ? ld.organizer : '');
@@ -287,7 +290,7 @@ export function validasi(raw, sources, ctx) {
   let price = fixPrice(raw.price, T, gaya);
   if (!price && ld && (ld.price || ld.low)) price = fixPrice(Number(ld.price || ld.low) === 0 ? 'Gratis' : 'Rp' + Number(ld.price || ld.low), T + ' ' + (Number(ld.price || ld.low) === 0 ? 'gratis' : 'rp' + (ld.price || ld.low)), gaya);
   if (!price) cat.push('harga belum terbukti');
-  const bebas = category === 'pameran';
+  const bebas = category === 'pameran' || category === 'naikgunung';
   let lineup = '';
   if (!bebas) {
     const names = String(raw.lineup || '').split(/[,;\n•|]+/).map((x) => clean(x, 60)).filter((x) => x && cover(T, x) >= 1);

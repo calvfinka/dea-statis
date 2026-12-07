@@ -40,3 +40,11 @@ v23 - Halaman awal minimal + login baru:
    - css/style.css v23, auth.js v12, home.js v13, chatlog.js v11.
 
 [tampilan ala Claude + PWA] css/claude-ui.css (lapisan baru setelah style.css: palet hangat, header tombol bulat, lembaran bulat, jawaban Dea sebagai teks mengalir, kotak ketik melayang, dialog jadi lembar bawah di HP), manifest.webmanifest, sw.js, js/pwa.js, ikon assets/icon-*.png. Untuk kembali ke tampilan lama: hapus <link> claude-ui.css di index.html.
+
+7 Des 2026 - Tahap 1 tata letak ala Claude (sidebar permanen)
+- Baru: css/sidebar.css, js/sidebar.js, blok <aside id="sb"> di index.html.
+- Desktop (>=1024px): sidebar tetap di kiri untuk halaman awal DAN chat: Obrolan baru, Cari obrolan (filter riwayat, Ctrl+K), Live Event, Panduan, riwayat dikelompokkan (Hari ini / Kemarin / 7 hari terakhir / 30 hari terakhir / Lebih lama), kartu akun (avatar + nama, ketuk = Masuk/Akun) dan tombol tema. Ciutkan jadi deret ikon dengan tombol panel atau Ctrl+B (diingat di perangkat).
+- HP (<1024px): tidak berubah, laci riwayat lama tetap dipakai.
+- js/app.js: paintHistory ikut mengisi #sb-history + label kelompok tanggal (juga di laci HP); setTheme ikut #sb-theme.
+- sw.js: cache dinaikkan ke dea-shell-v2.
+- Kembali ke lama: hapus <link sidebar.css> dan <script sidebar.js> di index.html.

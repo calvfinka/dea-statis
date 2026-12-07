@@ -1,7 +1,7 @@
 /* Koreksi otomatis untuk "Event dari Poster": kota, kategori, tanggal.
    Prinsip: hanya mengoreksi bila ada BUKTI di teks poster/keterangan; setiap koreksi dicatat di catatan agar terlihat di pratinjau.
    Murni (tanpa jaringan), diuji di Node: worker/event-koreksi.test.mjs */
-import { norm, KATEGORI, validIso, addDays } from './event-auto.js';
+import { norm, KATEGORI_POSTER, validIso, addDays } from './event-auto.js';
 
 /* kelompok sebutan umum: anggota pertama = nama baku; dicocokkan ke daftar kota lewat norm() */
 const ALIAS = [
@@ -42,6 +42,7 @@ export function kotaCocok(cityRaw, teks, kota) {
 }
 
 const KAT = [
+  ['naikgunung', /\b(pendakian|mendaki|hiking|trekking|open trip|opentrip|naik gunung|ekspedisi)\b/],
   ['pameran', /\b(pameran|expo|exhibition|galeri|gallery)\b/],
   ['komedi', /\b(stand ?up|comedy|komedi|roasting)\b/],
   ['seminar', /\b(seminar|workshop|talk ?show|webinar|bootcamp|konferensi|conference)\b/],
@@ -50,7 +51,9 @@ const KAT = [
   ['festival', /\b(festival|fest|bazar|bazaar|market|carnival|karnaval)\b/]
 ];
 export function kategoriDari(title, kategoriModel, teks) {
-  const t = norm(title), valid = KATEGORI.includes(norm(kategoriModel)) ? norm(kategoriModel) : '';
+  const t = norm(title), valid = KATEGORI_POSTER.includes(norm(kategoriModel)) ? norm(kategoriModel) : '';
+  /* model bilang pendakian dan teks memang membahas pendakian: jangan ditimpa kata "fest"/"camp" di judul */
+  if (valid === 'naikgunung' && /\b(pendakian|mendaki|hiking|trekking|open trip|opentrip|basecamp|mdpl|summit|puncak|simaksi)\b/.test(norm(teks))) return { kategori: 'naikgunung', catatan: '' };
   const dariJudul = (KAT.find(([, re]) => re.test(t)) || [])[0] || '';
   if (dariJudul && dariJudul !== valid) return { kategori: dariJudul, catatan: 'kategori disesuaikan dengan judul: ' + dariJudul };
   if (valid) return { kategori: valid, catatan: '' };

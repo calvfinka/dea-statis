@@ -1,6 +1,6 @@
 /* Service worker Dea: hanya membuat tampilan terbuka cepat dan tetap tampil saat sinyal buruk.
    Tidak menyentuh permintaan ke Worker/Supabase (beda domain). Naikkan CACHE bila ingin membuang cache lama. */
-const CACHE = "dea-shell-v1";
+const CACHE = "dea-shell-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
