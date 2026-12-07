@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { buildEvents, eventAuto, dateInText, fixPrice, amountsIn, sameEvent, styleProfile, ldEvents, ambilGambar, safeGet } from "../worker/event-auto.js";
 
 const TODAY = "2026-12-01";
+Date.now = () => Date.parse("2026-12-01T05:00:00Z");
 const kota = [{ id: 1, name: "Bandung" }, { id: 2, name: "Yogyakarta" }, { id: 3, name: "Surabaya" }];
 const gayaContoh = [
   { title: "Bandung Jazz Night", category: "konser", price_label: "Rp 150.000 - Rp 300.000", venue: "Sabuga", organizer: "Dewa Promotor", lineup: "Tulus, Yura Yunita", description: "Malam jazz paling ditunggu di Bandung. Nikmati penampilan musisi papan atas dalam suasana hangat dan nyaman bersama teman." },

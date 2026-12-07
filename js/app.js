@@ -702,7 +702,7 @@
     save();
     render();
     // setelah kenalan: kirim pertanyaan pertamanya saja (bukan tanya-jawab nama), nama lewat field `nama` + `kenal_baru`
-    const history = kenalBaru && chat.msgs.length >= 3 ? chat.msgs.slice(0, 1) : chat.msgs.slice(-8);
+    const history = kenalBaru && chat.msgs.length >= 3 ? chat.msgs.slice(0, 1) : chat.msgs.slice(-24);
     let answer = "";
     let src = [];
     const web = !($("h-web") && $("h-web").getAttribute("aria-pressed") === "false");

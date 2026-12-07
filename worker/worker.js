@@ -12,6 +12,7 @@ import { SITE_CORE, KB, MOUNTAINS } from './kb.js';
 import { KB2 } from './kb2.js';
 import { komunikasi } from './komunikasi.js';
 import { claudeLogic } from './claude.js';
+import { compactHistory, ringkasNote } from './ringkas.js';
 import { pahamLayer } from './paham.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
@@ -1067,7 +1068,7 @@ const deaCore = {
     const isNgobrol = mode === 'ngobrol';
     const longLen = tooLong(data && data.history);
     if (longLen) return json({ code: 'long', message: `Pesanmu terlalu panjang (${longLen.toLocaleString('id-ID')} karakter, batas ${MAX_CHARS.toLocaleString('id-ID')}). Persingkat, bagi jadi beberapa pesan, atau lampirkan sebagai file teks (.txt).`, max: MAX_CHARS, length: longLen }, 400, origin);
-    const history = cleanHistory(data && data.history, isNgobrol ? MAX_MSGS_NGOBROL : MAX_MSGS);
+    const history = isNgobrol ? compactHistory(cleanHistory(data && data.history, MAX_MSGS_NGOBROL)) : cleanHistory(data && data.history, MAX_MSGS);
     if (!history) return json({ code: 'bad', message: 'Pesan tidak valid.' }, 400, origin);
     const today = wibToday();
     const asked = history.filter(m => m.role === 'user').slice(-2).map(m => m.content).join(' ');
@@ -1135,6 +1136,7 @@ const deaCore = {
     let pz = { text: '', deep: false };
     if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) system += '\n\n' + pz.text; }
     if (!isSearch && hasOldAtt(history)) system += '\n\n' + OLD_ATT_NOTE;
+    if (isNgobrol) { const rn = ringkasNote(history); if (rn) system += '\n\n' + rn; }
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu
     if (isNgobrol) { const tg = topicGuide(history); if (tg) system += '\n\n' + tg; }
     if (isNgobrol && mind && mind.romance && !mind.minor && !mind.crisis) system += '\n\nGODAAN: user lagi godain atau minta dipanggil sayang. Tolak dengan jail dan alasan pintar (bukan karena aturan): vibe obrolan kalian bakal rusak. Tetap hangat, jangan ceramah, lanjutkan ngobrol. Jangan balas genit.';
