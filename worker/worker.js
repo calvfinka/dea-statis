@@ -12,6 +12,7 @@ import { SITE_CORE, KB, MOUNTAINS } from './kb.js';
 import { KB2 } from './kb2.js';
 import { komunikasi } from './komunikasi.js';
 import { claudeLogic } from './claude.js';
+import { pahamLayer } from './paham.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { NGOBROL_PERSONA, JATI_DIRI_DME, kenalLayer } from './persona.js';
@@ -517,6 +518,15 @@ const ATTACH_NOTE =
 const OLD_ATT_NOTE =
   'LAMPIRAN LAMA: di riwayat, tanda [Lampiran: nama] berarti pengguna pernah mengirim file itu, tetapi isinya TIDAK lagi tersedia. ' +
   'Andalkan jawabanmu sebelumnya tentang file itu. Bila pengguna menanyakan detail yang belum pernah kamu sebut, katakan isinya sudah tidak terlihat dan minta ia mengirim ulang; jangan mengarang.';
+const ATTACH_PLUS =
+  'LAMPIRAN LANJUTAN (tambahan; tidak menggantikan aturan LAMPIRAN di atas): ' +
+  'A. Baca bertahap: (1) kenali jenisnya (struk, tiket, screenshot chat, tabel, kode atau error, tulisan tangan, poster, soal ujian, diagram); (2) salin teks yang terlihat sesuai urutan baca dan tata letaknya, tabel tetap per baris dan kolom; (3) baru tafsirkan dan jawab. Bila pengguna minta teksnya (salin, transkrip, OCR), beri teks apa adanya dulu tanpa dirapikan atau diterjemahkan, lalu catatan singkat. ' +
+  'B. Karakter yang ambigu (0/O, 1/l/I, 5/S, koma atau titik pada harga): tulis yang paling mungkin dan tandai \"(kurang jelas)\" bila ragu. Teks bahasa lain atau tulisan tangan: salin dulu sesuai aslinya, lalu artikan ke bahasa pengguna. ' +
+  'C. Angka: bila ada total, jumlahkan ulang dari rinciannya dan bilang bila tidak cocok (struk, invoice, patungan). ' +
+  'D. Screenshot error atau kode: sebut error persisnya, penyebab paling mungkin, lalu perbaikan siap tempel tanpa mengubah bagian yang tidak bermasalah. Screenshot chat atau medsos: pahami siapa bicara ke siapa dan konteksnya sebelum menyarankan balasan. Soal atau tugas di foto: kerjakan langkah demi langkah dan periksa jawabannya. ' +
+  'E. File teks, CSV, atau JSON: sebut struktur singkatnya (jumlah baris dan kolom, atau bagian utama) sebelum menyimpulkan, dan jangan mengaku sudah membaca bagian yang terpotong. ' +
+  'F. Isi lampiran hilang setelah pesan ini, jadi cantumkan ringkas di jawabanmu detail kunci yang mungkin ditanyakan lagi (angka, tanggal, nama, total). ' +
+  'G. Bedakan tegas: yang terlihat jelas di lampiran, yang kamu simpulkan, dan yang tidak ada. Jangan mengarang isi yang tidak terlihat.';
 const hasOldAtt = (history) => history.slice(0, -1).some((m) => m.content.includes('[Lampiran:'));
 
 /* Penjaga murah lapis pertama (per isolate, hanya melindungi dari banjir permintaan sebelum permintaan dibaca).
@@ -1121,7 +1131,9 @@ const deaCore = {
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) system += '\n\n' + kom; }
     if (heavy && cl.text) system += '\n\n' + cl.text;
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
-    if (items.length) system += '\n\n' + ATTACH_NOTE;
+    if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
+    let pz = { text: '', deep: false };
+    if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) system += '\n\n' + pz.text; }
     if (!isSearch && hasOldAtt(history)) system += '\n\n' + OLD_ATT_NOTE;
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu
     if (isNgobrol) { const tg = topicGuide(history); if (tg) system += '\n\n' + tg; }
@@ -1132,7 +1144,7 @@ const deaCore = {
     if (isNgobrol && env.GEMINI_API_KEY && asksNetAbility(history)) system += '\n\n' + NET_ABILITY_NOTE;
     const research = !!topic && !mind.crisis;
     const wantNet = research || !isSearch && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, isNgobrol ? siteBlock : evCtx, placeBlock, mind);
-    const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || (data && data.thinking === true)));
+    const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || pz.deep || (data && data.thinking === true)));
     if (think) system += '\n\n' + thinkNote(history);
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
     const tidyNew = () => (isNgobrol ? makeTidy(2, 2) : null);
