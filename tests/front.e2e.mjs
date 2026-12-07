@@ -213,6 +213,5 @@ test("bar aksi: 4 aksi utama + menu Lainnya; Buat ulang mengirim ulang pertanyaa
   assert.equal(posts.length, 2);
   assert.equal(await page.locator(".msg.user").count(), nUser);
   assert.ok(!/Jawaban pertama dari Dea/.test(await page.evaluate(() => document.body.innerText)));
-  await page.screenshot({ path: "/home/claude/scratch/bar.png" });
   await ctx.close();
 });
