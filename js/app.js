@@ -371,7 +371,9 @@
     return art;
   }
   function paintPicks(root, compact) {
-    root.innerHTML = "";
+    /* Dea kini satu gaya saja: pilihan suasana (Ceria/Galak/Manja) tidak ditampilkan lagi. Id persona tetap "ceria" ke Worker. */
+    root.innerHTML = ""; root.hidden = true;
+    return;
     Object.keys(PERSONAS).forEach((id) => {
       const b = document.createElement("button");
       b.type = "button";

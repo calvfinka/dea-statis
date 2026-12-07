@@ -127,3 +127,6 @@ button, a, .hist { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   #studio .thread-inner > .msg:not(.user), .s-menu, .voice-card { animation: none; }
 }
+
+/* pilihan suasana dihapus: atribut hidden harus menang atas display:grid milik .picks */
+.picks[hidden], #persona-side, #persona-picks { display: none !important; }
