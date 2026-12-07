@@ -130,3 +130,36 @@ button, a, .hist { touch-action: manipulation; }
 
 /* pilihan suasana dihapus: atribut hidden harus menang atas display:grid milik .picks */
 .picks[hidden], #persona-side, #persona-picks { display: none !important; }
+
+/* ===== Tahap A (profesional): halaman awal ===== */
+/* header: Masuk jadi satu-satunya tombol menonjol; EN dan tema lebih tenang */
+.h-min .h-top-r { gap: 4px; }
+.h-min .h-top-r .h-ico { width: 40px; height: 40px; background: transparent; box-shadow: none; color: var(--cl-mute); font-size: 13px; font-weight: 600; }
+.h-min .h-top-r .h-ico:hover { background: var(--cl-soft); color: var(--cl-ink); }
+.h-min .h-login { margin-left: 4px; background: var(--cl-send); color: var(--cl-send-ink); box-shadow: none; }
+.h-min .h-login button { color: inherit; }
+
+/* judul + kalimat penjelas */
+.h-min .h-title { margin: 16px 0 0; letter-spacing: -0.015em; line-height: 1.18; text-wrap: balance; }
+.h-min .h-lead { margin: 8px 0 0; max-width: 30ch; font-size: 15px; line-height: 1.5; color: var(--cl-mute); text-wrap: balance; }
+.h-min .h-box { margin-top: 26px; }
+
+/* chip pertanyaan awal: ikon + target sentuh 44px; 2x2 di HP */
+.h-min .h-chips { margin-top: 14px; gap: 8px; width: min(720px, 100%); }
+.h-min .h-chips button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  background: var(--cl-card); border: 1px solid var(--cl-line); color: var(--cl-ink); font: 500 14px/1 var(--hf);
+  box-shadow: 0 1px 2px rgba(22,21,19,.04);
+}
+.h-min .h-chips button .lu { width: 16px; height: 16px; color: var(--cl-mute); transition: color .2s; }
+.h-min .h-chips button:hover, .h-min .h-chips button:focus-visible { border-color: color-mix(in srgb, var(--cl-ink) 24%, var(--cl-line)); color: var(--cl-ink); background: var(--cl-card); }
+.h-min .h-chips button:hover .lu, .h-min .h-chips button:focus-visible .lu { color: #db2777; }
+@media (max-width: 520px) {
+  .h-min .h-chips { display: grid; grid-template-columns: 1fr 1fr; }
+  .h-min .h-chips button { width: 100%; justify-content: flex-start; padding: 0 16px; }
+}
+
+/* ruang: kelompok judul + kotak + chip sedikit di atas tengah lembaran */
+@media (max-width: 860px) { .h-app.h-min .h-center { padding-bottom: 12vh; } }
+/* fokus keyboard terlihat */
+.h-min :is(button, a):focus-visible { outline: 2px solid color-mix(in srgb, #ec4899 75%, transparent); outline-offset: 2px; }

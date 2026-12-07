@@ -11,6 +11,7 @@
  "Tutup riwayat": "Close history",
  "Bagian dari": "Part of",
  "Hai, aku Dea": "Hi, I'm Dea",
+ "Teman ngobrol dan asisten rencana gunung, konser, dan trip.": "A chat companion and planner for hikes, concerts, and trips.",
  "— Dea AI, teman ngobrol dan asisten rencana gunung, konser, dan trip dari GoWithDME": "— Dea AI, a chat companion and planner for hikes, concerts, and trips by GoWithDME",
  "Pesan untuk Dea": "Message to Dea",
  "Tanya apa aja ke Dea...": "Ask Dea anything...",
