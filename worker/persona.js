@@ -94,6 +94,8 @@ export function ngobrolPersona(pesanTerakhir, n) {
 /* ---------- Mengenali lawan bicara: hanya NAMA PANGGILAN ---------- */
 /* Bersihkan nama panggilan. Mengembalikan '' bila tidak layak (kosong, email, nomor, tautan, terlalu panjang).
    Logika yang sama ada di js/kenal.js (dijaga tests/kenal.test.mjs). */
+const BUKAN_NAMA = new Set(["aja","bali","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"]);
+
 export function cleanNama(s) {
   if (typeof s !== 'string') return '';
   let t = s.normalize('NFKC').replace(/\s+/g, ' ').trim();
@@ -102,6 +104,7 @@ export function cleanNama(s) {
   if ((t.match(/\d/g) || []).length >= 5) return '';
   t = t.replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim();
   if (!t || t.split(' ').length > 3 || !/\p{L}/u.test(t)) return '';
+  if (t.toLowerCase().split(/[ .'-]+/).filter(Boolean).every((w) => BUKAN_NAMA.has(w))) return '';
   return t;
 }
 

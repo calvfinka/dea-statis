@@ -6,6 +6,9 @@
   var KEY = "dea-nama", SKIP = "dea-kenal-lewati", SKIP_DAYS = 30;
   var K = (window.DeaKenal = {});
 
+  var BUKAN_NAMA = {};
+  ["aja","bali","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"].forEach(function (w) { BUKAN_NAMA[w] = 1; });
+
   function clean(s) {
     if (typeof s !== "string") return "";
     var t = s.normalize("NFKC").replace(/\s+/g, " ").trim();
@@ -14,6 +17,7 @@
     if ((t.match(/\d/g) || []).length >= 5) return "";
     t = t.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim();
     if (!t || t.split(" ").length > 3 || !/\p{L}/u.test(t)) return "";
+    if (t.toLowerCase().split(/[ .'-]+/).filter(Boolean).every(function (w) { return BUKAN_NAMA[w] === 1; })) return "";
     return t;
   }
   K.clean = clean;
