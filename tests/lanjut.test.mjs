@@ -45,3 +45,42 @@ test("input aneh tidak membuat galat", () => {
   const L = muat();
   assert.doesNotThrow(() => { L.pilih(null, undefined, "id"); L.pilih(5, {}, "en"); });
 });
+
+/* ---- saran yang nyambung dengan isi jawaban (bukan cuma bentuknya) ---- */
+const TANYA_DEPLOY = "dea, jelasin dong kenapa tiap aku buka codespace suka refresh ulang, terus aku harus deploy ulang ke github, bisa gak sih ada tombol deploy di panel admin?";
+const JAWAB_DEPLOY = [
+  "Aduh, udah kebayang deh gimana rasanya.",
+  "**Kenapa Codespace suka refresh?**",
+  "1. **Idle timeout** – Kalau nggak ada aktivitas, container di-restart.",
+  "2. **Resource limit** – Kalau proses ngabisin limit, container di-spin ulang.",
+  "**Mau tombol deploy di panel admin?**",
+  "- Tambahin endpoint API yang trigger GitHub Actions lewat **workflow_dispatch**.",
+  "- Di panel admin, pasang tombol yang panggil endpoint itu (misal `POST /api/deploy`).",
+  "- Kalau nggak mau repot ngoding, ada layanan seperti **Vercel** atau **Netlify** yang nyediain tombol Deploy.",
+  "**GitHub Actions**: buat workflow yang jalan tiap ada push ke main, jadi deploy otomatis lewat GitHub Actions."
+].join("\n");
+
+test("jawaban deploy: saran menyebut Vercel/Netlify dan ajakan kerjain bareng, bukan cuma saran generik", () => {
+  const r = muat().pilih(TANYA_DEPLOY, JAWAB_DEPLOY, "id");
+  assert.ok(r.length >= 2 && r.length <= 3);
+  assert.ok(r.some((s) => /Vercel/.test(s) && /Netlify/.test(s)), "harus ada saran membandingkan Vercel dan Netlify: " + r.join(" | "));
+  assert.ok(r.some((s) => /kerjain bareng/.test(s)), "pertanyaan 'bisa gak' + langkah: ajak kerjain bareng: " + r.join(" | "));
+  assert.equal(new Set(r).size, r.length);
+});
+
+test("istilah dari teks tebal/kode dipakai; kata kode biasa dan judul berakhiran ? tidak", () => {
+  const r = muat().pilih("apa itu webhook", panjang("Intinya **Webhook Relay** dipakai bbareng `deploy` dan **Apa itu X?** lalu **Webhook Relay** lagi."), "id");
+  assert.ok(r.some((s) => /Webhook Relay/.test(s)), r.join(" | "));
+  assert.ok(!r.some((s) => /deploy|Apa itu X/.test(s)), r.join(" | "));
+});
+
+test("kode bernama fungsi/jalur dapat saran 'contohin cara pakai'; bahasa Inggris ikut", () => {
+  const L = muat();
+  assert.ok(/Contohin cara pakai persistedFolders/.test(L.pilih("gimana", panjang("Set `persistedFolders` biar folder tetap ada."), "id").join(" | ")));
+  assert.ok(/Show me how to use persistedFolders/.test(L.pilih("how", panjang("Set `persistedFolders` to keep folders."), "en").join(" | ")));
+});
+
+test("tanpa istilah yang jelas: perilaku lama tetap (tidak ada saran topik)", () => {
+  const r = muat().pilih("apa itu Z", panjang("Z adalah hal yang bekerja seperti ini."), "id");
+  assert.deepEqual(Array.from(r), ["Jelaskan lebih sederhana", "Kasih contoh nyata"]);
+});

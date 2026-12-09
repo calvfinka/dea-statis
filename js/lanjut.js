@@ -1,6 +1,7 @@
 /* Saran Lanjutan: tombol pertanyaan lanjutan di bawah jawaban terakhir Dea (gaya Perplexity/Felo).
    Murni di perangkat: TANPA panggilan model tambahan, jadi tidak menambah biaya; mengetuk satu saran = mengirim satu pesan biasa.
-   Saran dipilih dari bentuk jawaban (kode, angka, sumber, langkah, panjang) dan ikut bahasa tampilan (id/en).
+   Saran dipilih dari ISI jawaban (istilah penting, pilihan yang dibandingkan, pertanyaan "bisa gak?") lalu dilengkapi bentuk jawaban
+   (kode, angka, sumber, langkah, panjang), dan ikut bahasa tampilan (id/en). Bila isi tidak punya istilah yang jelas, jatuh ke saran umum seperti sebelumnya.
    Tidak muncul untuk obrolan perasaan/krisis, jawaban yang masih mengalir, atau jawaban gagal. Logika kirim tetap di app.js. */
 (function () {
   "use strict";
@@ -14,6 +15,10 @@
       langkah: ["Jadikan checklist yang bisa aku ikuti", "Bagian mana yang paling sering salah?"],
       panjang: ["Ringkas jadi 3 poin utama"],
       umum: ["Jelaskan lebih sederhana", "Kasih contoh nyata"],
+      bahas: "Jelaskan lebih dalam soal {t}",
+      pakai: "Contohin cara pakai {t}",
+      banding: "Bandingkan {a} vs {b} buat kasus aku",
+      aksi: "Yuk kerjain bareng, mulai dari langkah pertama",
       label: "Saran lanjutan"
     },
     en: {
@@ -23,6 +28,10 @@
       langkah: ["Turn it into a checklist I can follow", "Which part do people get wrong most often?"],
       panjang: ["Summarize in 3 key points"],
       umum: ["Explain it more simply", "Give me a real example"],
+      bahas: "Go deeper on {t}",
+      pakai: "Show me how to use {t}",
+      banding: "Compare {a} vs {b} for my case",
+      aksi: "Let's do it together, starting with step one",
       label: "Follow-up suggestions"
     }
   };
@@ -30,11 +39,49 @@
   /* Obrolan perasaan atau krisis: tidak ada saran (Dea cukup mendengarkan). */
   var RE_PERASAAN = /\b(sedih|nangis|menangis|capek hidup|putus asa|bunuh|mengakhiri hidup|menyakiti diri|kesepian|depresi|cemas|panik|takut|galau|hancur|stres|stress|sakit hati|patah hati|kangen|rindu|sayang|pacar|i feel sad|lonely|anxious|depressed|suicid)/i;
 
-  function pilih(q, a, lang) {
-    var L = BAHASA[lang === "en" ? "en" : "id"];
-    var tanya = String(q || ""), jawab = String(a || "");
-    if (jawab.length < 140) return [];
-    if (RE_PERASAAN.test(tanya)) return [];
+  /* ---- istilah dari isi jawaban (markdown asli): teks tebal dan kode sebaris ---- */
+  var STOP = /^(tips?|catatan|note|penting|intinya|kesimpulan|ringkasnya|contoh|langkah|kenapa|mengapa|mau|cara|jadi|ini|itu|yang|solusi|opsi|pilihan|alternatif|hasil|why|how|summary|example|steps?)\b/i;
+  var UMUM_KODE = /^(true|false|null|undefined|none)$/i;
+  function bersih(t) { return String(t).replace(/^[\s\d.)\-•*]+/, "").replace(/[\s:：.,;!]+$/, "").replace(/\s+/g, " ").trim(); }
+  function layak(t, kode) {
+    if (t.length < 3 || t.length > 32 || /\?/.test(t)) return false;
+    if (t.split(" ").length > 4) return false;
+    if (kode) return !UMUM_KODE.test(t) && /[_.\/(\-]|[a-z][A-Z]/.test(t);   // kode: hanya yang berbentuk perintah/jalur/nama fungsi, bukan kata biasa
+    return !STOP.test(t) && /[A-Za-z]{3}/.test(t);
+  }
+  function hitungMuncul(teks, t) {
+    var h = teks.toLowerCase(), n = t.toLowerCase(), c = 0, i = -1;
+    while ((i = h.indexOf(n, i + 1)) !== -1) c++;
+    return c;
+  }
+  /* Istilah paling relevan: sering disebut, nyambung dengan pertanyaan, dan condong ke bagian akhir jawaban (tempat kesimpulan/langkah berikut). */
+  function istilah(q, a) {
+    var cand = [], seen = {}, m, re = /\*\*([^*\n]{2,60})\*\*|`([^`\n]{2,40})`/g, kata = {};
+    String(q).toLowerCase().split(/[^a-z0-9_]+/).forEach(function (w) { if (w.length >= 4) kata[w] = 1; });
+    while ((m = re.exec(a))) {
+      var kode = m[2] != null, t = bersih(kode ? m[2] : m[1]);
+      if (!layak(t, kode) || seen[t.toLowerCase()]) continue;
+      seen[t.toLowerCase()] = 1;
+      var cocok = 0; t.toLowerCase().split(/[^a-z0-9_]+/).forEach(function (w) { if (kata[w]) cocok++; });
+      cand.push({ t: t, kode: kode, pos: m.index / Math.max(a.length, 1), cocok: cocok });
+    }
+    cand.forEach(function (c) { c.skor = Math.min(hitungMuncul(a, c.t), 6) + 2 * c.cocok + 2 * c.pos; });
+    cand.sort(function (x, y) { return y.skor - x.skor; });
+    return cand;
+  }
+  /* Dua pilihan yang disandingkan di jawaban, mis. **Vercel** atau **Netlify**. */
+  function pasangan(a) {
+    var m = /\*\*([^*\n]{2,24})\*\*\s*(?:atau|dan|or|and|vs\.?|\/|,)\s*\*\*([^*\n]{2,24})\*\*/i.exec(a);
+    if (!m) return null;
+    var x = bersih(m[1]), y = bersih(m[2]);
+    return x && y && x.toLowerCase() !== y.toLowerCase() && !STOP.test(x) && !STOP.test(y) ? [x, y] : null;
+  }
+  var RE_BISA = /\b(bisa (?:gak|nggak|ga|ngga|tidak)|bisakah|gimana cara|bagaimana cara|how (?:do|can) i|can (?:you|i|we)|is it possible)\b/i;
+
+  function isi(t, tpl) { return tpl.replace("{t}", t); }
+
+  /* Saran berdasarkan bentuk jawaban (cadangan, sama seperti sebelumnya). */
+  function bentuk(tanya, jawab, L) {
     var out = [];
     var kode = /```/.test(jawab);
     var angka = !kode && (/\bRp\.?\s?\d|\d[\d.,]*\s?(?:%|persen|juta|ribu|rb|jt|km|kg|jam|menit|hari)\b/i.test(jawab) || /\b(hitung|berapa|total|patungan|budget|anggaran|calculate|how much)\b/i.test(tanya));
@@ -45,6 +92,28 @@
     else if (sumber) out = out.concat(L.sumber.slice(0, 2));
     else if (langkah) out = out.concat(L.langkah.slice(0, 2));
     if (jawab.length > 700 && !kode) out.push(L.panjang[0]);
+    return { out: out, langkah: langkah, kode: kode };
+  }
+
+  function pilih(q, a, lang) {
+    var L = BAHASA[lang === "en" ? "en" : "id"];
+    var tanya = String(q || ""), jawab = String(a || "");
+    if (jawab.length < 140) return [];
+    if (RE_PERASAAN.test(tanya)) return [];
+    var b = bentuk(tanya, jawab, L), out = [];
+
+    /* 1) Saran yang nyambung dengan isi jawaban (maks 2), supaya tidak terasa generik. */
+    var topik = [], ist = istilah(tanya, jawab), pas = pasangan(jawab);
+    if (b.langkah && RE_BISA.test(tanya)) topik.push(L.aksi);
+    if (pas) topik.push(L.banding.replace("{a}", pas[0]).replace("{b}", pas[1]));
+    var pakaiPas = pas ? pas.join("|").toLowerCase() : "";
+    var sisa = ist.filter(function (c) { return pakaiPas.indexOf(c.t.toLowerCase()) === -1; });
+    if (sisa[0]) topik.push(isi(sisa[0].t, sisa[0].kode ? L.pakai : L.bahas));
+    if (sisa[1] && !pas && !topik.length) topik.push(isi(sisa[1].t, sisa[1].kode ? L.pakai : L.bahas));
+    out = topik.slice(0, 2);
+
+    /* 2) Lengkapi dengan saran bentuk jawaban, lalu saran umum (perilaku lama). */
+    out = out.concat(b.out);
     if (out.length < 3) out.push(L.umum[out.length ? 1 : 0]);
     if (out.length < 2) out.push(L.umum[1]);
     var seen = {}, uniq = [];

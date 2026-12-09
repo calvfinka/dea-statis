@@ -6,7 +6,7 @@ else {
   const anchor = '  <script src="js/thread.js?v=19"></script>\n';
   const n = html.split(anchor).length - 1;
   if (n !== 1) { console.error("GAGAL: baris <script> thread.js ditemukan " + n + "x (harus 1x), mungkin nomor ?v= berubah. Tidak ada file yang diubah."); process.exit(1); }
-  html = html.replace(anchor, () => anchor + '  <script src="js/lanjut.js?v=1"></script>\n');
+  html = html.replace(anchor, () => anchor + '  <script src="js/lanjut.js?v=2"></script>\n');
   writeFileSync("index.html", html);
   console.log("index.html: skrip lanjut.js dipasang.");
 }
