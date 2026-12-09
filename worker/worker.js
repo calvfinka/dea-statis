@@ -17,7 +17,7 @@ import { pahamLayer } from './paham.js';
 import { hitungNote } from './hitung.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
-import { NGOBROL_PERSONA, JATI_DIRI_DME, kenalLayer } from './persona.js';
+import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer } from './persona.js';
 import { identify, charge, refund, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artikelDraft } from './artikel.js';
@@ -96,7 +96,7 @@ const EMPATHY_LAYER = [
 const CUT_MARK = '\n\n<!--cut-->'; // penanda untuk layar: jawaban terputus di tengah dan tidak bisa dilanjutkan server (dibuang klien, diganti catatan)
 const CONTINUE_NOTE = '(Sistem: jawabanmu barusan terputus di tengah kalimat. Lanjutkan LANGSUNG dari kata terakhir, jangan mengulang, jangan membuka dengan sapaan atau permintaan maaf, dan jangan menyebut bahwa kamu terputus.)';
 const THINK_LINE = '_Dea lagi mikir..._\n\n';
-const BUILD = 'internet-v3';
+const BUILD = 'dea-2026-12-09-fit';
 const NETFAIL_MARK = '<!--netfail-->'; // penanda untuk layar: pencarian internet GAGAL (dibuang klien)
 const NET_DOWN_TEXT = 'Pencarian internet lagi nggak bisa dijalankan dari server aku, jadi aku belum bisa cek info live (kurs, harga, berita) sekarang. Bukan karena infonya nggak ada ya. Coba lagi sebentar lagi, atau cek langsung di Google / situs resmi.';
 const NET_MARK = '<!--net-->\n'; // penanda untuk layar: pencarian internet BENAR-BENAR sedang berjalan (dibuang klien, tidak tampil)
@@ -123,6 +123,36 @@ const JAWAB_NOTE = '[CARA MENJAWAB PERTANYAAN FAKTUAL / TEKNIS / ANALISIS]\n' +
   '1) Buka dengan jawaban langsung dalam 1-2 kalimat, baru penjelasan. 2) Susun isi agar mudah dipindai: daftar bernomor untuk langkah, poin untuk hal sejajar, tabel markdown bila membandingkan 2+ hal pada 3+ aspek, blok kode untuk kode, judul "## " hanya bila ada lebih dari 3 bagian. Jangan menumpuk format untuk jawaban pendek. ' +
   '3) Sebelum menulis, cek ulang angka, nama, tanggal, dan alur logika; pisahkan jelas mana yang pasti dan mana yang perkiraan; kalau tidak yakin, katakan terus terang, jangan mengarang. 4) Boleh tutup dengan satu saran lanjutan yang spesifik, bukan basa-basi. Gaya Dea (santai, hangat, to the point) tetap dipertahankan.';
 const FAIL_TEXT = 'Duh, aku lagi nggak bisa jawab nih, servernya lagi ramai banget. Coba kirim lagi sebentar lagi ya.';
+/* Gagal karena KEPANJANGAN (bukan server ramai): jangan menyuruh orang menunggu, suruh mempersingkat. */
+const TOO_BIG_TEXT = 'Pertanyaanmu (plus riwayat obrolan) kepanjangan buat aku proses sekaligus. Coba persingkat, bagi jadi beberapa pesan, atau mulai obrolan baru ya. Jatahmu nggak kepotong kok.';
+const SIZE_ERR_RE = /request too large|context[_ ]length|maximum context|reduce (?:the length|your message)|too many tokens|prompt is too long|input (?:is )?too long|exceeds? the (?:maximum|limit)|tokens per minute \(TPM\)[^.]*requested/i;
+const isSizeErr = (e) => !!e && (e.status === 413 || SIZE_ERR_RE.test(String(e.message || '') + ' ' + String(e.detail || '')));
+
+/* Anggaran prompt. Groq (gratis) membatasi ~8000 token per menit PER PERMINTAAN (masukan + max_tokens). Perkiraan: 1 token ~ 3 huruf Indonesia.
+   Bila prompt kebesaran, lapisan opsional dibuang dulu (yang paling tidak penting lebih dulu), lalu riwayat paling lama; persona + keselamatan tidak pernah dibuang. */
+const TOK_CHARS = 3;
+const PROMPT_BUDGET_TOK = 4200;   // masukan maksimal (sistem + riwayat) yang kita kirim; bisa diubah lewat env PROMPT_BUDGET_TOK
+const GROQ_TPM = 8000;            // batas token per permintaan Groq tier gratis; env GROQ_TPM
+const estTok = (chars) => Math.ceil(chars / TOK_CHARS);
+function fitPrompt(system, history, droppable, budgetTok) {
+  const histChars = (h) => h.reduce((a, m) => a + m.content.length, 0);
+  let sys = system, dropped = [];
+  const total = () => estTok(sys.length + histChars(history));
+  for (const block of droppable) {
+    if (total() <= budgetTok) break;
+    if (block && sys.includes(block)) { sys = sys.replace('\n\n' + block, '').replace(block, ''); dropped.push(block.slice(0, 24)); }
+  }
+  let hist = history, cut = 0;
+  while (total() > budgetTok && hist.length > 1) {
+    hist = hist.slice(1);
+    while (hist.length > 1 && hist[0].role !== 'user') hist = hist.slice(1);
+    cut++;
+    if (hist === history) break;
+  }
+  return { system: sys, history: hist, dropped, cutHistory: cut, tok: estTok(sys.length + histChars(hist)) };
+}
+/* Pesan klien yang dibuat di perangkat (mis. pertanyaan nama) dulu memakai "gue"; model menirunya dari riwayat. Dea selalu "aku". */
+const keAku = (t) => String(t).replace(/\b(gue|gua|gw)\b/gi, (m) => (m[0] === m[0].toUpperCase() ? 'Aku' : 'aku'));
 
 /* Perlu cari internet? Hanya soal event / tiket / jadwal / harga / cuaca, dan hanya bila datanya TIDAK ada di data situs, tempat (Supabase), atau memori. */
 const NET_RE = /\b(tiket|ticket|presale|htm|jadwal|line ?up|harga|tarif|cuaca|prakiraan|hujan|bmkg|konser|festival|event|acara|berita|news|terbaru|terkini|trending|viral|kurs|klasemen|skor|rilis|googling)\b|\b(cari|cariin|cek|lihat|search)( di)? (internet|google|web|online)\b/;
@@ -643,7 +673,7 @@ function geminiContents(history, items) {
 
 function groqBody(model, history, system, items, stream, o) {
   o = o || {};
-  const body = { model, messages: groqMessages(history, system, items), temperature: o.temp == null ? 0.7 : o.temp, max_tokens: 4000 };
+  const body = { model, messages: groqMessages(history, system, items), temperature: o.temp == null ? 0.7 : o.temp, max_tokens: o.maxTokens == null ? 4000 : o.maxTokens };
   if (model.includes('gpt-oss')) body.reasoning_effort = o.effort || 'low';
   if (stream) body.stream = true;
   return body;
@@ -1088,8 +1118,9 @@ const deaCore = {
     const isNgobrol = mode === 'ngobrol';
     const longLen = tooLong(data && data.history);
     if (longLen) return json({ code: 'long', message: `Pesanmu terlalu panjang (${longLen.toLocaleString('id-ID')} karakter, batas ${MAX_CHARS.toLocaleString('id-ID')}). Persingkat, bagi jadi beberapa pesan, atau lampirkan sebagai file teks (.txt).`, max: MAX_CHARS, length: longLen }, 400, origin);
-    const history = isNgobrol ? compactHistory(cleanHistory(data && data.history, MAX_MSGS_NGOBROL)) : cleanHistory(data && data.history, MAX_MSGS);
+    let history = isNgobrol ? compactHistory(cleanHistory(data && data.history, MAX_MSGS_NGOBROL)) : cleanHistory(data && data.history, MAX_MSGS);
     if (!history) return json({ code: 'bad', message: 'Pesan tidak valid.' }, 400, origin);
+    if (isNgobrol) for (const m of history) if (m.role === 'assistant') m.content = keAku(m.content);
     const today = wibToday();
     const asked = history.filter(m => m.role === 'user').slice(-2).map(m => m.content).join(' ');
     const isSearch = mode === 'search';
@@ -1128,6 +1159,7 @@ const deaCore = {
     const shots = isSearch ? '' : examplesContext(pickExamples(exRows, asked, EX_PICK));
     const site = siteContext(asked, posts);
     let system, sources = null, cards = [], placeBlock = '', siteBlock = '', evCtx = '';
+    const droppable = []; // lapisan opsional (urut: dibuang paling dulu); tidak pernah berisi persona, jati diri, atau lapisan krisis
     if (isSearch) {
       sources = cleanSources(data.ctx);
       if (!sources.length) sources = sourcesFromEvents(pickEvents(events, asked, 'search', today, 5));
@@ -1135,7 +1167,7 @@ const deaCore = {
     } else if (isNgobrol) {
       placeBlock = await placesP;
       siteBlock = await siteP;
-      system = NGOBROL_PERSONA + (placeBlock ? '\n\n' + placeBlock : '') + (siteBlock ? '\n\n' + siteBlock : '') + (shots ? '\n\n' + shots : '');
+      system = ngobrolPersona(history[history.length - 1].content, 3) + (placeBlock ? '\n\n' + placeBlock : '') + (siteBlock ? '\n\n' + siteBlock : '') + (shots ? '\n\n' + shots : '');
     } else {
       evCtx = eventContext(pickEvents(events, asked, mode, today), today);
       if (wantStream) cards = eventCards(pickEvents(events, asked, '', today, 3, 3)); // hanya yang benar-benar cocok (kata non-umum / bulan)
@@ -1149,14 +1181,14 @@ const deaCore = {
     const cl = claudeLogic({ mode, history, mind, hasAtt: items.length > 0, attText, hasData: !!(placeBlock || siteBlock) });
     /* Chat biasa: jangan tempel mind/komunikasi/claude (prefill besar = token pertama lambat). Tetap tempel bila krisis, serius, atau kompleks. */
     const heavy = !isNgobrol || !!(mind.crisis || mind.serious || mind.lonely || mind.complex || mind.minor);
-    if (!isSearch && heavy) system += '\n\n' + mind.text;
-    if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) system += '\n\n' + kom; }
-    if (heavy && cl.text) system += '\n\n' + cl.text;
+    if (!isSearch && heavy) { system += '\n\n' + mind.text; if (isNgobrol && !mind.crisis) droppable.push(mind.text); }
+    if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) { system += '\n\n' + kom; if (!mind.crisis) droppable.push(kom); } }
+    if (heavy && cl.text) { system += '\n\n' + cl.text; if (isNgobrol && !mind.crisis) droppable.push(cl.text); }
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
     if (isNgobrol && !mind.crisis) { const hn = hitungNote(history[history.length - 1].content); if (hn) system += '\n\n' + hn; } // hitungan dikerjakan mesin (hitung.js)
     if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
     let pz = { text: '', deep: false };
-    if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) system += '\n\n' + pz.text; }
+    if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) { system += '\n\n' + pz.text; droppable.push(pz.text); } }
     if (!isSearch && hasOldAtt(history)) system += '\n\n' + OLD_ATT_NOTE;
     if (isNgobrol) { const rn = ringkasNote(history); if (rn) system += '\n\n' + rn; }
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu
@@ -1169,8 +1201,8 @@ const deaCore = {
     const research = !!topic && !mind.crisis;
     const wantNet = research || !isSearch && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, isNgobrol ? siteBlock : evCtx, placeBlock, mind);
     const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || pz.deep || (data && data.thinking === true)));
-    if (think) system += '\n\n' + thinkNote(history);
-    if (isNgobrol && think && !(mind.crisis || mind.serious || mind.lonely || mind.romance || mind.minor)) system += '\n\n' + JAWAB_NOTE;
+    if (think) { const tn = thinkNote(history); system += '\n\n' + tn; if (isNgobrol && !mind.crisis) droppable.push(tn); }
+    if (isNgobrol && think && !(mind.crisis || mind.serious || mind.lonely || mind.romance || mind.minor)) { system += '\n\n' + JAWAB_NOTE; droppable.unshift(JAWAB_NOTE); }
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
     const tidyNew = () => (isNgobrol ? makeTidy(2, 2) : null);
 
@@ -1217,10 +1249,20 @@ const deaCore = {
         : json({ code: 'server', message: 'Server AI belum dikonfigurasi.' }, 500, origin);
     }
 
-    if (isNgobrol) system = tempelPatchWawasan(system);
+    if (isNgobrol) { system = tempelPatchWawasan(system); if (!mind.crisis) droppable.splice(Math.max(droppable.indexOf(JAWAB_NOTE) + 1, 0), 0, PATCH_WAWASAN); }
+    /* Anggaran prompt: buang lapisan opsional, lalu riwayat paling lama, sampai muat. Pesan terbaru pengguna tidak pernah dipotong. */
+    const budgetTok = parseInt(env && env.PROMPT_BUDGET_TOK, 10) || PROMPT_BUDGET_TOK;
+    const fitted = fitPrompt(system, history, droppable, budgetTok);
+    if (fitted.dropped.length || fitted.cutHistory) console.log('PROMPT_FIT', JSON.stringify({ budgetTok, tok: fitted.tok, dropped: fitted.dropped.length, cutHistory: fitted.cutHistory }));
+    system = fitted.system;
+    history = fitted.history;
+    const groqTpm = parseInt(env && env.GROQ_TPM, 10) || GROQ_TPM;
+    const inTokNow = () => estTok(system.length + history.reduce((a, m) => a + m.content.length, 0));
+    /* max_tokens Groq dikecilkan agar masukan + keluaran < batas per permintaan (bila tidak, Groq menolak 413 "Request too large"). */
+    const groqOpts = (o) => ({ ...o, maxTokens: Math.max(600, Math.min(o.maxTokens || 4000, groqTpm - 400 - inTokNow())) });
 const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     const statuses = [];
-    let lastErr = '';
+    let lastErr = '', sizeErrs = 0;
 
     /* Satu langkah model. Bila Grok/Gemini menolak pengaturan (400), ulangi sekali tanpa pengaturan itu sebelum pindah ke cadangan. */
     const openStep = async (st, hist) => {
@@ -1229,7 +1271,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
       const run = (o) => st.k === 'grok'
         ? openGrok(st.model, hs, system, env.GROK_API_KEY, items, sms, o)
         : st.k === 'groq'
-          ? openGroq(st.model, hs, system, env.GROQ_API_KEY, items, sms, o)
+          ? openGroq(st.model, hs, system, env.GROQ_API_KEY, items, sms, groqOpts(o))
           : openGemini(hs, system, env.GEMINI_API_KEY, items, sms, o, st.model);
       try { return await run(opts); }
       catch (e) { if ((st.k === 'gemini' || st.k === 'grok') && e && e.status === 400) return await run({ ...opts, plain: true }); throw e; }
@@ -1238,7 +1280,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
       const run = (o) => st.k === 'grok'
         ? callGrok(st.model, history, system, env.GROK_API_KEY, items, ms, o)
         : st.k === 'groq'
-          ? callGroq(st.model, history, system, env.GROQ_API_KEY, items, ms, o)
+          ? callGroq(st.model, history, system, env.GROQ_API_KEY, items, ms, groqOpts(o))
           : callGemini(history, system, env.GEMINI_API_KEY, items, ms, o, st.model);
       try { return await run(opts); }
       catch (e) { if ((st.k === 'gemini' || st.k === 'grok') && e && e.status === 400) return await run({ ...opts, plain: true }); throw e; }
@@ -1246,18 +1288,20 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     const noteErr = (st, e) => {
       console.error('AI_FAIL', st.k, st.model || '', e && e.status, e && e.message); // galat mentah hanya di log, TIDAK ke pengguna
       statuses.push(e && e.status);
+      if (isSizeErr(e)) sizeErrs++;
       lastErr = (e && e.message) || '';
     };
     const failInfo = () => {
       const lastStep = steps[steps.length - 1] || {};
       const allAuth = statuses.every(s => s === 401 || s === 403);
       const gone = !allAuth && statuses.length > 0 && statuses.every(s => s === 400 || s === 401 || s === 403 || s === 404);
-      track({ ok: false, err: allAuth ? 'auth' : gone ? 'down' : statuses.some(s => s === 429) ? 'kuota' : 'busy', provider: lastStep.k, model: lastStep.model, total: Date.now() - t0 });
+      const big = !allAuth && !gone && sizeErrs > 0 && sizeErrs * 2 >= statuses.length; // sebagian besar kegagalan = kepanjangan, bukan server ramai
+      track({ ok: false, err: allAuth ? 'auth' : gone ? 'down' : big ? 'size' : statuses.some(s => s === 429) ? 'kuota' : 'busy', provider: lastStep.k, model: lastStep.model, total: Date.now() - t0 });
       if (gone) {
         console.error('MODEL_DEAD', JSON.stringify(statuses));
         if (ctx && ctx.waitUntil) ctx.waitUntil(alertOwner(env, 'DME AI: semua model gagal (' + statuses.join(',') + '). Cek /health dan log AI_FAIL.'));
       }
-      return { allAuth, gone };
+      return { allAuth, gone, big };
     };
 
     /* Mode Internet. Urutan: (1) searchInternet() = Tavily / Serper; hasilnya DISISIPKAN ke prompt lalu rantai model biasa (Gemini -> Groq) menyusun jawaban,
@@ -1336,9 +1380,9 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
           track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) });
           return;
         }
-        failInfo();
+        const fi = failInfo();
         giveBack();
-        yield FAIL_TEXT;
+        yield fi.big ? TOO_BIG_TEXT : FAIL_TEXT;
       })();
       return streamResponse({ first: '', it: gen }, origin, cardsPrefix(cards) + THINK_LINE + (wantNet ? NET_MARK : ''), qh, null, tidyNew());
     }
@@ -1361,8 +1405,9 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         return json(isSearch ? { text, sources } : { text: (isNgobrol ? makeTidy(2, 2).all(text) : text) + sourcesTail() }, 200, origin, qh);
       } catch (e) { noteErr(st, e); }
     }
-    const { allAuth, gone } = failInfo();
+    const { allAuth, gone, big } = failInfo();
     await giveBack();
+    if (big) return json({ code: 'long', message: TOO_BIG_TEXT }, 413, origin, qh);
     if (gone) return json({ code: 'down', message: 'Layanan AI sedang dalam perbaikan. Pemilik situs sudah dikabari, coba lagi nanti ya.' }, 503, origin);
     if (media && !allAuth) {
       // Jangan bilang "ramai" tanpa arah: beri tahu bahwa yang gagal adalah membaca lampiran, dan lampiran bisa dikirim ulang.
@@ -1447,4 +1492,4 @@ export default {
   }
 };
 
-export { topicGuide, needsInternet, asksNetAbility, makeTidy, thinkNote, callGeminiSearch, gemModel, groqModel, grokModel, pingSupabase, checkHealth, eventCards, cardsPrefix, plan, loadExamples, pickExamples, examplesContext, PROMPTS, pickKnowledge, pickMountains, pickPosts, siteContext, fold, wibToday, pickEvents, eventContext, cleanHistory, clip, tooLong, MAX_CHARS, cleanSources, sourcesFromEvents, sourceContext, cleanAttachments, groqMessages, geminiContents, sseText };
+export { fitPrompt, keAku, isSizeErr, topicGuide, needsInternet, asksNetAbility, makeTidy, thinkNote, callGeminiSearch, gemModel, groqModel, grokModel, pingSupabase, checkHealth, eventCards, cardsPrefix, plan, loadExamples, pickExamples, examplesContext, PROMPTS, pickKnowledge, pickMountains, pickPosts, siteContext, fold, wibToday, pickEvents, eventContext, cleanHistory, clip, tooLong, MAX_CHARS, cleanSources, sourcesFromEvents, sourceContext, cleanAttachments, groqMessages, geminiContents, sseText };

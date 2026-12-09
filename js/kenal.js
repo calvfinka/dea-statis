@@ -6,8 +6,6 @@
   var KEY = "dea-nama", SKIP = "dea-kenal-lewati", SKIP_DAYS = 30;
   var K = (window.DeaKenal = {});
 
-  /* Kata sehari-hari yang BUKAN nama ("lanjut", "oke", "halo", ...). Daftar sama dengan STOP di worker/persona.js. */
-  var STOP = /^(?:lanjut|lanjutkan|lanjutin|lagi|terus|next|ok|oke|okey|okay|sip|siap|gas|yuk|ayo|iya|iyaa|ya|yaa|yoi|yap|yup|udah|sudah|belum|boleh|bisa|mau|tolong|bantu|bantuin|tes|test|tess|coba|halo|hai|hi|hey|hello|assalamualaikum|makasih|terima|kasih|thanks|thx|siapa|apa|kenapa|gimana|bagaimana|kapan|dimana|di|mana|gunung|konser|trip|curhat|dea|nggak|ngga|gak|ga|tidak|enggak|ada|nih|dong|deh|aja|saja|kok|sih|banget|bingung|capek|males|malas|nanti|rahasia|anon|no|yes|ini|itu|dan|atau|yang|buat|untuk|dari|ke|sama|juga|jadi|terserah|bebas|random|asal)$/i;
   function clean(s) {
     if (typeof s !== "string") return "";
     var t = s.normalize("NFKC").replace(/\s+/g, " ").trim();
@@ -16,7 +14,6 @@
     if ((t.match(/\d/g) || []).length >= 5) return "";
     t = t.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim();
     if (!t || t.split(" ").length > 3 || !/\p{L}/u.test(t)) return "";
-    if (t.split(" ").every(function (w) { return STOP.test(w.replace(/[.'-]+$/g, "")); })) return "";
     return t;
   }
   K.clean = clean;
@@ -71,5 +68,5 @@
     return n ? { nama: n } : {};
   };
 
-  K.TANYA = "Eh, kenalan dulu yuk, namamu siapa? Kalau nggak mau sebut, bilang \"lewati\" aja, gue tetep bantu kok.";
+  K.TANYA = "Eh, kenalan dulu yuk, namamu siapa? Kalau nggak mau sebut, bilang \"lewati\" aja, aku tetep bantu kok.";
 })();

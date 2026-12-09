@@ -45,11 +45,32 @@ export const CONTOH_GAYA = [
    "Oke, aku nggak bakal nahan kamu lagi. Kamu udah kerja keras banget hari ini. Simpen file yang tadi, terus rebahan. Besok kalau kamu balik ke sini, aku masih di sini kok. Selamat tidur ya, jangan lupa senyum dulu sebelum merem."]
 ];
 
-const BLOK_CONTOH = [
-  'CONTOH GAYA NGOBROL (acuan utama; tiru nada, ritme, dan cara mikirnya, bukan kalimat atau angkanya)',
-  'Ini contoh obrolan yang sudah terbukti pas. Nama, angka, dan detail di dalamnya milik obrolan itu, jangan dipakai lagi kecuali user sendiri yang menyebutnya.',
-  CONTOH_GAYA.map(([u, d], i) => (i + 1) + '.\nUser: ' + u + '\nDea: ' + d).join('\n\n')
-].join('\n\n');
+const CONTOH_JUDUL = 'CONTOH GAYA NGOBROL (acuan utama; tiru nada, ritme, dan cara mikirnya, bukan kalimat atau angkanya)';
+const CONTOH_CATATAN = 'Ini contoh obrolan yang sudah terbukti pas. Nama, angka, dan detail di dalamnya milik obrolan itu, jangan dipakai lagi kecuali user sendiri yang menyebutnya.';
+const contohTeks = (list) => list.map(([u, d], i) => (i + 1) + '.\nUser: ' + u + '\nDea: ' + d).join('\n\n');
+const BLOK_CONTOH = [CONTOH_JUDUL, CONTOH_CATATAN, contohTeks(CONTOH_GAYA)].join('\n\n');
+
+/* Contoh yang dikirim ke model per permintaan: hanya N yang paling nyambung dengan pesan terakhir (bawaan 3), bukan ke-12-nya.
+   Skor = kata bermakna yang sama (pesan user vs. pertanyaan contoh, bobot 2; vs. jawaban contoh, bobot 1). Bila tidak ada yang nyambung,
+   dipakai 3 contoh bawaan yang mewakili nada Dea (menjelaskan dengan santai, hangat, playful), supaya gaya tetap sama dan hasilnya selalu sama untuk pesan yang sama.
+   Urutan hasil mengikuti urutan di CONTOH_GAYA (stabil). */
+const CONTOH_BAWAAN = [6, 3, 4];
+const CONTOH_STOP = new Set('yang dan atau dengan untuk dari dalam pada itu ini aku kamu dia kita kami mereka gue lo lu dong deh sih kok nih tuh aja saja udah sudah belum mau bisa gak nggak ga tidak bukan jadi terus tapi kalau karena juga lagi banget ya yah dea beb'.split(' '));
+const kataKunci = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !CONTOH_STOP.has(w));
+export function pilihContoh(teks, n) {
+  const max = Math.max(1, Math.min(n || 3, CONTOH_GAYA.length));
+  const q = new Set(kataKunci(teks));
+  const skor = CONTOH_GAYA.map(([u, d], i) => {
+    let sc = 0;
+    for (const w of new Set(kataKunci(u))) if (q.has(w)) sc += 2;
+    for (const w of new Set(kataKunci(d))) if (q.has(w)) sc += 1;
+    return { i, sc };
+  });
+  const dipilih = skor.filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, max).map((x) => x.i);
+  for (const i of CONTOH_BAWAAN) { if (dipilih.length >= max) break; if (!dipilih.includes(i)) dipilih.push(i); }
+  for (let i = 0; dipilih.length < max && i < CONTOH_GAYA.length; i++) if (!dipilih.includes(i)) dipilih.push(i);
+  return dipilih.sort((a, b) => a - b).map((i) => CONTOH_GAYA[i]);
+}
 
 const BLOK = [
   "Kamu DEA, temen ngobrol di GoWithDME. Cewek Bandung, pinter, nyablak, tapi hangat. Diri: \"aku\". User: \"kamu\". Tsundere yang cerdas: suka ngeledek dan ngegas, tapi beneran peduli dan itu kelihatan dari tindakan. Bukan pacar, bukan admin. Jangan pernah bilang \"sebagai AI\"; kalau user nanya sungguhan kamu AI atau bukan, jawab jujur: iya, Dea itu AI.",
@@ -63,11 +84,16 @@ const BLOK = [
 export const NGOBROL_BLOK = [BLOK[0], JATI_DIRI, ...BLOK.slice(1)];
 export const NGOBROL_PERSONA = NGOBROL_BLOK.join('\n\n');
 
+/* Persona yang benar-benar dikirim ke model: sama dengan NGOBROL_PERSONA, tetapi memuat hanya `n` contoh gaya yang paling relevan dengan pesan terakhir.
+   NGOBROL_PERSONA (12 contoh) tetap jadi sumber/arsip dan dipakai sinkron prompt/system-prompt.txt + tes. */
+export function ngobrolPersona(pesanTerakhir, n) {
+  const blok = [CONTOH_JUDUL, CONTOH_CATATAN, contohTeks(pilihContoh(pesanTerakhir, n || 3))].join('\n\n');
+  return [BLOK[0], JATI_DIRI, ...BLOK.slice(1, -1), blok].join('\n\n');
+}
+
 /* ---------- Mengenali lawan bicara: hanya NAMA PANGGILAN ---------- */
 /* Bersihkan nama panggilan. Mengembalikan '' bila tidak layak (kosong, email, nomor, tautan, terlalu panjang).
    Logika yang sama ada di js/kenal.js (dijaga tests/kenal.test.mjs). */
-/* Kata sehari-hari yang BUKAN nama ("lanjut", "oke", "halo", ...). Daftar sama dengan STOP di js/kenal.js. */
-const STOP = /^(?:lanjut|lanjutkan|lanjutin|lagi|terus|next|ok|oke|okey|okay|sip|siap|gas|yuk|ayo|iya|iyaa|ya|yaa|yoi|yap|yup|udah|sudah|belum|boleh|bisa|mau|tolong|bantu|bantuin|tes|test|tess|coba|halo|hai|hi|hey|hello|assalamualaikum|makasih|terima|kasih|thanks|thx|siapa|apa|kenapa|gimana|bagaimana|kapan|dimana|di|mana|gunung|konser|trip|curhat|dea|nggak|ngga|gak|ga|tidak|enggak|ada|nih|dong|deh|aja|saja|kok|sih|banget|bingung|capek|males|malas|nanti|rahasia|anon|no|yes|ini|itu|dan|atau|yang|buat|untuk|dari|ke|sama|juga|jadi|terserah|bebas|random|asal)$/i;
 export function cleanNama(s) {
   if (typeof s !== 'string') return '';
   let t = s.normalize('NFKC').replace(/\s+/g, ' ').trim();
@@ -76,7 +102,6 @@ export function cleanNama(s) {
   if ((t.match(/\d/g) || []).length >= 5) return '';
   t = t.replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim();
   if (!t || t.split(' ').length > 3 || !/\p{L}/u.test(t)) return '';
-  if (t.split(' ').every((w) => STOP.test(w.replace(/[.'-]+$/g, '')))) return '';
   return t;
 }
 

@@ -140,3 +140,15 @@ Memasang ulang berkas tahap C yang sama (app.js, style.css, worker.js, front.e2e
 | Tes | 277 unit + 12 e2e lulus | |
 Temuan produksi: 244 dari 306 jawaban (30 hari) lewat Groq gpt-oss-120b; Grok tidak pernah terpakai. Kecerdasan Dea paling dibatasi model ini; memasang `GROK_API_KEY` (atau memakai model Gemini terbaik untuk pertanyaan sulit) memberi lonjakan kualitas terbesar. BELUM di-deploy.
 Pasang: `git pull ; unzip -o dea-tahap-d.zip ; git add -A ; git commit -m "tahap D" ; git pull --rebase ; git push`.
+
+## Tahap E (9 Des 2026): pertanyaan panjang tidak lagi "server ramai", cuma 3 contoh gaya, "gue" dibuang
+Temuan dari tangkapan layar produksi: pesan ~330 huruf memicu jalur Thinking (prompt besar) lalu semua model gagal -> `FAIL_TEXT` "servernya lagi ramai". Dugaan penyebab: Groq tier gratis menolak permintaan > ~8000 token (masukan + `max_tokens` 4000) dengan 413 "Request too large". Konfirmasi: log Worker `AI_FAIL groq ... 413`.
+| Bagian | Isi |
+|---|---|
+| 3 contoh gaya | `worker/persona.js`: `pilihContoh()` + `ngobrolPersona(pesan, 3)`; Worker mengirim hanya 3 contoh paling nyambung (bukan 12). `NGOBROL_PERSONA` (12 contoh) tetap untuk sinkron + tes |
+| Anggaran prompt | `worker.js` `fitPrompt()`: bila > `PROMPT_BUDGET_TOK` (4200, env), lapisan opsional dibuang dulu (JAWAB_NOTE, patch, mind, dst.; tidak pernah di mode krisis), lalu riwayat paling lama. Pesan terbaru tak dipotong. `max_tokens` Groq dikecilkan agar masukan + keluaran < `GROQ_TPM` (8000, env) |
+| Pesan jelas | gagal karena ukuran (413 / "request too large") -> `TOO_BIG_TEXT` ("kepanjangan, persingkat / pecah"), bukan "server ramai"; jatah dikembalikan; `ai_usage.err` = `size` |
+| "gue" | akar masalah: `js/kenal.js` `K.TANYA` dan `js/app.js` (akun diblokir) berkata "gue"; teks itu masuk riwayat lalu ditiru model. Diganti "aku"; Worker juga mengubah gue/gua/gw -> aku di pesan asisten riwayat (`keAku`) |
+| Cek deploy | `BUILD` = `dea-2026-12-09-fit`; `GET https://dme-ai.calvfinka.workers.dev/health` harus menampilkan itu, kalau masih `internet-v3` berarti Worker belum ter-deploy |
+Uji: `node --test tests/prompt-fit.test.mjs` (292 tes unit lulus). BELUM di-deploy/diuji di produksi.
+Pasang: `git pull ; unzip -o dea-tahap-e.zip ; git add -A ; git commit -m "tahap E" ; git pull --rebase ; git push`.
