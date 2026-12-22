@@ -369,7 +369,7 @@
       art.querySelector(".who").remove();
     }
     art.appendChild(bubble);
-    if (window.DeaSuara && m.role === "dea" && !m.img) art.appendChild(window.DeaSuara.tombol(m.content));
+    if (window.DeaSuara && m.role === "dea" && !m.img) art.appendChild(window.DeaSuara.tombol(m.content, m));
     if (m.img && window.DeaGambar) art.appendChild(window.DeaGambar.kartu(m.img, m.content));
     return art;
   }
@@ -611,8 +611,8 @@
     $("voice-note").textContent = "Tekan tombol, bicara dalam bahasa Indonesia, lalu diam. Dea akan menjawab dengan suara.";
   }
   /* Suara Dea: hanya Gemini (js/suara.js). */
-  function speak(text) {
-    if (window.DeaSuara) window.DeaSuara.ucap(text);
+  function speak(text, id) {
+    if (window.DeaSuara) window.DeaSuara.ucap(text, id);
   }
 
   /* Buat ulang: tombol di bawah jawaban terakhir. Jawaban terakhir dibuang dari riwayat lalu pertanyaannya dikirim lagi lewat jalur "coba lagi" (pesan tidak dobel). */
@@ -765,7 +765,7 @@
     pending = false;
     save();
     render();
-    if (opts && opts.speak) speak(answer);
+    if (opts && opts.speak) speak(answer, deaMsg.id);
   }
 
   /* Jalur gambar (js/gambar.js). "Dea lagi gambar..." tampil sampai gambarnya benar-benar termuat. */
@@ -790,7 +790,7 @@
       cloudSave(chat, deaMsg);
       chat.msgs = chat.msgs.slice(-80);
       chat.updated = Date.now();
-      if (opts && opts.speak) speak(deaMsg.content);
+      if (opts && opts.speak) speak(deaMsg.content, deaMsg.id);
     }
     save();
     render();

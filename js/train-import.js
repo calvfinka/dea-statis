@@ -1,7 +1,7 @@
 /* Panel Admin > AI > Pelatihan: impor chat (TXT WhatsApp seperti "WhatsApp Chat with Meta AI.txt", atau salin-tempel).
    Alur: baca -> pasangkan tanya-jawab -> bersihkan (nama, telepon, email, tautan, angka panjang) -> PRATINJAU -> Setuju / Batal.
    Setuju = rpc admin_ai_import (supabase/admin_ai_import.sql) -> training_logs dengan approved=false. Tidak ada Worker, tidak ada Service Key.
-   Bagian atas (core) logika murni dan diuji di tests/train-import.test.js; bagian bawah antarmuka. */
+   Bagian atas (core) logika murni dan diuji di tests/train-import.test.cjs; bagian bawah antarmuka. */
 (function (root) {
   var MODES = { ngobrol: "Ngobrol", gunung: "Gunung", konser: "Konser", trip: "Trip" };
   var MAX_LEN = 4000, BATCH = 100, MAKS_ABS = 20000;

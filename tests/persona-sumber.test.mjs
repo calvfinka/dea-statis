@@ -34,10 +34,10 @@ test("ringkasan fine-tune (format.js) memuat jati diri yang sama", () => {
 });
 
 test("TTS: yang dibacakan adalah teks jawaban yang sama (tidak ada persona terpisah untuk suara)", () => {
-  const w = baca("../worker/worker.js");
-  const i = w.indexOf("async function geminiSpeak");
+  const w = baca("../worker/suara.js");
+  const i = w.indexOf("export async function geminiSuara");
   assert.ok(i > 0);
-  assert.ok(/parts: \[\{ text: clean,/.test(w.slice(i, i + 1600)));
+  assert.ok(/parts: \[\{ text, speech_metadata/.test(w.slice(i, i + 1600)));
   assert.ok(!/system|persona/i.test(w.slice(i, i + 1600)));
 });
 

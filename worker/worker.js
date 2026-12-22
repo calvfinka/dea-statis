@@ -1,3 +1,4 @@
+import { layaniSuara } from './suara.js';
 /* GoWithDME AI (Dea / DME AI) — Cloudflare Worker (proxy aman untuk API key)
    Semua kunci dan nama model dibaca dari env, TIDAK ada kunci di dalam berkas ini:
    - Secret baru: GROK_API_KEY (xAI). Kunci lama (GEMINI_API_KEY, GROQ_API_KEY) tidak ditulis dan tidak diubah di sini.
@@ -584,7 +585,7 @@ function cors(origin) {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Expose-Headers': 'X-Quota-Limit, X-Quota-Remaining, Retry-After',
+    'Access-Control-Expose-Headers': 'X-Quota-Limit, X-Quota-Remaining, Retry-After, X-Suara-Mesin, X-Suara-Simpan',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -844,37 +845,6 @@ const openGroq = (model, history, system, key, items, ms, o) => openStream(GROQ_
 const openGrok = (model, history, system, key, items, ms, o) => openStream(GROK_URL, grokHeaders(key), grokBody(model, history, system, items, true, o), pickGrok, ms);
 const openGemini = (history, system, key, items, ms, o, model) => openStream(geminiUrl(model) + ':streamGenerateContent?alt=sse', geminiHeaders(key), geminiBody(history, system, items, o, model), pickGemini, ms);
 
-/* Suara Dea: hanya Gemini TTS (WAV). Ganti suara lewat env GEMINI_VOICE, model lewat GEMINI_TTS_MODEL.
-   Bila model utama gagal (mis. kena kuota), dicoba model TTS Gemini satunya dengan suara yang sama. */
-const GEMINI_TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
-async function geminiSpeak(env, text, origin) {
-  const gagal = () => json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
-  const clean = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/[*_`#<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
-  if (!clean || !env.GEMINI_API_KEY) return gagal();
-  for (const model of new Set([env.GEMINI_TTS_MODEL || GEMINI_TTS[0], GEMINI_TTS[1]])) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 20000);
-    try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: clean, speech_metadata: { style: 'casual, warm, cheerful' } }] }],
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
-        }),
-        signal: ctl.signal,
-      });
-      if (!r.ok) { console.error('TTS_FAIL gemini', model, r.status); continue; }
-      const j = await r.json();
-      const bytes = Uint8Array.from(atob(j.candidates[0].content.parts[0].inlineData.data), (c) => c.charCodeAt(0));
-      return new Response(bytes, { status: 200, headers: Object.assign({ 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, cors(origin)) });
-    } catch (e) {
-      console.error('TTS_FAIL gemini', model, e && e.message);
-    } finally { clearTimeout(timer); }
-  }
-  return gagal();
-}
-
 /* Penjaga gaya Dea (mode ngobrol): "beb" maksimal 2x dan emoji maksimal 2 per balasan, apa pun yang dikatakan model.
    push(potongan) dipakai saat streaming (menahan 12 karakter terakhir agar kata yang terbelah tidak lolos hitungan), flush() di akhir, all(teks) untuk jawaban utuh. */
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -1083,7 +1053,7 @@ const deaCore = {
     if (request.method === 'GET' && new URL(request.url).pathname === '/health') {
       const d = await checkHealth(env);
       /* build + internet: untuk memastikan Worker yang berjalan di Cloudflare adalah versi yang punya fitur internet, dan kuncinya terpasang (hanya true/false, bukan isinya). */
-      const out = Object.assign({}, d, { build: BUILD, internet: !!(providerOf(env) || env.GEMINI_API_KEY), search: providerOf(env), browse: browseEnabled(env), grok: !!env.GROK_API_KEY, voice: !!env.GEMINI_API_KEY });
+      const out = Object.assign({}, d, { build: BUILD, internet: !!(providerOf(env) || env.GEMINI_API_KEY), search: providerOf(env), browse: browseEnabled(env), grok: !!env.GROK_API_KEY, voice: !!(env.GEMINI_API_KEY || env.GOOGLE_TTS_API_KEY) });
       return new Response(JSON.stringify(out), { status: d.ok ? 200 : 503, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
     }
     if (request.method !== 'POST') return json({ code: 'method', message: 'Gunakan POST.' }, 405, okOrigin ? origin : null);
@@ -1101,18 +1071,8 @@ const deaCore = {
       if (raw.length > MAX_BODY) return json({ code: 'big', message: 'Lampiran terlalu besar.' }, 413, origin);
       data = JSON.parse(raw);
     } catch (e) { return json({ code: 'bad', message: 'Permintaan tidak valid.' }, 400, origin); }
-    /* Suara: body { voice:true, text } — bukan chat. Fungsi fetch chat di klien tidak diubah. */
-    if (data && data.voice === true) {
-      /* Potong 1 jatah per potongan teks, dikembalikan bila suara gagal. */
-      if (!env.GEMINI_API_KEY) return geminiSpeak(env, data.text, origin);
-      const who = await identify(request, env);
-      const used = await charge(env, who, 1);
-      if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
-      const res = await geminiSpeak(env, data.text, origin);
-      if (!res.ok) { await refund(env, who, 1); return res; }
-      Object.entries(quotaHeaders(used)).forEach(([k, v]) => res.headers.set(k, v));
-      return res;
-    }
+    /* Suara: body { voice:true, text, msgId?, part?, ulang? } — bukan chat (worker/suara.js). */
+    if (data && data.voice === true) return layaniSuara(request, env, data, origin, { json, cors });
     /* Tab Image / Video: bukan chat, tidak memanggil model. Memakai 1 jatah pesan. */
     if (data && (data.media === 'image' || data.media === 'video')) {
       const asked = typeof data.q === 'string' ? data.q.slice(0, 500).trim() : '';

@@ -1,6 +1,9 @@
-/* Jalankan: node tests/train-import.test.js. Logika murni impor chat Pelatihan (js/train-import.js). Tanpa dependensi. */
+/* Jalankan: node tests/train-import.test.cjs. Logika murni impor chat Pelatihan (js/train-import.js). Tanpa dependensi. */
 const assert = require("assert");
-const T = require("../js/train-import.js");
+// js/train-import.js skrip browser; package.json akar "type": "module", jadi dimuat manual.
+const m = { exports: {} };
+new Function("module", require("fs").readFileSync(__dirname + "/../js/train-import.js", "utf8"))(m);
+const T = m.exports;
 let n = 0;
 const t = (name, fn) => { try { fn(); n++; console.log("ok  " + name); } catch (e) { console.error("GAGAL " + name + "\n  " + e.message); process.exitCode = 1; } };
 

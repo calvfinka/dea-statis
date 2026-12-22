@@ -327,7 +327,8 @@
           return sb.from("ai_messages").select(cols).eq("chat_id", chatId).order("created_at", { ascending: false }).limit(100);
         }
         // kolom "sources" baru ada setelah supabase/sumber.sql dijalankan; sebelum itu, muat tanpa kolom tersebut
-        return load("id, role, content, created_at, sources")
+        return load("id, role, content, created_at, sources, suara")
+          .then(function (r) { return r.error ? load("id, role, content, created_at, sources") : r; })
           .then(function (r) { return r.error ? load("id, role, content, created_at") : r; })
           .then(function (r) {
             if (r.error || !r.data) return null;
@@ -335,6 +336,7 @@
               var out = { id: m.id, role: m.role === "user" ? "user" : "dea", content: m.content, at: Date.parse(m.created_at) || Date.now() };
               if (window.DeaGambar && out.role === "dea") window.DeaGambar.bongkar(out);
               if (Array.isArray(m.sources) && m.sources.length) out.src = m.sources;
+              if (m.suara) out.suara = m.suara;
               return out;
             });
           });
@@ -348,6 +350,7 @@
         });
       });
     },
+    selesai: function () { return queue; },
     saveMessage: function (chatId, m) {
       enqueue(function () {
         return authed().then(function (sb) {
