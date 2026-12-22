@@ -84,3 +84,10 @@ test("tanpa istilah yang jelas: perilaku lama tetap (tidak ada saran topik)", ()
   const r = muat().pilih("apa itu Z", panjang("Z adalah hal yang bekerja seperti ini."), "id");
   assert.deepEqual(Array.from(r), ["Jelaskan lebih sederhana", "Kasih contoh nyata"]);
 });
+
+test("obrolan santai: saran ikut topik; topik tak dikenal tanpa saran", () => {
+  const L = muat(), p = (t) => t + " " + "lorem ipsum ".repeat(20);
+  const r = L.pilih("mobile Legends brother", p("Mobile Legends lagi? Udah pilih hero favorit?"), "id");
+  assert.ok(r.some((s) => /hero/.test(s)) && !r.some((s) => /sederhana/.test(s)), r.join(" | "));
+  assert.equal(L.pilih("oke deh", p("Sip, santai aja."), "id").length, 0);
+});

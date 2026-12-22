@@ -78,6 +78,21 @@
   }
   var RE_BISA = /\b(bisa (?:gak|nggak|ga|ngga|tidak)|bisakah|gimana cara|bagaimana cara|how (?:do|can) i|can (?:you|i|we)|is it possible)\b/i;
 
+  /* Obrolan santai: saran berupa balasan yang cocok dengan topik. Topik tak dikenal = tanpa saran (lebih baik daripada ngawur). */
+  var RE_INFO = /\b(apa|apakah|gimana|bagaimana|kenapa|mengapa|jelaskan|jelasin|cara|berapa|kapan|dimana|siapa|how|what|why|when|where|who|explain)\b/i;
+  var SANTAI = [
+    [/\b(mobile legends?|mlbb|mabar|push rank|ff|free fire|pubg|valorant|genshin|game)\b/i, ["Rekomendasiin hero atau role buat aku", "Kasih tips biar menang", "Tadi aku kalah, hibur dong"], ["Recommend a role for me", "Give me tips to win"]],
+    [/\b(lagu|musik|album|spotify|playlist|konser|song|music)\b/i, ["Rekomendasiin lagu yang mirip", "Lagu favoritmu apa?"], ["Recommend similar songs", "What's your favorite song?"]],
+    [/\b(makan|laper|lapar|kopi|ngopi|cafe|kafe|masak|food|coffee)\b/i, ["Rekomendasiin menu dong", "Enaknya makan apa ya?"], ["Recommend something to eat", "What should I eat?"]],
+    [/\b(ngoding|koding|coding|bug|deploy|tugas|kuliah|kerja|belajar|study|homework)\b/i, ["Bantuin aku dong", "Semangatin aku"], ["Help me with it", "Cheer me on"]],
+    [/\b(tidur|begadang|ngantuk|capek|sleep|tired)\b/i, ["Temenin ngobrol bentar", "Ingetin aku biar istirahat"], ["Chat with me a bit", "Tell me to rest"]]
+  ];
+  function santai(tanya, jawab, lang) {
+    // pesan user didahulukan; kalau pendek ("iya", "brother"), lihat juga jawaban Dea
+    var cocok = function (teks) { for (var i = 0; i < SANTAI.length; i++) if (SANTAI[i][0].test(teks)) return SANTAI[i][lang === "en" ? 2 : 1].slice(0, 3); return null; };
+    return cocok(tanya) || cocok(jawab) || [];
+  }
+
   function isi(t, tpl) { return tpl.replace("{t}", t); }
 
   /* Saran berdasarkan bentuk jawaban (cadangan, sama seperti sebelumnya). */
@@ -99,7 +114,8 @@
     var L = BAHASA[lang === "en" ? "en" : "id"];
     var tanya = String(q || ""), jawab = String(a || "");
     if (jawab.length < 140) return [];
-    if (RE_PERASAAN.test(tanya) || /\b(beb|sayang|wkwk\w*|haha\w*|menurut (km|kamu|lo|lu))\b/i.test(tanya)) return []; // obrolan santai: tanpa saran
+    if (RE_PERASAAN.test(tanya.replace(/\bsayang\b/gi, ""))) return [];
+    if (/\b(beb|sayang|wkwk\w*|haha\w*|menurut (km|kamu|lo|lu))\b/i.test(tanya)) return santai(tanya, jawab, lang);
     var b = bentuk(tanya, jawab, L), out = [];
 
     /* 1) Saran yang nyambung dengan isi jawaban (maks 2), supaya tidak terasa generik. */
@@ -111,6 +127,7 @@
     if (sisa[0]) topik.push(isi(sisa[0].t, sisa[0].kode ? L.pakai : L.bahas));
     if (sisa[1] && !pas && !topik.length) topik.push(isi(sisa[1].t, sisa[1].kode ? L.pakai : L.bahas));
     out = topik.slice(0, 2);
+    if (!out.length && !b.out.length && !RE_INFO.test(tanya)) return santai(tanya, jawab, lang);
 
     /* 2) Lengkapi dengan saran bentuk jawaban, lalu saran umum (perilaku lama). */
     out = out.concat(b.out);
