@@ -85,7 +85,7 @@ test("panel Masuk terbuka dari tombol Masuk", { skip: lewati }, async () => {
 test("tamu: Dea tanya nama dulu (tanpa Worker), lalu jawab pertanyaan awal dengan nama tersimpan", { skip: lewati }, async () => {
   const { ctx, page, posts, masalah } = await halaman({ jawab: "Halo Dimas! Rinjani 3 hari itu bisa." });
   await kirimHome(page, "itinerary rinjani 3 hari");
-  await page.waitForSelector(`#thread .bubble:has-text("Kenalan dulu yuk")`);
+  await page.waitForSelector(`#thread .bubble:has-text("Kenalan dulu dong")`);
   assert.equal(posts.length, 0, "pertanyaan nama tidak boleh memanggil Worker");
   await kirimThread(page, "Dimas");
   await page.waitForSelector(`#thread .bubble:has-text("Rinjani 3 hari itu bisa")`);
@@ -118,7 +118,7 @@ test("nama diingat setelah muat ulang: sapaan personal, tidak ditanya lagi, nama
 test("tamu menolak (\"lewati\"): tidak ada nama tersimpan dan tidak ditanya lagi di obrolan baru", { skip: lewati }, async () => {
   const { ctx, page, posts } = await halaman();
   await kirimHome(page, "halo dea");
-  await page.waitForSelector(`#thread .bubble:has-text("Kenalan dulu yuk")`);
+  await page.waitForSelector(`#thread .bubble:has-text("Kenalan dulu dong")`);
   await kirimThread(page, "lewati");
   await page.waitForSelector(`#thread .bubble:has-text("Halo! Ini jawaban Dea")`);
   assert.equal(await page.evaluate(() => localStorage.getItem("dea-nama")), null);
