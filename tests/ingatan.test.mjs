@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { planUpdate, memoryLayer, deleteMemory, pickMemory } from '../worker/memory.js';
+import { minorSignal } from '../worker/mind.js';
 
 const D = '2026-12-22';
 const up = (t, h = {}) => planUpdate(t, h, D);
@@ -45,4 +46,19 @@ test('atur lewat chat, tanpa tombol', async () => {
 test('tanda di bawah umur: mode aman menetap', async () => {
   assert.match((await run('halo', { mode_aman: '1' })).out, /MODE AMAN/);
   assert.match((await run('umurku 15', {})).out, /MODE AMAN/);
+});
+
+const muda = (t) => minorSignal([{ role: 'user', content: t }]);
+test('mode aman: pernyataan umur/sekolah diri sendiri memicu', () => {
+  for (const t of ['umurku 15', 'umur aku baru 17', 'aku 16 tahun', 'gue masih 15', 'aku SMA', 'aku masih SMP kak', 'saya siswa SMK', 'aku kelas 7', 'gue kelas 12 nih', 'aku sekolah di SMA 3', 'masih smp', 'kelas 9 kak'])
+    assert.equal(muda(t), true, t);
+});
+test('mode aman: kata godaan, roleplay dewasa, dan cerita orang lain tidak memicu', () => {
+  for (const t of ['nakal banget kamu', 'centil ih', 'sayang', 'godain aku dong', 'roleplay dewasa yuk', 'aku 25 tahun', 'aku kelas karyawan', 'adikku kelas 9', 'adik aku masih SMP', 'anak saya kelas 8', 'aku ngajar anak SMA', 'gue 5 tahun kerja di sini', 'aku 17 tahun lalu lahir', 'dulu aku SMA di Bandung', 'aku masih sekolah S2'])
+    assert.equal(muda(t), false, t);
+});
+test('mode aman tidak tersimpan karena godaan', async () => {
+  const { out, calls } = await run('sayang, kamu nakal dan centil', {});
+  assert.doesNotMatch(out, /MODE AMAN/);
+  assert.ok(!calls.some((c) => String(c.body).includes('mode_aman')));
 });

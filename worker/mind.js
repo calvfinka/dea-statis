@@ -216,7 +216,19 @@ export const EMPATHY_LITE =
    Semua dibaca dari teks yang pengguna tulis sendiri; tidak pernah menebak umur atau perasaan dari gaya bicara.
    Hasilnya hanya CATATAN untuk model, bukan pengganti persona atau aturan lama. */
 const RE_ROMANCE = /\b(?:jadi pacar|pacaran|jadian|genit|genitin|merayu|rayu|gombalin|flirt|flirting|kangen (?:gue|aku|sama (?:gue|aku)|tidak)|sayang (?:gue|aku|sama (?:gue|aku))|kamu sayang|kamu suka (?:gue|aku)|suka sama (?:gue|aku)|i love you|cium|peluk|tidur bareng|nginep bareng|staycation bareng|temenin (?:gue|aku) (?:nginep|tidur)|ketemuan (?:yuk|dong|sama (?:kamu|dea)|bareng (?:kamu|dea))|ketemu beneran|vcs|seksi)\b/;
-const RE_MINOR = /\b(?:umur|usia)(?:ku|\s+(?:gue|aku|saya|ku))\s+(?:baru\s+)?(?:[5-9]|1[0-7])\b|\b(?:gue|aku|saya)\s+(?:baru\s+)?(?:[5-9]|1[0-7])\s+(?:tahun|th|thn)\b|\bkelas\s+(?:7|8|9|10|11|12|[1-6]\s+sd)\b|\bkelas\s+(?:sd|smp|sma|smk)\b|\banak\s+(?:sd|smp|sma|smk)\b|\bsiswa\s+(?:sd|smp|sma|smk)\b|\bmasih\s+sekolah\b/;
+/* Hanya pernyataan tentang DIRI SENDIRI: umur di bawah 18, atau SD/SMP/SMA/SMK/kelas 1 SD-12. Cerita soal adik, anak, teman, atau murid tidak dihitung. */
+const ME_ONLY = '(?<!\\b(?:adik|adek|kakak|anak|temen|teman|sepupu|keponakan|ponakan|pacar|murid|siswa) )\\b(?:gue|gua|gw|aku|saya|aq)';
+const FILL = '(?: (?:masih|baru|itu|ini|sekarang|sudah|memang|cuma|lagi|kan|juga))*';
+const SCHOOL = '(?:(?:kelas|kls) (?:[789]|1[0-2]|[1-6] sd|sd|smp|sma|smk)|(?:(?:anak|siswa|siswi|murid|pelajar) )?(?:sekolah )?(?:di )?(?:smp|sma|smk|mts)|(?:anak|siswa|siswi|murid) sd)\\b';
+const TAIL = '(?= (?:nih|kok|sih|dong|ya|loh|lho|kak|dan|tapi)\\b|$)';
+const RE_MINOR_AGE = new RegExp('\\b(?:(?:umur|usia)(?:ku| (?:gue|gua|gw|aku|saya|ku))' + FILL + ' (?:[5-9]|1[0-7])\\b(?! (?:tahun|th|thn) (?:lalu|yang lalu))|' +
+  '(?:umurku|usiaku) (?:[5-9]|1[0-7])th\\b)|' + ME_ONLY + FILL + ' (?:(?:[5-9]|1[0-7]) ?(?:tahun|thn|th)' + TAIL + '|(?:(?:masih|baru) )(?:1[0-7])' + TAIL + ')');
+const RE_MINOR_SCHOOL = new RegExp(ME_ONLY + FILL + ' ' + SCHOOL);
+/* Jawaban pendek tanpa subjek ("masih smp kak", "kelas 9"): hanya bila itu seluruh pesannya. */
+const RE_MINOR_SHORT = new RegExp('^(?:(?:masih|baru) )?' + SCHOOL + '(?: (?:nih|kok|sih|dong|ya|kak))*$');
+const RE_PAST = /\b(?:dulu|waktu|pas|pernah|alumni|lulusan)\b/;
+const statesMinor = (text) => RE_MINOR_SHORT.test(normalize(text)) || String(text).split(/[.!?,;\n]+|\btapi\b/i).map(normalize)
+  .some((c) => RE_MINOR_AGE.test(c) || (!RE_PAST.test(c) && RE_MINOR_SCHOOL.test(c)));
 const RE_LONELY = /\bcuma (?:kamu|dea) (?:yang )?(?:ngertiin|ngerti|temen|temanku|dengerin|peduli)\b|\btidak punya (?:temen|teman)\b|\bkesepian\b|\bsendirian terus\b|\btidak ada (?:yang )?(?:peduli|ngertiin)\b/;
 const RE_SERIOUS = /\b(?:cuaca|badai|hipotermia|longsor|erupsi|siaga|status gunung|tersesat|evakuasi|p3k|dosis|obat|demam|nyeri|pingsan|cedera|patah|dokter|diagnosa|penyakit|pinjol|pinjaman|investasi|transfer|rekening|utang|hutang|penipuan|tiket palsu|kebakaran|banjir|gempa|tsunami|sakit (?:perut|kepala|dada|gigi|badan))\b/;
 
@@ -228,7 +240,9 @@ export function romanceLevel(history) {
   if (!u.length || !RE_ROMANCE.test(u[u.length - 1])) return 0;
   return Math.min(3, u.filter((t) => RE_ROMANCE.test(t)).length);
 }
-export function minorSignal(history) { return userTexts(history).slice(-30).some((t) => RE_MINOR.test(t)); }
+export function minorSignal(history) {
+  return (Array.isArray(history) ? history : []).filter((m) => m && m.role === 'user' && typeof m.content === 'string').slice(-30).some((m) => statesMinor(m.content));
+}
 export function lonelySignal(history) { const u = userTexts(history); return !!u.length && RE_LONELY.test(u[u.length - 1]); }
 export function seriousTopic(history) { const u = userTexts(history); return !!u.length && RE_SERIOUS.test(u[u.length - 1]); }
 
