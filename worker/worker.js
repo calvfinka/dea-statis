@@ -165,16 +165,52 @@ const GENERAL_NET_RE = /\b(hari ini|sekarang|saat ini|barusan|kemarin|minggu ini
 /* Pengguna protes ("kok gak tau sih", "cari dong") atau Dea tadi menyerah ("belum dimuat", "belum nemu"): ulangi pertanyaan sebelumnya dengan pencarian. */
 const COMPLAIN_RE = /\b(kok|masa|yah|lho|loh)?\s*(gak|ga|nggak|ngga|tidak|belum) (tau|tahu|bisa|nemu|ketemu|dimuat|jawab)\b|\b(coba )?(cari|cek|googling)(in|kan)? (dong|aja|lagi|ulang|deh)\b|\bkok (gitu|jawabnya|gak|ga|nggak)\b/;
 const DEA_GAVEUP_RE = /\b(belum (dimuat|nemu|ketemu|ada data|punya data)|nggak (punya|ada) data|gak (punya|ada) data|belum bisa cek|nggak tau|gak tau|belum tahu)\b/;
+/* Pencarian hanya untuk PERTANYAAN FAKTA yang butuh data baru. Obrolan santai, roleplay, dan janji/panggilan mesra tidak dicari,
+   walau memuat kata waktu ("sekarang", "hari ini") atau kata topik ("konser", "hujan"). Teks di bawah sudah di-fold. */
+const ROLEPLAY_RE = /\b(roleplay|role play|pura pura|ceritanya kamu|anggap (aja |saja )?(kamu|aku))\b/;
+const SEARCH_CMD_RE = /\b(googling|(cari|cariin|cek|cekin|lihat|search)( \w+){0,2} (internet|google|web|online))\b/;
+const FAKTA_TOPIC_RE = /\b(tiket|ticket|presale|htm|jadwal|line ?up|harga|tarif|cuaca|prakiraan|hujan|bmkg|konser|festival|event|acara|berita|news|terbaru|terkini|trending|viral|kurs|klasemen|skor|rilis)(nya)?\b/;
+const DATA_RE = /\b(tiket|presale|htm|jadwal|harga|tarif|cuaca|prakiraan|berita|kurs|klasemen|skor)(nya)?\b/;
+const ASK_RE = /\b(apa|apakah|siapa|kapan|berapa|mana|dimana|gimana|bagaimana|kenapa|mengapa|ada .{1,40} (gak|ga|nggak|ngga))\b/;
+const REQUEST_RE = /\b(cari|cariin|cek|cekin|search|info|infoin|kasih tau|kasih tahu|spill)\b/;
+const BARE_QUERY_RE = /^ ?(harga|jadwal|kurs|tiket|cuaca|prakiraan|berita|klasemen|skor|line ?up|hasil|presale|htm|info)\b/;
+const MESRA_RE = /\b(sayang|beb|bebi|ayang|kangen|rindu|peluk|cium|janji|temenin|(telpon|telepon|call|chat) (aku|gue))\b/;
+const ABOUT_DEA_RE = /\b(kamu|lo|lu) (\w+ )?(suka|mau|udah|sudah|lagi|sayang|kangen|pernah|ikut)\b|\b(umur|usia|kabar) (kamu|lo|lu)\b/;
+const CHITCHAT_RE = /\b((lagi|lg) (apa|ngapain)|sibuk|ngapain|makan|masak|tidur|mandi)\b/;
+const SELF_RE = /\b(aku|gue|gw|saya|kamu|lo|lu)\b/;
+function asksFact(raw, mind) {
+  const q = ' ' + fold(raw) + ' ';
+  if (SEARCH_CMD_RE.test(q)) return true;
+  if (/\*[^*\n]{2,}\*/.test(raw) || ROLEPLAY_RE.test(q)) return false;
+  const request = REQUEST_RE.test(q);
+  const wh = ASK_RE.test(q);
+  const asks = wh || request || /\?/.test(raw) || BARE_QUERY_RE.test(q);
+  if (!asks) return false;
+  if (!request && ABOUT_DEA_RE.test(q)) return false;
+  if (MESRA_RE.test(q) && !DATA_RE.test(q) && !GENERAL_NET_RE.test(q.replace(/\b(hari ini|sekarang|saat ini|barusan|kemarin|minggu ini|bulan ini|tahun ini)\b/g, ' '))) return false;
+  if (FAKTA_TOPIC_RE.test(q) || HARD_NET_RE.test(q) || (mind && mind.freshNet)) return true;
+  if (!GENERAL_NET_RE.test(q)) return false;
+  const tanpaWaktu = q.replace(/\b(hari ini|sekarang|saat ini|barusan|kemarin|minggu ini|bulan ini|tahun ini|2026|2027)\b/g, ' ');
+  if (GENERAL_NET_RE.test(tanpaWaktu)) return true; // presiden, juara, jam buka, dst.
+  return wh && /\b(siapa|berapa|di (?!mana)[a-z]{3,})\b/.test(q) && !SELF_RE.test(q) && !CHITCHAT_RE.test(q); // hanya kata waktu: harus menyebut siapa / berapa / tempat
+}
 function needsInternet(history, siteBlock, placeBlock, mind) {
   if (mind && (mind.crisis || mind.minor)) return false;
   if (placeBlock) return false; // data tempat (cafe dsb) dijawab dari database, bukan internet
-  const users = (history || []).filter((m) => m && m.role === 'user').map((m) => m.content);
+  const users = (history || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || ''));
   const last = users[users.length - 1] || '';
+  const prev = users.length > 1 ? users[users.length - 2] : '';
+  const f = ' ' + fold(last) + ' ';
   const prevDea = [...(history || [])].reverse().find((m) => m && m.role !== 'user');
-  const retry = users.length > 1 && (COMPLAIN_RE.test(' ' + fold(last) + ' ') || (last.length < 25 && DEA_GAVEUP_RE.test(fold(prevDea ? prevDea.content : ''))));
-  const q = ' ' + fold((last.length < 25 || retry) && users.length > 1 ? users[users.length - 2] + ' ' + last : last) + ' ';
-  if (retry && DEA_GAVEUP_RE.test(fold(prevDea ? prevDea.content : ''))) return true; // Dea tadi bilang belum tahu: cari beneran, jangan diulang
-  if (!NET_RE.test(q) && !GENERAL_NET_RE.test(q) && !(mind && mind.freshNet)) return false; // freshNet: politik/teknologi/hiburan yang cepat basi (worker/domain.js)
+  const gaveUp = DEA_GAVEUP_RE.test(fold(prevDea ? prevDea.content : ''));
+  const santai = MESRA_RE.test(f) || ROLEPLAY_RE.test(f) || /\*[^*\n]{2,}\*/.test(last);
+  const retry = !!prev && !santai && (COMPLAIN_RE.test(f) || (gaveUp && last.length < 25)) && asksFact(prev, mind);
+  if (retry && gaveUp) return true; // Dea tadi bilang belum tahu: cari beneran, jangan diulang
+  // Lanjutan pendek ("yang euro?", "kalau besok") ikut pertanyaan sebelumnya.
+  const followUp = !!prev && !santai && last.length < 25 && (/\?/.test(last) || /^ (yang|kalau|kalo|terus|trus|untuk) /.test(f)) && !SELF_RE.test(f) && !CHITCHAT_RE.test(f);
+  const raw = retry || (followUp && asksFact(prev, mind)) ? prev + ' ' + last : last;
+  if (!retry && !asksFact(raw, mind)) return false;
+  const q = ' ' + fold(raw) + ' ';
   if (HARD_NET_RE.test(q)) return true; // dunia luar (kurs, berita, skor...): data situs tidak relevan, jadi tidak boleh memveto pencarian
   const sb = String(siteBlock || '');
   if (sb.includes('Daftar ini adalah DATA')) return false; // ada event cocok di data GWM: jawab dari sana
