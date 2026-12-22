@@ -3,6 +3,8 @@
 (function () {
   var KEY = "dea-lang";
   var EN = {
+ "Kamera": "Camera",
+ "Foto": "Photos",
  "Dea lagi gambar...": "Dea is drawing...",
  "Ini gambarnya.": "Here is your image.",
  "Unduh gambar": "Download image",

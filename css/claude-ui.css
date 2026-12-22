@@ -174,3 +174,10 @@ button, a, .hist { touch-action: manipulation; }
 .d-img .d-img-retry, .d-img.rusak img, .d-img.rusak .d-img-dl { display: none; }
 .d-img.rusak .d-img-retry { display: inline-block; }
 .t-actions [data-rate][hidden] { display: none !important; }
+
+/* Lembar pilihan lampiran (js/attach.js) */
+.att-sheet { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; }
+.att-sheet[hidden] { display: none; }
+.att-panel { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--card); border-radius: 22px 22px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.att-opt { font: inherit; font-size: .85rem; color: var(--ink); background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.att-opt span:first-child { font-size: 1.6rem; }

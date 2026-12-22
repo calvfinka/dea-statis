@@ -99,7 +99,7 @@
     var L = BAHASA[lang === "en" ? "en" : "id"];
     var tanya = String(q || ""), jawab = String(a || "");
     if (jawab.length < 140) return [];
-    if (RE_PERASAAN.test(tanya)) return [];
+    if (RE_PERASAAN.test(tanya) || /\b(beb|sayang|wkwk\w*|haha\w*|menurut (km|kamu|lo|lu))\b/i.test(tanya)) return []; // obrolan santai: tanpa saran
     var b = bentuk(tanya, jawab, L), out = [];
 
     /* 1) Saran yang nyambung dengan isi jawaban (maks 2), supaya tidak terasa generik. */

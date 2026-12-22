@@ -206,20 +206,46 @@
     var cd = e.clipboardData, fs = cd && cd.files; if (!fs || !fs.length || !boxes.length) return;
     e.preventDefault(); addFiles(fs);
   });
-  var input = document.createElement("input");
-  input.type = "file"; input.multiple = true; input.hidden = true; input.id = "att-input";
-  input.accept = "image/*,application/pdf,text/*,audio/*,.txt,.md,.csv,.json,.docx,.xlsx,.pptx,.mp3,.m4a,.wav,.ogg,.aac,.flac";
-  document.body.appendChild(input);
-  input.addEventListener("change", function () {
-    var files = Array.prototype.slice.call(input.files || []); input.value = "";
-    addFiles(files);
+  /* Lembar pilihan: tiap tombol punya input sendiri, supaya Android langsung membuka kamera / galeri / berkas. */
+  var PILIHAN = [
+    ["Kamera", "att-kamera", "image/*", "📷"],
+    ["Foto", "att-foto", "image/*", "🖼️"],
+    ["File", "att-input", "application/pdf,text/plain,text/csv,text/markdown,application/json,.docx,.xlsx,.pptx,.md", "📄"],
+    ["Audio", "att-audio", "audio/*", "🎵"]
+  ];
+  var T = function (s) { return window.DeaI18n ? window.DeaI18n.t(s) : s; };
+  var sheet = document.createElement("div"), panel = document.createElement("div"), opener = null;
+  sheet.className = "att-sheet"; sheet.hidden = true;
+  panel.className = "att-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", "Tambah lampiran");
+  function tutup() { sheet.hidden = true; if (opener) opener.focus(); }
+  PILIHAN.forEach(function (p) {
+    var input = document.createElement("input");
+    input.type = "file"; input.hidden = true; input.id = p[1]; input.accept = p[2];
+    if (p[1] === "att-kamera") input.setAttribute("capture", "environment"); else input.multiple = true;
+    input.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(input.files || []); input.value = "";
+      addFiles(files);
+    });
+    var b = document.createElement("button"); b.type = "button"; b.className = "att-opt";
+    var ico = document.createElement("span"); ico.textContent = p[3]; ico.setAttribute("aria-hidden", "true");
+    var nama = document.createElement("span"); nama.textContent = p[0];
+    b.appendChild(ico); b.appendChild(nama);
+    b.addEventListener("click", function () { sheet.hidden = true; input.click(); });
+    panel.appendChild(b); document.body.appendChild(input);
   });
+  sheet.appendChild(panel); document.body.appendChild(sheet);
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) tutup(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) tutup(); });
 
   [["demo-form", "h-plus"], ["chat-form", "c-plus"]].forEach(function (p) {
     var form = $(p[0]), btn = $(p[1]); if (!form || !btn) return;
     var box = document.createElement("div"); box.className = "att-list"; box.hidden = true;
     form.parentNode.insertBefore(box, form); boxes.push(box);
-    btn.addEventListener("click", function () { input.click(); });
+    btn.addEventListener("click", function () {
+      opener = btn; sheet.hidden = false;
+      Array.prototype.forEach.call(panel.querySelectorAll(".att-opt span:last-child"), function (n, i) { n.textContent = T(PILIHAN[i][0]); });
+      panel.firstChild.focus();
+    });
   });
   // kirim lampiran tanpa tulisan: isi pertanyaan bawaan (dipasang sebelum home.js dan app.js memprosesnya)
   document.addEventListener("submit", function (e) {
