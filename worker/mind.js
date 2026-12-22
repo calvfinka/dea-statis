@@ -145,7 +145,7 @@ export function detectIntent(text, opt) {
 }
 
 const INTENT_HINT = {
-  salam: 'Pesan hanya sapaan: balas singkat dan hangat (1-2 kalimat), jangan langsung menawarkan daftar panjang.',
+  salam: 'Pesan hanya sapaan: balas hangat (3-4 kalimat), jangan langsung menawarkan daftar panjang.',
   terima_kasih: 'Pengguna berterima kasih: balas singkat dan tulus, tanpa menambah informasi baru.',
   lanjut: 'Pesan sangat singkat dan merujuk ke giliran sebelumnya: lanjutkan dari jawaban terakhirmu. Cari rujukannya di riwayat; jangan mulai dari nol dan jangan bertanya balik apa maksudnya kecuali memang tidak ada rujukan.',
   hitung: 'Ada hitungan: tunjukkan rumus dan rincian singkat per komponen, periksa ulang totalnya, dan sebutkan asumsi (misalnya harga hanya perkiraan). Jangan membulatkan diam-diam.',

@@ -19,7 +19,7 @@ import { hitungNote } from './hitung.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
-import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer } from './persona.js';
+import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer, BLOK_MANJA, pesanMenggoda } from './persona.js';
 import { identify, charge, refund, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artikelDraft } from './artikel.js';
@@ -1219,6 +1219,8 @@ const deaCore = {
     if (isNgobrol) { const tg = topicGuide(history); if (tg) system += '\n\n' + tg; }
     if (isNgobrol) { const kn = kenalLayer(data && data.nama, !!(data && data.kenal_baru)); if (kn) system += '\n\n' + kn; } // nama panggilan (akun atau tamu); hanya nama, dibersihkan di persona.js
     if (isNgobrol) { const memText = await memoryLayer({ env, request, ident, history, mind, memP, ctx, today }); if (memText) system += '\n\n' + memText; } // memori pengguna login (tamu: hanya catatan ajakan login)
+    /* Contoh manja: hanya untuk godaan, tidak pernah saat ada sinyal di bawah 18 / MODE AMAN / serius / kesepian / krisis. */
+    if (isNgobrol && (mind.romance || pesanMenggoda(history[history.length - 1].content)) && !(mind.minor || mind.serious || mind.lonely || mind.crisis) && !system.includes('[MODE AMAN')) { system += '\n\n' + BLOK_MANJA; droppable.push(BLOK_MANJA); }
     /* Mode Internet: hanya Dea, tanpa lampiran, dan hanya bila datanya tidak ada di data GWM / tempat. Mode Thinking: pertanyaan kompleks, mode internet, atau flag `thinking: true` dari klien. */
     if (isNgobrol && env.GEMINI_API_KEY && asksNetAbility(history)) system += '\n\n' + NET_ABILITY_NOTE;
     const research = !!topic && !mind.crisis;
@@ -1288,7 +1290,7 @@ const deaCore = {
     const groqTpm = parseInt(env && env.GROQ_TPM, 10) || GROQ_TPM;
     const inTokNow = () => estTok(system.length + history.reduce((a, m) => a + m.content.length, 0));
     /* max_tokens Groq dikecilkan agar masukan + keluaran < batas per permintaan (bila tidak, Groq menolak 413 "Request too large"). */
-    const groqOpts = (o) => ({ ...o, maxTokens: Math.max(600, Math.min(o.maxTokens || 4000, groqTpm - 400 - inTokNow())) });
+    const groqOpts = (o) => ({ ...o, maxTokens: Math.max(800, Math.min(o.maxTokens || 4000, groqTpm - 400 - inTokNow())) });
 const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     const statuses = [];
     let lastErr = '', sizeErrs = 0;
