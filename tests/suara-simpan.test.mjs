@@ -19,6 +19,7 @@ const palsu = (suara, milik = true) => (u) => {
   if (u.includes("/rest/v1/ai_messages?select")) return Response.json(milik ? [{ id: ID, suara }] : []);
   if (u.includes("generativelanguage")) return new Response("{}", { status: 429 });
   if (u.includes("texttospeech")) return Response.json({ audioContent: "UklGRg==" });
+  if (u.includes("/_bersama/")) return new Response("", { status: 404 });
   return new Response("x");
 };
 
@@ -40,12 +41,27 @@ test("pesan orang lain dan tamu tidak menyentuh Storage", async () => {
   for (const token of [true, false]) {
     const { res, log } = await jalan(palsu({ 0: "0-gemini.wav" }, false), env, { msgId: ID }, token);
     assert.equal(res.headers.get("X-Suara-Simpan"), "0");
-    assert.ok(!log.some((l) => l.includes("/storage/")));
+    assert.ok(!log.some((l) => l.includes("/storage/") && !l.includes("/_bersama/")));
   }
 });
 
 test("buat ulang: Gemini gagal, berkas Chirp lama tidak ditimpa", async () => {
   const { res, log } = await jalan(palsu({ 0: "0-chirp.mp3" }), env, { msgId: ID, ulang: true }, true);
   assert.equal(res.status, 503);
-  assert.ok(!log.some((l) => /texttospeech|storage/.test(l)));
+  assert.ok(!log.some((l) => /texttospeech/.test(l) || (l.startsWith("POST") && l.includes("/storage/"))));
+});
+
+test("suara yang pernah jadi dipakai ulang tanpa Gemini, juga untuk tamu", async () => {
+  const gudang = new Map();
+  const balas = (u, o) => {
+    if (u.includes("generativelanguage")) return Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: "UklGRg==" } }] } }] });
+    if (o.method === "POST") { gudang.set(u, o.body); return new Response("{}"); }
+    return gudang.has(u) ? new Response(gudang.get(u)) : new Response("", { status: 404 });
+  };
+  const satu = await jalan(balas, env, {}, false);
+  assert.equal(satu.res.status, 200);
+  const dua = await jalan(balas, { ...env, GEMINI_API_KEY: "", GOOGLE_TTS_API_KEY: "" }, {}, false);
+  assert.equal(dua.res.status, 200);
+  assert.equal((await dua.res.arrayBuffer()).byteLength, 4);
+  assert.ok(!dua.log.some((l) => /generativelanguage|texttospeech/.test(l)));
 });

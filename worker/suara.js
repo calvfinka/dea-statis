@@ -46,6 +46,27 @@ const sb = (env, path, o = {}) => fetch(String(env.SUPABASE_URL).replace(/\/+$/,
   ...o, headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY, ...o.headers }, signal: AbortSignal.timeout(10000),
 });
 
+/* Simpanan bersama: suara Gemini yang pernah jadi disimpan permanen, dipakai ulang untuk teks yang sama persis
+   (semua pengguna, termasuk tamu) tanpa memanggil Gemini dan tanpa memotong jatah. Nama berkas = hash suara + teks. */
+async function kunciBersama(env, text) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((env.GEMINI_VOICE || 'Leda') + '\n' + text));
+  return `/storage/v1/object/${BUCKET}/_bersama/${[...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('')}.wav`;
+}
+async function ambilBersama(env, text) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
+  try {
+    const r = await sb(env, await kunciBersama(env, text));
+    return r.ok ? r : null;
+  } catch (e) { return null; }
+}
+async function simpanBersama(env, text, audio) {
+  if (audio.mesin !== 'gemini' || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return;
+  try {
+    const r = await sb(env, await kunciBersama(env, text), { method: 'POST', headers: { 'Content-Type': MIME.wav, 'x-upsert': 'true' }, body: audio.bytes });
+    if (!r.ok) console.error('SUARA_BERSAMA', r.status);
+  } catch (e) { console.error('SUARA_BERSAMA', e && e.message); }
+}
+
 /* Pesan milik pengguna ini, atau null (bukan miliknya, belum tersimpan, kolom belum dibuat). */
 async function pesanMilik(env, uid, msgId) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY || !UUID.test(msgId || '')) return null;
@@ -84,12 +105,17 @@ export async function layaniSuara(request, env, data, origin, { json, cors }) {
   }
 
   const text = bersihkan(data.text);
-  if (!text || !(env.GEMINI_API_KEY || env.GOOGLE_TTS_API_KEY)) return gagal();
+  if (!text) return gagal();
+  // tersimpan=false: perangkat ikut menyimpan salinannya di IndexedDB.
+  const bersama = await ambilBersama(env, text);
+  if (bersama) return audioRes(bersama.body, MIME.wav, 'gemini', false);
+  if (!(env.GEMINI_API_KEY || env.GOOGLE_TTS_API_KEY)) return gagal();
   const used = await charge(env, who, 1);
   if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
   // Buat ulang hanya dengan Gemini: kalau gagal, berkas Chirp lama tetap dipakai.
   const audio = (await geminiSuara(env, text)) || (ulang ? null : await chirpSuara(env, text));
   if (!audio) { await refund(env, who, 1); return gagal(); }
+  await simpanBersama(env, text, audio);
   const tersimpan = row ? await simpan(env, uid, row, part, audio) : false;
   return audioRes(audio.bytes, MIME[audio.ext], audio.mesin, tersimpan, quotaHeaders(used));
 }
