@@ -8,6 +8,7 @@ account_id = "627504cc62bf7d8f130421ccd02e51d9"
 workers_dev = true
 
 [vars]
+EVENT_HARIAN_DRAFT = "1"
 # Domain yang boleh memanggil Worker ini (pisahkan dengan koma jika lebih dari satu)
 ALLOWED_ORIGINS = "https://ai.gowithdme.com,https://search.gowithdme.com"
 
@@ -52,7 +53,8 @@ head_sampling_rate = 1
 [triggers]
 # */10: antrean draf artis (artis-antrean.js) lalu antrean lengkapi event (event-antrean.js). Butuh secret SUPABASE_SERVICE_KEY.
 # Batas harian: ARTIS_PER_HARI (bawaan 5), LENGKAPI_PER_HARI (bawaan 40 event), LENGKAPI_PER_JALAN (bawaan 2 event per jalan).
-crons = ["0 1 * * *", "*/10 * * * *"]
+# 30 1 * * *: event otomatis harian 08.30 WIB (event-harian.js). Atur: EVENT_HARIAN_MAKS (bawaan 3), EVENT_HARIAN_DRAFT="1" (semua draft), EVENT_HARIAN="off" (mati).
+crons = ["0 1 * * *", "*/10 * * * *", "30 1 * * *"]
 
 # Penghitung jatah per akun/tamu (guard.js). Durable Object = konsisten antar-isolate, berbeda dengan Map di memori.
 # new_sqlite_classes dipakai karena paket gratis hanya mendukung Durable Object berbasis SQLite.

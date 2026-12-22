@@ -28,6 +28,7 @@ import { eventIg } from './event-ig.js';
 import { eventLengkapi } from './event-lengkapi.js';
 import { prosesAntrean } from './artis-antrean.js';
 import { prosesAntreanEvent, eventAntreanJalan } from './event-antrean.js';
+import { eventHarian } from './event-harian.js';
 import { discordHandler } from './discord.js';
 import { placesFor, PLACES_FALLBACK_URL } from './places.js';
 import { siteFor } from './site.js';
@@ -1429,6 +1430,11 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
   async scheduled(event, env, ctx) {
     /* Cron 10 menit: satu artis dari antrean draf, lalu event dari antrean lengkapi. Tugas harian di bawah tidak ikut dijalankan.
        Dibungkus terpisah agar galat satu antrean tidak menghentikan yang lain. */
+    /* Cron harian 08.30 WIB (01:30 UTC): event otomatis, disimpan langsung ke Supabase tanpa duplikat (event-harian.js). Invokasi sendiri = jatah subrequest sendiri. */
+    if (event && event.cron === '30 1 * * *') {
+      try { await eventHarian(env, { llm: artisLlm }); } catch (e) { console.error('EVENT_HARIAN_CRON_FAIL ' + String(e && e.message).slice(0, 160)); }
+      return;
+    }
     if (event && event.cron === '*/10 * * * *') {
       try { await prosesAntrean(env, { llm: artisLlm, cek: cekSatu, mb: mbSources }); } catch (e) { console.error('ANTREAN_CRON_FAIL ' + String(e && e.message).slice(0, 160)); }
       try { await prosesAntreanEvent(env, { llm: artisLlm }); } catch (e) { console.error('EVENT_ANTREAN_CRON_FAIL ' + String(e && e.message).slice(0, 160)); }
