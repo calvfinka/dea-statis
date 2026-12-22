@@ -181,4 +181,28 @@ button, a, .hist { touch-action: manipulation; }
 .att-panel { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--card); border-radius: 22px 22px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 .att-opt { font: inherit; font-size: .85rem; color: var(--ink); background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .att-opt span:first-child { font-size: 1.6rem; }
-.msg .d-suara { display: inline-block; margin-top: 6px; }
+/* Pemutar suara Dea (js/suara.js) */
+.msg .d-suara { display: flex; align-items: center; gap: 6px; align-self: flex-start; width: fit-content; max-width: 100%; margin-top: 8px; }
+.msg .d-suara:not([data-status="diam"]) { padding: 4px 6px; background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 999px; box-shadow: var(--cl-shadow); }
+.d-suara button { font: inherit; font-size: .85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; padding: 0 10px; color: var(--cl-ink); background: transparent; border: 0; border-radius: 999px; cursor: pointer; flex: none; }
+.d-suara button:hover { background: var(--cl-soft); }
+.d-suara button:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; }
+.d-suara .ds-dengar { color: var(--cl-mute); padding: 0 12px 0 8px; }
+.d-suara .ds-ikon { padding: 0; }
+.d-suara .ds-utama { background: var(--cl-send); color: var(--cl-send-ink); }
+.d-suara .ds-utama:hover { background: var(--cl-send); opacity: .85; }
+.d-suara .ds-laju { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 48px; }
+.d-suara .ds-ulang { font-weight: 600; text-decoration: underline; }
+.ds-info { font-size: .85rem; color: var(--cl-mute); padding: 0 4px; min-width: 0; }
+.ds-putaran { width: 16px; height: 16px; margin: 0 4px 0 10px; flex: none; border: 2px solid var(--cl-line); border-top-color: var(--cl-ink); border-radius: 50%; animation: ds-putar .8s linear infinite; }
+.ds-gelombang { display: flex; align-items: center; gap: 2px; height: 18px; margin-left: 4px; flex: none; }
+.ds-gelombang span { width: 3px; height: 6px; border-radius: 2px; background: var(--cl-ink); }
+.d-suara[data-status="main"] .ds-gelombang span { animation: ds-ombak .9s ease-in-out infinite; }
+.ds-gelombang span:nth-child(2) { animation-delay: -.6s !important; }
+.ds-gelombang span:nth-child(3) { animation-delay: -.3s !important; }
+.ds-gelombang span:nth-child(4) { animation-delay: -.45s !important; }
+.ds-jalur { width: min(120px, 22vw); height: 4px; margin: 0 4px; border-radius: 2px; background: var(--cl-line); overflow: hidden; }
+.ds-isi { display: block; width: 0; height: 100%; background: var(--cl-ink); transition: width .25s linear; }
+@keyframes ds-putar { to { transform: rotate(360deg); } }
+@keyframes ds-ombak { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+@media (prefers-reduced-motion: reduce) { .ds-putaran, .d-suara .ds-gelombang span { animation: none !important; } }

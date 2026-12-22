@@ -94,7 +94,7 @@ Deploy tidak menghapus secret. Nilai di blok `[vars]` pada `worker/wrangler.toml
 | `TAVILY_API_KEY` atau `SERPER_API_KEY` | pencarian internet (opsional) |
 | `BROWSER_LOG_SECRET` | baca halaman web lewat aturan browser (opsional) |
 
-Nama model dan suara (teks biasa) ada di `worker/wrangler.toml`: `GROK_MODEL`, `GROK_VOICE`, `GEMINI_MODEL`, `GEMINI_LITE_MODEL`, `GROQ_MODEL`, `GROQ_VISION_MODEL`.
+Nama model dan suara (teks biasa) ada di `worker/wrangler.toml`: `GROK_MODEL`, `GEMINI_VOICE` (suara "Dengar", hanya Gemini), `GEMINI_TTS_MODEL`, `GEMINI_MODEL`, `GEMINI_LITE_MODEL`, `GROQ_MODEL`, `GROQ_VISION_MODEL`.
 
 Cek hidup: `https://dme-ai.calvfinka.workers.dev/health` (hanya menampilkan ada/tidaknya kunci, bukan isinya).
 

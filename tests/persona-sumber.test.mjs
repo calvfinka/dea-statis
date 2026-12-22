@@ -35,10 +35,10 @@ test("ringkasan fine-tune (format.js) memuat jati diri yang sama", () => {
 
 test("TTS: yang dibacakan adalah teks jawaban yang sama (tidak ada persona terpisah untuk suara)", () => {
   const w = baca("../worker/worker.js");
-  const i = w.indexOf("GROK_TTS_URL, {");
+  const i = w.indexOf("async function geminiSpeak");
   assert.ok(i > 0);
-  assert.ok(/body: JSON\.stringify\(\{ text: clean,/.test(w.slice(i, i + 300)));
-  assert.ok(!/system|persona/i.test(w.slice(i, i + 300)));
+  assert.ok(/parts: \[\{ text: clean,/.test(w.slice(i, i + 1600)));
+  assert.ok(!/system|persona/i.test(w.slice(i, i + 1600)));
 });
 
 test("kenalLayer: hanya nama panggilan yang dibersihkan; email, nomor, tautan, dan instruksi terselip ditolak", () => {

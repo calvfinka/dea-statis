@@ -369,7 +369,7 @@
       art.querySelector(".who").remove();
     }
     art.appendChild(bubble);
-    if (window.DeaSuara && m.role === "dea" && !m.img) art.appendChild(window.DeaSuara.tombol(m.content, speakBrowser));
+    if (window.DeaSuara && m.role === "dea" && !m.img) art.appendChild(window.DeaSuara.tombol(m.content));
     if (m.img && window.DeaGambar) art.appendChild(window.DeaGambar.kartu(m.img, m.content));
     return art;
   }
@@ -610,34 +610,10 @@
     $("voice-kicker").textContent = "Suara Dea";
     $("voice-note").textContent = "Tekan tombol, bicara dalam bahasa Indonesia, lalu diam. Dea akan menjawab dengan suara.";
   }
-  /* Suara Dea: pilih suara perempuan Indonesia yang ada di perangkat (Google/Microsoft/Apple), lalu atur nada dan kecepatan per persona. */
-  const FEMALE = /female|perempuan|wanita|gadis|damayanti|andika|indah|google bahasa indonesia|microsoft (gadis|indah)/i;
-  const MALE = /\bmale\b|\bpria\b|\bardi\b|rizki/i;
-  function pickVoice() {
-    const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith("id"));
-    if (!all.length) return null;
-    return all.find((v) => FEMALE.test(v.name) && !MALE.test(v.name)) || all.find((v) => !MALE.test(v.name)) || all[0];
-  }
+  /* Suara Dea: hanya Gemini (js/suara.js). */
   function speak(text) {
-    if (window.DeaSuara) window.DeaSuara.ucap(text, speakBrowser);
-    else speakBrowser(text);
+    if (window.DeaSuara) window.DeaSuara.ucap(text);
   }
-  function speakBrowser(text) {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const clean = String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
-    if (!clean) return;
-    const u = new SpeechSynthesisUtterance(clean.slice(0, 500));
-    u.lang = "id-ID";
-    // Nada tinggi dan tempo sedikit cepat: terdengar muda, ceria, lembut.
-    u.pitch = 1.25;
-    u.rate = 1.08;
-    const v = pickVoice();
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
-  }
-  // Daftar suara di sebagian browser baru terisi belakangan; muat ulang saat siap.
-  if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
   /* Buat ulang: tombol di bawah jawaban terakhir. Jawaban terakhir dibuang dari riwayat lalu pertanyaannya dikirim lagi lewat jalur "coba lagi" (pesan tidak dobel). */
   document.addEventListener("dea:regen", () => {
@@ -667,7 +643,7 @@
         return;
       }
     }
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (window.DeaSuara) window.DeaSuara.stop();
     const id = ensure();
     const chat = active();
     chat.persona = state.persona;
@@ -883,7 +859,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHomeHist(); });
   $("close-rail").addEventListener("click", closeRail);
   $("scrim").addEventListener("click", closeRail);
-  $("stop").addEventListener("click", () => { gen++; pending = false; liveText = ""; liveShown = false; if (window.speechSynthesis) window.speechSynthesis.cancel(); render(); });
+  $("stop").addEventListener("click", () => { gen++; pending = false; liveText = ""; liveShown = false; if (window.DeaSuara) window.DeaSuara.stop(); render(); });
   $("theme-home").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
   $("theme-chat").addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark"));
   document.querySelectorAll("textarea").forEach((ta) => {

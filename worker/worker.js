@@ -2,7 +2,7 @@
    Semua kunci dan nama model dibaca dari env, TIDAK ada kunci di dalam berkas ini:
    - Secret baru: GROK_API_KEY (xAI). Kunci lama (GEMINI_API_KEY, GROQ_API_KEY) tidak ditulis dan tidak diubah di sini.
    - Secret lain: SUPABASE_URL, SUPABASE_SERVICE_KEY, ALERT_WEBHOOK_URL bila dipakai
-   - Teks   : GROK_MODEL (bawaan grok-4.7), GROK_VOICE (bawaan iris), GEMINI_MODEL, GROQ_MODEL, ALLOWED_ORIGINS
+   - Teks   : GROK_MODEL (bawaan grok-4.7), GEMINI_VOICE (bawaan Leda), GEMINI_MODEL, GROQ_MODEL, ALLOWED_ORIGINS
    Urutan jawab: Grok di https://api.x.ai/v1 (utama) -> Gemini -> Groq (cadangan bila Grok galat / lambat / kena batas).
    Persona Dea (tsundere cerdas, berani membantah, empati; godaan/"sayang" ditolak dengan jail dan alasan pintar, bukan dibalas genit) ada di NGOBROL_PERSONA + mind.js (ROMANCE_HINT).
    Mode Thinking: "Dea lagi mikir..." tampil dulu, lalu jawaban yang nyambung dengan 2-3 chat terakhir.
@@ -505,12 +505,10 @@ const GROQ_MODEL = 'openai/gpt-oss-120b'; // cadangan; bisa diganti lewat env GR
 const GROQ_BACKUP = 'openai/gpt-oss-20b'; // cadangan terakhir bila 120b juga gagal
 const GEMINI_MODEL = 'gemini-4-hydrogen'; // cadangan; bisa diganti lewat env GEMINI_MODEL tanpa ubah kode
 const GROK_MODEL = 'grok-4.7'; // model utama (xAI). Ganti lewat env GROK_MODEL. Kunci ada di secret GROK_API_KEY, bukan di sini.
-const GROK_VOICE = 'iris'; // suara cewek hangat/ceria untuk TTS. Ganti lewat env GROK_VOICE (ara, luna, carina, ...).
 /* Nama model dari env (dipangkas); kosong = bawaan di atas. */
 const gemModel = (env) => String((env && env.GEMINI_MODEL) || '').trim() || GEMINI_MODEL;
 const groqModel = (env) => String((env && env.GROQ_MODEL) || '').trim() || GROQ_MODEL;
 const grokModel = (env) => String((env && env.GROK_MODEL) || '').trim() || GROK_MODEL;
-const grokVoice = (env) => String((env && env.GROK_VOICE) || '').trim() || GROK_VOICE;
 const GEMINI_LITE = 'gemini-3.5-flash-lite'; // cadangan khusus lampiran bila Flash penuh/kena kuota
 const TIMEOUT_MS = 20000;
 /* Batas menunggu TOKEN PERTAMA per langkah (jalur streaming teks). Grok 15 dtk, Gemini 7 dtk, Groq 9 dtk.
@@ -718,7 +716,6 @@ function geminiBody(history, system, items, o, model) {
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROK_BASE = 'https://api.x.ai/v1';
 const GROK_URL = GROK_BASE + '/chat/completions';
-const GROK_TTS_URL = GROK_BASE + '/tts';
 const geminiUrl = (model) => 'https://generativelanguage.googleapis.com/v1beta/models/' + (model || GEMINI_MODEL);
 const groqHeaders = (key) => ({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key });
 const grokHeaders = (key) => ({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key });
@@ -847,63 +844,35 @@ const openGroq = (model, history, system, key, items, ms, o) => openStream(GROQ_
 const openGrok = (model, history, system, key, items, ms, o) => openStream(GROK_URL, grokHeaders(key), grokBody(model, history, system, items, true, o), pickGrok, ms);
 const openGemini = (history, system, key, items, ms, o, model) => openStream(geminiUrl(model) + ':streamGenerateContent?alt=sse', geminiHeaders(key), geminiBody(history, system, items, o, model), pickGemini, ms);
 
-/* Suara Dea lewat Grok TTS. Kunci hanya dari env.GROK_API_KEY. Gagal = null, klien pakai suara browser. */
-async function grokSpeak(env, text, origin) {
-  const clean = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/[*_`#>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
-  if (!clean || !env.GROK_API_KEY) return json({ code: 'novoice', message: 'Suara belum siap.' }, 503, origin);
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  try {
-    const r = await fetch(GROK_TTS_URL, {
-      method: 'POST',
-      headers: grokHeaders(env.GROK_API_KEY),
-      body: JSON.stringify({ text: clean, voice_id: grokVoice(env), language: 'id' }),
-      signal: ctl.signal
-    });
-    if (!r.ok || !r.body) {
-      console.error('TTS_FAIL', r.status);
-      return json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
-    }
-    const ct = r.headers.get('Content-Type') || 'audio/mpeg';
-    if (ct.indexOf('audio') !== 0 && ct.indexOf('application/octet-stream') !== 0) {
-      console.error('TTS_FAIL', 'ctype', ct.slice(0, 40));
-      return json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
-    }
-    return new Response(r.body, {
-      status: 200,
-      headers: Object.assign({ 'Content-Type': ct.split(';')[0], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, cors(origin))
-    });
-  } catch (e) {
-    console.error('TTS_FAIL', e && e.message);
-    return json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
-  } finally { clearTimeout(timer); }
-}
-
-/* Suara Dea lewat Gemini TTS (WAV). Ganti suara lewat env GEMINI_VOICE, model lewat GEMINI_TTS_MODEL. */
+/* Suara Dea: hanya Gemini TTS (WAV). Ganti suara lewat env GEMINI_VOICE, model lewat GEMINI_TTS_MODEL.
+   Bila model utama gagal (mis. kena kuota), dicoba model TTS Gemini satunya dengan suara yang sama. */
+const GEMINI_TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
 async function geminiSpeak(env, text, origin) {
   const gagal = () => json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
   const clean = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/[*_`#<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
   if (!clean || !env.GEMINI_API_KEY) return gagal();
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + (env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts') + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: clean, speech_metadata: { style: 'casual, warm, cheerful' } }] }],
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
-      }),
-      signal: ctl.signal,
-    });
-    if (!r.ok) { console.error('TTS_FAIL gemini', r.status); return gagal(); }
-    const j = await r.json();
-    const bytes = Uint8Array.from(atob(j.candidates[0].content.parts[0].inlineData.data), (c) => c.charCodeAt(0));
-    return new Response(bytes, { status: 200, headers: Object.assign({ 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, cors(origin)) });
-  } catch (e) {
-    console.error('TTS_FAIL gemini', e && e.message);
-    return gagal();
-  } finally { clearTimeout(timer); }
+  for (const model of new Set([env.GEMINI_TTS_MODEL || GEMINI_TTS[0], GEMINI_TTS[1]])) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: clean, speech_metadata: { style: 'casual, warm, cheerful' } }] }],
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
+        }),
+        signal: ctl.signal,
+      });
+      if (!r.ok) { console.error('TTS_FAIL gemini', model, r.status); continue; }
+      const j = await r.json();
+      const bytes = Uint8Array.from(atob(j.candidates[0].content.parts[0].inlineData.data), (c) => c.charCodeAt(0));
+      return new Response(bytes, { status: 200, headers: Object.assign({ 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, cors(origin)) });
+    } catch (e) {
+      console.error('TTS_FAIL gemini', model, e && e.message);
+    } finally { clearTimeout(timer); }
+  }
+  return gagal();
 }
 
 /* Penjaga gaya Dea (mode ngobrol): "beb" maksimal 2x dan emoji maksimal 2 per balasan, apa pun yang dikatakan model.
@@ -1114,7 +1083,7 @@ const deaCore = {
     if (request.method === 'GET' && new URL(request.url).pathname === '/health') {
       const d = await checkHealth(env);
       /* build + internet: untuk memastikan Worker yang berjalan di Cloudflare adalah versi yang punya fitur internet, dan kuncinya terpasang (hanya true/false, bukan isinya). */
-      const out = Object.assign({}, d, { build: BUILD, internet: !!(providerOf(env) || env.GEMINI_API_KEY), search: providerOf(env), browse: browseEnabled(env), grok: !!env.GROK_API_KEY, voice: !!env.GROK_API_KEY });
+      const out = Object.assign({}, d, { build: BUILD, internet: !!(providerOf(env) || env.GEMINI_API_KEY), search: providerOf(env), browse: browseEnabled(env), grok: !!env.GROK_API_KEY, voice: !!env.GEMINI_API_KEY });
       return new Response(JSON.stringify(out), { status: d.ok ? 200 : 503, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
     }
     if (request.method !== 'POST') return json({ code: 'method', message: 'Gunakan POST.' }, 405, okOrigin ? origin : null);
@@ -1134,13 +1103,12 @@ const deaCore = {
     } catch (e) { return json({ code: 'bad', message: 'Permintaan tidak valid.' }, 400, origin); }
     /* Suara: body { voice:true, text } — bukan chat. Fungsi fetch chat di klien tidak diubah. */
     if (data && data.voice === true) {
-      /* Potong 1 jatah, dikembalikan bila suara gagal. Grok bila ada key, selain itu (atau bila gagal) Gemini. */
-      if (!env.GROK_API_KEY && !env.GEMINI_API_KEY) return grokSpeak(env, data.text, origin);
+      /* Potong 1 jatah per potongan teks, dikembalikan bila suara gagal. */
+      if (!env.GEMINI_API_KEY) return geminiSpeak(env, data.text, origin);
       const who = await identify(request, env);
       const used = await charge(env, who, 1);
       if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
-      let res = env.GROK_API_KEY ? await grokSpeak(env, data.text, origin) : null;
-      if (!res || !res.ok) res = await geminiSpeak(env, data.text, origin);
+      const res = await geminiSpeak(env, data.text, origin);
       if (!res.ok) { await refund(env, who, 1); return res; }
       Object.entries(quotaHeaders(used)).forEach(([k, v]) => res.headers.set(k, v));
       return res;

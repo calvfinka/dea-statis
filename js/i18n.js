@@ -3,8 +3,11 @@
 (function () {
   var KEY = "dea-lang";
   var EN = {
- "Dengar": "Listen",
- "Berhenti dengar": "Stop listening",
+ "Jeda": "Pause",
+ "Lanjutkan": "Resume",
+ "Kecepatan": "Speed",
+ "Menyiapkan suara…": "Preparing audio…",
+ "Suara Gemini lagi nggak bisa.": "Gemini voice is unavailable right now.",
  "Dengar": "Listen",
  "Berhenti dengar": "Stop listening",
  "Kamera": "Camera",

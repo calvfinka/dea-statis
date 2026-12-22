@@ -18,7 +18,7 @@ ALLOWED_ORIGINS = "https://ai.gowithdme.com,https://search.gowithdme.com"
 #   cd worker && npx wrangler secret put GROK_API_KEY
 # Kunci lama (GEMINI_API_KEY, GROQ_API_KEY) tidak dipindah dan tidak dicetak di repo.
 GROK_MODEL = "grok-4.7"
-GROK_VOICE = "iris"
+GEMINI_VOICE = "Leda"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GROQ_MODEL = "openai/gpt-oss-120b"
 

@@ -1,22 +1,122 @@
-/* Suara Dea: minta audio Grok TTS ke Worker; gagal / jatah habis = suara bawaan browser. */
+/* Suara Dea: HANYA Gemini TTS lewat Worker (tidak ada suara bawaan browser).
+   Jawaban panjang dibacakan per potongan (tiap potongan 1 jatah); potongan berikutnya disiapkan selagi yang sekarang diputar.
+   Status: diam -> muat -> main <-> jeda, atau gagal (bisa dicoba lagi dari potongan yang sama). */
 (function () {
   const WORKER = "https://dme-ai.calvfinka.workers.dev";
   const HENING = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+  const PANJANG = 600, MAKS_POTONG = 8, LAJU = [1, 1.25, 1.5];
   const T = (s) => (window.DeaI18n ? window.DeaI18n.t(s) : s);
   const audio = new Audio();
-  const cache = new Map(); // teks -> URL audio, supaya putar ulang tidak memotong jatah lagi
-  let giliran = 0, aktif = null;
+  const cache = new Map(); // potongan teks -> Promise URL audio, supaya putar ulang tidak memotong jatah lagi
+  const pemutar = new Set();
+  let giliran = 0, status = "diam", teks = "", potong = [], ke = 0, laju = 0, pesan = "", urlKini = "";
 
-  function selesai() {
-    if (aktif) { aktif.textContent = "🔊 " + T("Dengar"); aktif = null; }
+  const svg = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+  const IKON = {
+    suara: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>'),
+    jeda: svg('<path d="M9 5v14M15 5v14"/>'),
+    putar: svg('<path d="M7 5v14l11-7z" fill="currentColor"/>'),
+    stop: svg('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>'),
+  };
+
+  /* Buang markdown, tautan, dan emoji, lalu pecah di batas kalimat. */
+  function pecah(mentah) {
+    const bersih = String(mentah || "")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/\[\d{1,2}\]/g, "")
+      .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
+      .replace(/^\s*([-•]|\d+\.)\s+/gm, "")
+      .replace(/[*_`#<>|]/g, "")
+      .replace(/([^.!?:;,\s])[ \t]*\n+/g, "$1. ")
+      .replace(/\s+/g, " ").trim();
+    const hasil = [];
+    let sisa = bersih;
+    while (sisa.length > PANJANG && hasil.length < MAKS_POTONG) {
+      const jendela = sisa.slice(0, PANJANG);
+      let n = Math.max(jendela.lastIndexOf(". "), jendela.lastIndexOf("! "), jendela.lastIndexOf("? ")) + 1;
+      if (n < PANJANG / 3) n = jendela.lastIndexOf(" ") + 1 || PANJANG;
+      hasil.push(sisa.slice(0, n).trim());
+      sisa = sisa.slice(n).trim();
+    }
+    if (sisa && hasil.length < MAKS_POTONG) hasil.push(sisa);
+    return hasil;
   }
+
+  async function minta(bagian) {
+    const token = window.DeaAuth ? await window.DeaAuth.token() : null;
+    const res = await fetch(WORKER, {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
+      body: JSON.stringify({ voice: true, text: bagian }),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (window.DeaQuota) window.DeaQuota.read(res);
+    if (!res.ok || !/audio|octet/.test(res.headers.get("Content-Type") || "")) {
+      const j = await res.json().catch(() => null);
+      const e = new Error("tanpa suara");
+      e.pesan = j && j.message;
+      throw e;
+    }
+    return URL.createObjectURL(await res.blob());
+  }
+  function ambil(bagian) {
+    let p = cache.get(bagian);
+    if (p) return p;
+    p = minta(bagian);
+    cache.set(bagian, p);
+    p.catch(() => cache.delete(bagian));
+    if (cache.size > 24) {
+      const k = cache.keys().next().value;
+      cache.get(k).then((u) => URL.revokeObjectURL(u), () => {});
+      cache.delete(k);
+    }
+    return p;
+  }
+
+  function atur(s) { status = s; pemutar.forEach(gambar); }
+
+  async function mainkan(i) {
+    const mine = ++giliran;
+    ke = i; urlKini = "";
+    audio.pause();
+    atur("muat");
+    try {
+      const url = await ambil(potong[i]);
+      if (mine !== giliran) return; // sudah dihentikan atau diganti
+      urlKini = url;
+      audio.src = url;
+      audio.playbackRate = LAJU[laju];
+      try { await audio.play(); }
+      catch (e) {
+        if (mine !== giliran) return;
+        if (e.name !== "NotAllowedError") throw e;
+        return atur("jeda"); // browser menolak putar otomatis: tinggal ketuk putar
+      }
+      if (mine !== giliran) return;
+      atur("main");
+      if (potong[i + 1]) ambil(potong[i + 1]).catch(() => {});
+    } catch (e) {
+      if (mine !== giliran) return;
+      pesan = e.pesan || T("Suara Gemini lagi nggak bisa.");
+      atur("gagal");
+    }
+  }
+
   function stop() {
     giliran++;
     audio.pause();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    selesai();
+    teks = ""; potong = []; ke = 0; urlKini = "";
+    atur("diam");
   }
-  audio.addEventListener("ended", selesai);
+  function ucap(mentah) {
+    stop();
+    teks = String(mentah || "");
+    potong = pecah(teks);
+    if (potong.length) mainkan(0);
+  }
 
   /* HP hanya mengizinkan audio yang dimulai dari ketukan: buka kunci saat tombol ditekan. */
   function buka() {
@@ -25,55 +125,90 @@
     if (p) p.catch(() => {});
   }
 
-  async function ucap(text, cadangan) {
-    const mine = ++giliran;
-    audio.pause();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    try {
-      let url = cache.get(text);
-      if (!url) {
-        const token = window.DeaAuth ? await window.DeaAuth.token() : null;
-        const res = await fetch(WORKER, {
-          method: "POST",
-          headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
-          body: JSON.stringify({ voice: true, text: String(text).slice(0, 1000) }),
-          signal: AbortSignal.timeout(25000),
-        });
-        if (window.DeaQuota) window.DeaQuota.read(res);
-        if (!res.ok || !/audio|octet/.test(res.headers.get("Content-Type") || "")) throw new Error("tanpa suara");
-        url = URL.createObjectURL(await res.blob());
-        cache.set(text, url);
-        if (cache.size > 8) { const k = cache.keys().next().value; URL.revokeObjectURL(cache.get(k)); cache.delete(k); }
-      }
-      if (mine !== giliran) return; // sudah dihentikan atau diganti
-      audio.src = url;
-      await audio.play();
-    } catch (e) {
-      if (mine !== giliran) return;
-      selesai();
-      cadangan(text);
-    }
+  /* Klip hening pembuka kunci juga memicu event: abaikan yang bukan potongan yang sedang diputar. */
+  audio.addEventListener("ended", () => {
+    if (!urlKini || audio.src !== urlKini) return;
+    if (ke + 1 < potong.length) mainkan(ke + 1); else stop();
+  });
+  audio.addEventListener("pause", () => { if (status === "main" && !audio.ended) atur("jeda"); });
+  audio.addEventListener("play", () => { if (status === "jeda" && urlKini) atur("main"); });
+  audio.addEventListener("timeupdate", () => { if (status === "main" || status === "jeda") pemutar.forEach(maju); });
+
+  function maju(el) {
+    if (el.dataset.teks !== teks) return;
+    const bar = el.querySelector(".ds-isi");
+    if (bar) bar.style.width = (100 * (ke + (audio.duration ? audio.currentTime / audio.duration : 0)) / potong.length) + "%";
   }
 
-  function tombol(text, cadangan) {
+  function tombolKecil(kelas, isi, label, aksi) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "d-img-btn d-suara"; b.textContent = "🔊 " + T("Dengar");
-    b.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (aktif === b) return stop();
-      selesai(); buka();
-      aktif = b; b.textContent = "⏹ " + T("Berhenti dengar");
-      ucap(text, cadangan);
-    });
+    b.type = "button"; b.className = kelas; b.innerHTML = isi;
+    b.setAttribute("aria-label", label); b.title = label;
+    b.addEventListener("click", (e) => { e.stopPropagation(); aksi(); });
     return b;
+  }
+  const span = (kelas, isi) => { const s = document.createElement("span"); s.className = kelas; if (isi) s.textContent = isi; return s; };
+  const mulai = (el) => () => { buka(); ucap(el.dataset.teks); };
+
+  function gambar(el) {
+    const s = teks && el.dataset.teks === teks ? status : "diam";
+    el.dataset.status = s;
+    el.textContent = "";
+    if (s === "diam") {
+      const b = tombolKecil("ds-dengar", IKON.suara, T("Dengar"), mulai(el));
+      b.appendChild(span("", T("Dengar")));
+      el.appendChild(b);
+      return;
+    }
+    const henti = tombolKecil("ds-ikon", IKON.stop, T("Berhenti dengar"), stop);
+    if (s === "gagal") {
+      const info = span("ds-info", pesan);
+      info.setAttribute("role", "status");
+      el.append(info, tombolKecil("ds-ulang", T("Coba lagi"), T("Coba lagi"), () => { buka(); mainkan(ke); }), henti);
+      return;
+    }
+    if (s === "muat") {
+      el.append(span("ds-putaran"), span("ds-info", T("Menyiapkan suara…")), henti);
+      return;
+    }
+    const jalan = s === "main";
+    const gelombang = span("ds-gelombang");
+    gelombang.append(span(""), span(""), span(""), span(""));
+    const jalur = span("ds-jalur");
+    jalur.appendChild(span("ds-isi"));
+    el.append(
+      tombolKecil("ds-ikon ds-utama", jalan ? IKON.jeda : IKON.putar, T(jalan ? "Jeda" : "Lanjutkan"), () => {
+        if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+      }),
+      gelombang, jalur,
+      tombolKecil("ds-laju", String(LAJU[laju]).replace(".", ",") + "×", T("Kecepatan"), () => {
+        laju = (laju + 1) % LAJU.length;
+        audio.playbackRate = LAJU[laju];
+        pemutar.forEach(gambar);
+      }),
+      henti
+    );
+    maju(el);
+  }
+
+  function tombol(isi) {
+    pemutar.forEach((p) => { if (p.dataset.dipasang && !p.isConnected) pemutar.delete(p); });
+    const el = document.createElement("div");
+    el.className = "d-suara";
+    el.dataset.teks = String(isi || "");
+    el.addEventListener("click", (e) => e.stopPropagation());
+    pemutar.add(el);
+    gambar(el);
+    requestAnimationFrame(() => { el.dataset.dipasang = "1"; });
+    return el;
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest ? e.target.closest("#stop, #close-voice, #new-chat, #listen") : null;
+    const t = e.target.closest ? e.target.closest("#stop, #close-voice, #new-chat, #listen, .hist") : null;
     if (!t) return;
     stop();
     if (t.id === "listen") buka();
   }, true);
 
-  window.DeaSuara = { ucap, stop, tombol };
+  window.DeaSuara = { ucap, stop, tombol, pecah };
 })();
