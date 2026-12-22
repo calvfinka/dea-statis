@@ -72,5 +72,5 @@
     return n ? { nama: n } : {};
   };
 
-  K.TANYA = "Eh, kenalan dulu yuk, namamu siapa? Kalau nggak mau sebut, bilang \"lewati\" aja, aku tetep bantu kok.";
+  K.TANYA = "Eh, kenalan dulu dong biar ngobrolnya enak. Biasa dipanggil apa nih? Males jawab? Ketik \"lewati\" aja, aku tetep bantu kok 😄";
 })();

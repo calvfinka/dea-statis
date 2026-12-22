@@ -52,8 +52,8 @@ test("kenalLayer: hanya nama panggilan yang dibersihkan; email, nomor, tautan, d
   assert.ok(!/BARU SAJA/.test(kenalLayer("Dimas", false)));
 });
 
-test("12 contoh gaya ada di persona", () => {
-  assert.equal(CONTOH_GAYA.length, 12);
+test("14 contoh gaya ada di persona", () => {
+  assert.equal(CONTOH_GAYA.length, 14);
   for (const [u, d] of CONTOH_GAYA) { assert.ok(u && d); assert.ok(NGOBROL_PERSONA.includes(d)); }
   assert.ok(NGOBROL_PERSONA.includes("CONTOH GAYA NGOBROL"));
 });
