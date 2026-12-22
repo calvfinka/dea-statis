@@ -163,3 +163,14 @@ button, a, .hist { touch-action: manipulation; }
 @media (max-width: 860px) { .h-app.h-min .h-center { padding-bottom: 12vh; } }
 /* fokus keyboard terlihat */
 .h-min :is(button, a):focus-visible { outline: 2px solid color-mix(in srgb, #ec4899 75%, transparent); outline-offset: 2px; }
+
+/* Gambar buatan Dea (js/gambar.js) */
+.msg .d-img { margin: 8px 0 0; max-width: 420px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.d-img img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: var(--paper-2); }
+.d-img figcaption { font-size: 0.8rem; line-height: 1.4; color: var(--mute); }
+.d-img-btn { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.d-img-btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.d-img-alt { font-size: 0.85rem; color: var(--pink-ink); }
+.d-img .d-img-retry, .d-img.rusak img, .d-img.rusak .d-img-dl { display: none; }
+.d-img.rusak .d-img-retry { display: inline-block; }
+.t-actions [data-rate][hidden] { display: none !important; }

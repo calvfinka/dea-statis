@@ -390,6 +390,7 @@
         if (isAns && !ans.classList.contains("live")) {
           var nx = ans.nextElementSibling;
           if (!nx || !nx.classList.contains("t-actions")) { nx = buildActions(); ans.after(nx); }
+          if (ans.querySelector(".d-img")) nx.querySelectorAll("[data-rate]").forEach(function (b) { b.hidden = true; }); // jawaban gambar tidak dinilai
           syncRate(nx);
           var ab = ans.querySelector(".bubble");
           if (ab && !ab.hasAttribute("tabindex")) { ab.setAttribute("tabindex", "0"); ab.setAttribute("aria-expanded", "false"); }

@@ -22,6 +22,11 @@ GROK_VOICE = "iris"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GROQ_MODEL = "openai/gpt-oss-120b"
 
+# Generate gambar (gambar.js). Bawaan: Pollinations, gratis tanpa key. Ganti ke "fal" atau "replicate" lalu pasang secret:
+#   cd worker && npx wrangler secret put IMAGE_API_KEY
+# IMAGE_PROVIDER = "pollinations"
+# IMAGE_MODEL = ""
+
 # KUNCI API JANGAN ditulis di berkas ini. Isi sebagai Secret di Cloudflare Dashboard:
 #   GEMINI_API_KEY, GROQ_API_KEY, GROK_API_KEY (dan SUPABASE_URL, SUPABASE_SERVICE_KEY, ALERT_WEBHOOK_URL bila dipakai).
 # Pencarian internet Dea (search.js): isi SALAH SATU secret TAVILY_API_KEY (tavily.com) atau SERPER_API_KEY (serper.dev).

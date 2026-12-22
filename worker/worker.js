@@ -35,6 +35,7 @@ import { siteFor } from './site.js';
 import { searchInternet, searchContext, sourceMark, buildSearchQuery, providerOf } from './search.js';
 import { researchTopic, researchSearch, RESEARCH_NOTE, RESEARCH_COST } from './research.js';
 import { searchMedia } from './media.js';
+import { buatGambar } from './gambar.js';
 import { browseTop, pagesContext, browseEnabled } from './browse.js';
 import { loadMemory, memoryLayer, bearer as memBearer } from './memory.js';
 import { logUsage, purgeUsage, purgeTraining, topicOf, deviceOf, estTokens } from './usage.js';
@@ -1117,6 +1118,19 @@ const deaCore = {
       if (!found) return json({ code: 'media', message: 'Pencarian lagi gangguan, coba lagi ya.' }, 502, origin, quotaHeaders(used));
       return json({ items: found }, 200, origin, quotaHeaders(used));
     }
+    /* Generate gambar (gambar.js): bukan chat. Biaya sama dengan lampiran; jatah dikembalikan bila gagal. */
+    if (data && data.gambar === true) {
+      const q = typeof data.q === 'string' ? data.q.trim().slice(0, 600) : '';
+      if (!q) return json({ code: 'bad', message: 'Permintaan gambar kosong.' }, 400, origin);
+      const who = await identify(request, env);
+      const used = await charge(env, who, MEDIA_COST);
+      if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
+      const out = await buatGambar(q, env, gambarLlm);
+      if (!out.gagal) return json({ gambar: out }, 200, origin, quotaHeaders(used));
+      await refund(env, who, MEDIA_COST);
+      if (out.gagal === 'tolak') return json({ code: 'tolak', message: 'Maaf, gambar seperti itu nggak bisa aku buat. Kalau buat belajar, coba sebut topiknya, misalnya "gambar anatomi jantung".' }, 403, origin);
+      return json({ code: 'gambar', message: 'Gambarnya gagal dibuat. Coba lagi sebentar ya.' }, 502, origin);
+    }
     const mode = data && data.mode === 'search' ? 'search' : (data && typeof data.mode === 'string' && Object.prototype.hasOwnProperty.call(PROMPTS, data.mode) ? data.mode : DEFAULT_MODE);
     const isNgobrol = mode === 'ngobrol';
     const longLen = tooLong(data && data.history);
@@ -1452,6 +1466,18 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     }
   }
 };
+
+/* Penyusun prompt gambar (gambar.js). Urutan model sama dengan chat; batas waktu pendek supaya pengguna tidak lama menunggu. */
+async function gambarLlm(system, user, env) {
+  const history = [{ role: 'user', content: user }], o = { temp: 0.3, maxTokens: 700 };
+  const jobs = [];
+  if (env.GROK_API_KEY) jobs.push(() => callGrok(grokModel(env), history, system, env.GROK_API_KEY, [], 15000, o));
+  if (env.GEMINI_API_KEY) jobs.push(() => callGemini(history, system, env.GEMINI_API_KEY, [], 12000, o, gemModel(env)));
+  if (env.GROQ_API_KEY) jobs.push(() => callGroq(groqModel(env), history, system, env.GROQ_API_KEY, [], 12000, o));
+  let last = new Error('tanpa_kunci_model');
+  for (const job of jobs) { try { return await job(); } catch (e) { last = e; } }
+  throw last;
+}
 
 /* Draf profil artis (admin): rute terpisah, tidak lewat pencatat chat. Urutan model sama: Grok, Gemini, Groq. */
 async function artisLlm(system, user, env) {

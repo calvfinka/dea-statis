@@ -333,6 +333,7 @@
             if (r.error || !r.data) return null;
             return r.data.reverse().map(function (m) {
               var out = { id: m.id, role: m.role === "user" ? "user" : "dea", content: m.content, at: Date.parse(m.created_at) || Date.now() };
+              if (window.DeaGambar && out.role === "dea") window.DeaGambar.bongkar(out);
               if (Array.isArray(m.sources) && m.sources.length) out.src = m.sources;
               return out;
             });
@@ -352,7 +353,9 @@
         return authed().then(function (sb) {
           if (!sb) return;
           var text = String(m.content || "").slice(0, 8000);
-          var row = { id: m.id, chat_id: chatId, role: m.role === "user" ? "user" : "assistant", content: text };
+          // gambar: URL dititipkan sebagai penanda di content (tanpa kolom / SQL baru); dibongkar lagi saat dimuat
+          var stored = m.img && window.DeaGambar ? window.DeaGambar.kemas(text, m.img) : text;
+          var row = { id: m.id, chat_id: chatId, role: m.role === "user" ? "user" : "assistant", content: stored };
           var withSrc = m.src && m.src.length;
           var save = sb.from("ai_messages").insert(withSrc ? Object.assign({ sources: m.src.slice(0, 12) }, row) : row);
           // kolom belum ada: simpan ulang tanpa sumber supaya pesannya tidak hilang

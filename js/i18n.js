@@ -3,6 +3,15 @@
 (function () {
   var KEY = "dea-lang";
   var EN = {
+ "Dea lagi gambar...": "Dea is drawing...",
+ "Ini gambarnya.": "Here is your image.",
+ "Unduh gambar": "Download image",
+ "Muat ulang gambar": "Reload image",
+ "Gambar buatan Dea": "Image made by Dea",
+ "Gambarnya gagal dibuat. Coba lagi sebentar ya.": "The image could not be created. Please try again shortly.",
+ "Permintaan ini belum bisa diproses.": "This request can't be processed.",
+ "Unduhan gagal. Buka gambarnya, lalu tekan lama untuk menyimpan.": "Download failed. Open the image, then long-press to save.",
+ "Ilustrasi buatan AI. Bentuk dan labelnya bisa salah, cocokkan dengan buku atau sumber medis.": "AI-generated illustration. Shapes and labels can be wrong; check a textbook or medical source.",
  "Riwayat obrolan": "Chat history",
  "Mode gelap": "Dark mode",
  "Mode terang": "Light mode",

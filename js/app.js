@@ -219,6 +219,7 @@
     const offline = typeof navigator.onLine === "boolean" && !navigator.onLine;
     box.appendChild(el("p", "", offline
       ? T("Sepertinya kamu sedang offline. Cek koneksi, lalu coba lagi.")
+      : failure.pesan ? failure.pesan
       : failure.files && failure.files.length
         ? T("Dea belum bisa memproses lampirannya. Koneksi terputus atau terlalu lama. Lampirannya ikut dikirim ulang.")
         : T("Dea belum bisa menjawab. Koneksi ke server terputus atau terlalu lama.")));
@@ -368,6 +369,7 @@
       art.querySelector(".who").remove();
     }
     art.appendChild(bubble);
+    if (m.img && window.DeaGambar) art.appendChild(window.DeaGambar.kartu(m.img, m.content));
     return art;
   }
   function paintPicks(root, compact) {
@@ -668,11 +670,13 @@
     failure = null;
     const files = retry ? retry.files || [] : window.DeaAttach ? window.DeaAttach.take() : [];
     const note = files.length ? "\n[Lampiran: " + files.map((f) => f.name.replace(/[\[\]]/g, "")).join(", ") + "]" : "";
+    const mintaGambar = !files.length && !!window.DeaGambar && window.DeaGambar.niat(text);
+    if (mintaGambar) chat.askName = false;
     /* Kenalan (js/kenal.js): login memakai nama akun; tamu ditanya SEKALI di pesan pertama (tanpa memanggil Worker, jadi jatah tidak terpotong). */
     const K = window.DeaKenal;
     const firstMsg = !chat.msgs.length;
     kenalBaru = false;
-    if (K && !retry && !files.length) {
+    if (K && !retry && !files.length && !mintaGambar) {
       if (chat.askName) {
         chat.askName = false;
         const r = K.baca(text);
@@ -719,6 +723,7 @@
     const token = ++gen;
     save();
     render();
+    if (mintaGambar) return sendGambar(chat, userMsg, text, token, opts);
     // setelah kenalan: kirim pertanyaan pertamanya saja (bukan tanya-jawab nama), nama lewat field `nama` + `kenal_baru`
     const history = kenalBaru && chat.msgs.length >= 3 ? chat.msgs.slice(0, 1) : chat.msgs.slice(-24);
     let answer = "";
@@ -780,6 +785,34 @@
     save();
     render();
     if (opts && opts.speak) speak(answer);
+  }
+
+  /* Jalur gambar (js/gambar.js). "Dea lagi gambar..." tampil sampai gambarnya benar-benar termuat. */
+  async function sendGambar(chat, userMsg, text, token, opts) {
+    liveText = T("Dea lagi gambar...");
+    liveShown = true;
+    render();
+    updateLive(); // tanpa ini bubble status masih kosong
+    let r;
+    try { r = await window.DeaGambar.minta(text, AUTH() ? await AUTH().token() : null); }
+    catch (e) { r = { gagal: true }; }
+    if (token !== gen) return; // ditekan Berhenti
+    liveText = "";
+    liveShown = false;
+    pending = false;
+    if (r.gagal) {
+      failure = { chatId: chat.id, msgId: userMsg.id, text, files: [], opts: {}, pesan: r.pesan || T("Gambarnya gagal dibuat. Coba lagi sebentar ya.") };
+    } else {
+      const deaMsg = { id: uid(), role: "dea", content: r.img ? T("Ini gambarnya.") : r.pesan, at: Date.now() };
+      if (r.img) deaMsg.img = r.img;
+      chat.msgs.push(deaMsg);
+      cloudSave(chat, deaMsg);
+      chat.msgs = chat.msgs.slice(-80);
+      chat.updated = Date.now();
+      if (opts && opts.speak) speak(deaMsg.content);
+    }
+    save();
+    render();
   }
 
   function listen() {
