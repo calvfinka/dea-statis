@@ -18,6 +18,7 @@ import { pahamLayer } from './paham.js';
 import { hitungNote } from './hitung.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
+import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
 import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer } from './persona.js';
 import { identify, charge, refund, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
@@ -1273,6 +1274,12 @@ const deaCore = {
 
     if (isNgobrol) { system = tempelPatchWawasan(system); if (!mind.crisis) droppable.splice(Math.max(droppable.indexOf(JAWAB_NOTE) + 1, 0), 0, PATCH_WAWASAN); }
     /* Anggaran prompt: buang lapisan opsional, lalu riwayat paling lama, sampai muat. Pesan terbaru pengguna tidak pernah dipotong. */
+    /* Penolakan baku model diganti balasan Dea (worker/tolak.js). Saat krisis tidak disentuh. */
+    const jagaTolak = isNgobrol && !mind.crisis;
+    const kalem = !!(mind.minor || mind.serious || mind.lonely);
+    const ganti = gantiTolak(kalem, history.length >> 1);
+    if (jagaTolak) { system += '\n\n' + CATATAN_TOLAK; history = bersihkanRiwayat(history, kalem); }
+    const jaga = (h, it) => (jagaTolak ? { first: '', it: saringAliran(h.first, it, ganti) } : { first: h.first, it });
     const budgetTok = parseInt(env && env.PROMPT_BUDGET_TOK, 10) || PROMPT_BUDGET_TOK;
     const fitted = fitPrompt(system, history, droppable, budgetTok);
     if (fitted.dropped.length || fitted.cutHistory) console.log('PROMPT_FIT', JSON.stringify({ budgetTok, tok: fitted.tok, dropped: fitted.dropped.length, cutHistory: fitted.cutHistory }));
@@ -1395,9 +1402,10 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
           let h;
           try { h = await openStep(st); } catch (e) { noteErr(st, e); continue; }
           const ttft = Date.now() - t0;
-          let chars = String(h.first).length;
-          yield h.first;
-          try { const r = restOf(st, h); for (;;) { const n = await r.next(); if (n.done) break; chars += String(n.value).length; yield n.value; } } catch (e) { /* tidak terjadi: restOf menelan galat */ }
+          let chars = 0;
+          const j = jaga(h, restOf(st, h));
+          if (j.first) { chars += String(j.first).length; yield j.first; }
+          try { const r = j.it; for (;;) { const n = await r.next(); if (n.done) break; chars += String(n.value).length; yield n.value; } } catch (e) { /* tidak terjadi: restOf menelan galat */ }
           const tail = sourcesTail(); if (tail) yield tail;
           track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) });
           return;
@@ -1420,9 +1428,10 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         if (wantStream) {
           const h = await openStep(st);
           const ttft = Date.now() - t0;
-          return streamResponse({ first: h.first, it: restOf(st, h) }, origin, cardsPrefix(cards), qh, (chars) => track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) }), tidyNew());
+          return streamResponse(jaga(h, restOf(st, h)), origin, cardsPrefix(cards), qh, (chars) => track({ ok: true, provider: st.k, model: st.model, ttft, total: Date.now() - t0, outTok: estTokens(chars) }), tidyNew());
         }
-        const text = await callStep(st);
+        let text = await callStep(st);
+        if (jagaTolak && tolakBaku(text)) text = ganti;
         track({ ok: true, provider: st.k, model: st.model, total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(text.length) });
         return json(isSearch ? { text, sources } : { text: (isNgobrol ? makeTidy(2, 2).all(text) : text) + sourcesTail() }, 200, origin, qh);
       } catch (e) { noteErr(st, e); }
