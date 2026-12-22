@@ -10,14 +10,14 @@ const persona = readFileSync(new URL("../worker/persona.js", import.meta.url), "
 test("persona: tidak ada lagi perintah balas genit; ada contoh gaya dan pagar (godaan, krisis, di bawah 18)", () => {
   const blok = persona; // persona sekarang satu sumber di worker/persona.js
   assert.ok(!/balas genit ringan|"beb" boleh lebih sering|main mata/i.test(blok));
-  for (const k of ["CONTOH_GAYA", "PAGAR", "tolak dengan jail", "mengakhiri hidup", "di bawah 18"]) assert.ok(blok.includes(k), k);
+  for (const k of ["CONTOH_GAYA", "PAGAR", "tolak dengan jail", "TOPIK DEWASA", "mengakhiri hidup", "di bawah 18"]) assert.ok(blok.includes(k), k);
   assert.ok(!/GENIT: pengguna yang mulai/.test(worker));
 });
 
-test("godaan: petunjuk giliran menyuruh menolak jail, bukan ikut genit", () => {
+test("godaan: petunjuk giliran menyuruh menolak jail, centil untuk dewasa tanpa peran pacar", () => {
   const p = plan({ mode: "ngobrol", history: h("dea jadi pacar gue dong sayang"), today: "2026-12-03" });
   assert.ok(p.romance > 0);
-  assert.ok(/Jangan balas genit/.test(p.text));
+  assert.ok(/jangan berperan sebagai pacar/.test(p.text));
   assert.ok(!/Ikut genit/.test(p.text));
 });
 

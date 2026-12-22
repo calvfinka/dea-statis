@@ -1180,7 +1180,6 @@ const deaCore = {
     if (isNgobrol) { const rn = ringkasNote(history); if (rn) system += '\n\n' + rn; }
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu
     if (isNgobrol) { const tg = topicGuide(history); if (tg) system += '\n\n' + tg; }
-    if (isNgobrol && mind && mind.romance && !mind.minor && !mind.crisis) system += '\n\nGODAAN: user lagi godain atau minta dipanggil sayang. Tolak dengan jail dan alasan pintar (bukan karena aturan): vibe obrolan kalian bakal rusak. Tetap hangat, jangan ceramah, lanjutkan ngobrol. Jangan balas genit.';
     if (isNgobrol) { const kn = kenalLayer(data && data.nama, !!(data && data.kenal_baru)); if (kn) system += '\n\n' + kn; } // nama panggilan (akun atau tamu); hanya nama, dibersihkan di persona.js
     if (isNgobrol) { const memText = await memoryLayer({ env, request, ident, history, mind, memP, ctx, today }); if (memText) system += '\n\n' + memText; } // memori pengguna login (tamu: hanya catatan ajakan login)
     /* Mode Internet: hanya Dea, tanpa lampiran, dan hanya bila datanya tidak ada di data GWM / tempat. Mode Thinking: pertanyaan kompleks, mode internet, atau flag `thinking: true` dari klien. */

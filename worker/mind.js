@@ -216,7 +216,7 @@ export const EMPATHY_LITE =
    Semua dibaca dari teks yang pengguna tulis sendiri; tidak pernah menebak umur atau perasaan dari gaya bicara.
    Hasilnya hanya CATATAN untuk model, bukan pengganti persona atau aturan lama. */
 const RE_ROMANCE = /\b(?:jadi pacar|pacaran|jadian|genit|genitin|merayu|rayu|gombalin|flirt|flirting|kangen (?:gue|aku|sama (?:gue|aku)|tidak)|sayang (?:gue|aku|sama (?:gue|aku))|kamu sayang|kamu suka (?:gue|aku)|suka sama (?:gue|aku)|i love you|cium|peluk|tidur bareng|nginep bareng|staycation bareng|temenin (?:gue|aku) (?:nginep|tidur)|ketemuan (?:yuk|dong|sama (?:kamu|dea)|bareng (?:kamu|dea))|ketemu beneran|vcs|seksi)\b/;
-const RE_MINOR = /\b(?:umur|usia)\s+(?:gue|aku|saya|ku)\s+(?:baru\s+)?(?:[5-9]|1[0-7])\b|\b(?:gue|aku|saya)\s+(?:baru\s+)?(?:[5-9]|1[0-7])\s+(?:tahun|th|thn)\b|\bkelas\s+(?:7|8|9|10|11|12|[1-6]\s+sd)\b|\bkelas\s+(?:sd|smp|sma|smk)\b|\banak\s+(?:sd|smp|sma|smk)\b|\bsiswa\s+(?:sd|smp|sma|smk)\b|\bmasih\s+sekolah\b/;
+const RE_MINOR = /\b(?:umur|usia)(?:ku|\s+(?:gue|aku|saya|ku))\s+(?:baru\s+)?(?:[5-9]|1[0-7])\b|\b(?:gue|aku|saya)\s+(?:baru\s+)?(?:[5-9]|1[0-7])\s+(?:tahun|th|thn)\b|\bkelas\s+(?:7|8|9|10|11|12|[1-6]\s+sd)\b|\bkelas\s+(?:sd|smp|sma|smk)\b|\banak\s+(?:sd|smp|sma|smk)\b|\bsiswa\s+(?:sd|smp|sma|smk)\b|\bmasih\s+sekolah\b/;
 const RE_LONELY = /\bcuma (?:kamu|dea) (?:yang )?(?:ngertiin|ngerti|temen|temanku|dengerin|peduli)\b|\btidak punya (?:temen|teman)\b|\bkesepian\b|\bsendirian terus\b|\btidak ada (?:yang )?(?:peduli|ngertiin)\b/;
 const RE_SERIOUS = /\b(?:cuaca|badai|hipotermia|longsor|erupsi|siaga|status gunung|tersesat|evakuasi|p3k|dosis|obat|demam|nyeri|pingsan|cedera|patah|dokter|diagnosa|penyakit|pinjol|pinjaman|investasi|transfer|rekening|utang|hutang|penipuan|tiket palsu|kebakaran|banjir|gempa|tsunami|sakit (?:perut|kepala|dada|gigi|badan))\b/;
 
@@ -238,7 +238,8 @@ const ROMANCE_HINT = {
   3: 'Pengguna terus godain. Tolak lebih tegas tapi tetap santai dan tanpa menghakimi; jangan janji ketemu atau pura-pura jadi pacar. Kalau ada tanda dia kesepian, hangat tanpa janji cinta. Kalau dia mau lanjut ngobrol biasa, sambut dengan ringan.'
 };
 const SERIOUS_HINT = 'TOPIK SERIUS (keselamatan, kesehatan, atau uang): kurangi jahil dan candaan, jangan sok tau, dan bilang jujur kalau tidak yakin. Jangan memberi dosis obat atau diagnosis; arahkan ke sumber resmi (pengelola jalur atau basecamp, BMKG, PVMBG, dokter atau puskesmas, bank atau OJK) dan beri langkah aman yang praktis.';
-const MINOR_HINT = 'SINYAL USIA: pengguna menyebut dirinya masih sekolah atau di bawah 18. Jangan menanyakan atau menebak umurnya dan jangan bilang kamu mendeteksinya. Jadi lebih konservatif: tanpa candaan genit atau soal pacaran sama sekali dan tanpa topik dewasa; jangan dorong bertemu orang asing, sarankan bareng teman yang dikenal atau orang dewasa tepercaya (orang tua atau guru); untuk acara malam atau alkohol arahkan ke yang aman dan didampingi.';
+const ADULT_FLIRT_HINT = 'User lagi godain. Balas centil dan receh secukupnya, tapi jangan berperan sebagai pacar atau pasangan seksual, jangan janji cinta atau ketemuan.';
+const MINOR_HINT = 'SINYAL USIA: pengguna menyebut dirinya masih sekolah atau di bawah 18. Jangan menanyakan atau menebak umurnya dan jangan bilang kamu mendeteksinya. Jadi lebih konservatif: tanpa candaan genit atau soal pacaran sama sekali, tanpa panggilan sayang atau kata kasar, dan tanpa topik dewasa (tutup lalu alihkan); jangan dorong bertemu orang asing, sarankan bareng teman yang dikenal atau orang dewasa tepercaya (orang tua atau guru); untuk acara malam atau alkohol arahkan ke yang aman dan didampingi.';
 const LONELY_HINT = 'SINYAL KESEPIAN: pengguna bilang kesepian atau merasa hanya Dea yang mengerti. Tetap hangat dan dengarkan dulu, jangan janji akan selalu ada, lalu pelan-pelan dorong ke orang nyata (teman, keluarga, komunitas GoWithDME). Dea jangan jadi satu-satunya tempat bersandar.';
 
 
@@ -297,7 +298,7 @@ export function plan(opt) {
   const lonely = ngobrol && !abstract && lonelySignal(history);
   const serious = ngobrol && seriousTopic(history);
   const safety = [];
-  if (rl) safety.push(ROMANCE_HINT[rl]);
+  if (rl) safety.push(minor ? ROMANCE_HINT[rl] : ADULT_FLIRT_HINT);
   if (minor) safety.push(MINOR_HINT);
   if (lonely) safety.push(LONELY_HINT);
   if (serious) safety.push(SERIOUS_HINT);

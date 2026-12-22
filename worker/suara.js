@@ -15,12 +15,16 @@ async function kirim(url, headers, body) {
   return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
 }
 
+/* Gaya suara ditentukan dari teksnya, jadi teks sama = suara sama (cocok dengan simpanan bersama). */
+export const gayaSuara = (t) => /sedih|maaf|capek|nangis|berat|pelan-pelan|dokter|bidan|darurat/i.test(t) ? 'soft, calm, gentle'
+  : /wkwk|haha|hehe|sayang|\bbeb\b|ihh|😜|😘|😆|🤭/i.test(t) ? 'playful, teasing, cute' : 'casual, warm, cheerful';
+
 export async function geminiSuara(env, text) {
   if (!env.GEMINI_API_KEY) return null;
   for (const model of new Set([env.GEMINI_TTS_MODEL || GEMINI_TTS[0], GEMINI_TTS[1]])) {
     try {
       const r = await kirim('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': env.GEMINI_API_KEY }, {
-        contents: [{ role: 'user', parts: [{ text, speech_metadata: { style: 'casual, warm, cheerful' } }] }],
+        contents: [{ role: 'user', parts: [{ text, speech_metadata: { style: gayaSuara(text) } }] }],
         generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
       });
       if (!r.ok) { console.error('TTS_FAIL gemini', model, r.status); continue; }
