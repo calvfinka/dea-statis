@@ -1,3 +1,0 @@
-name = "deepseek-proxy-dea"
-main = "worker/worker.js"
-compatibility_date = "2024-03-20"
