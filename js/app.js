@@ -369,6 +369,7 @@
       art.querySelector(".who").remove();
     }
     art.appendChild(bubble);
+    if (window.DeaSuara && m.role === "dea" && !m.img) art.appendChild(window.DeaSuara.tombol(m.content, speakBrowser));
     if (m.img && window.DeaGambar) art.appendChild(window.DeaGambar.kartu(m.img, m.content));
     return art;
   }
@@ -618,6 +619,10 @@
     return all.find((v) => FEMALE.test(v.name) && !MALE.test(v.name)) || all.find((v) => !MALE.test(v.name)) || all[0];
   }
   function speak(text) {
+    if (window.DeaSuara) window.DeaSuara.ucap(text, speakBrowser);
+    else speakBrowser(text);
+  }
+  function speakBrowser(text) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const clean = String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();

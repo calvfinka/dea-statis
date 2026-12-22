@@ -879,6 +879,33 @@ async function grokSpeak(env, text, origin) {
   } finally { clearTimeout(timer); }
 }
 
+/* Suara Dea lewat Gemini TTS (WAV). Ganti suara lewat env GEMINI_VOICE, model lewat GEMINI_TTS_MODEL. */
+async function geminiSpeak(env, text, origin) {
+  const gagal = () => json({ code: 'novoice', message: 'Suara lagi nggak bisa. Dea tetap jawab lewat teks.' }, 503, origin);
+  const clean = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/[*_`#<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
+  if (!clean || !env.GEMINI_API_KEY) return gagal();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + (env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts') + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: clean, speech_metadata: { style: 'casual, warm, cheerful' } }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
+      }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) { console.error('TTS_FAIL gemini', r.status); return gagal(); }
+    const j = await r.json();
+    const bytes = Uint8Array.from(atob(j.candidates[0].content.parts[0].inlineData.data), (c) => c.charCodeAt(0));
+    return new Response(bytes, { status: 200, headers: Object.assign({ 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, cors(origin)) });
+  } catch (e) {
+    console.error('TTS_FAIL gemini', e && e.message);
+    return gagal();
+  } finally { clearTimeout(timer); }
+}
+
 /* Penjaga gaya Dea (mode ngobrol): "beb" maksimal 2x dan emoji maksimal 2 per balasan, apa pun yang dikatakan model.
    push(potongan) dipakai saat streaming (menahan 12 karakter terakhir agar kata yang terbelah tidak lolos hitungan), flush() di akhir, all(teks) untuk jawaban utuh. */
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -1106,7 +1133,18 @@ const deaCore = {
       data = JSON.parse(raw);
     } catch (e) { return json({ code: 'bad', message: 'Permintaan tidak valid.' }, 400, origin); }
     /* Suara: body { voice:true, text } — bukan chat. Fungsi fetch chat di klien tidak diubah. */
-    if (data && data.voice === true) return grokSpeak(env, data.text, origin);
+    if (data && data.voice === true) {
+      /* Potong 1 jatah, dikembalikan bila suara gagal. Grok bila ada key, selain itu (atau bila gagal) Gemini. */
+      if (!env.GROK_API_KEY && !env.GEMINI_API_KEY) return grokSpeak(env, data.text, origin);
+      const who = await identify(request, env);
+      const used = await charge(env, who, 1);
+      if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
+      let res = env.GROK_API_KEY ? await grokSpeak(env, data.text, origin) : null;
+      if (!res || !res.ok) res = await geminiSpeak(env, data.text, origin);
+      if (!res.ok) { await refund(env, who, 1); return res; }
+      Object.entries(quotaHeaders(used)).forEach(([k, v]) => res.headers.set(k, v));
+      return res;
+    }
     /* Tab Image / Video: bukan chat, tidak memanggil model. Memakai 1 jatah pesan. */
     if (data && (data.media === 'image' || data.media === 'video')) {
       const asked = typeof data.q === 'string' ? data.q.slice(0, 500).trim() : '';

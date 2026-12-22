@@ -3,6 +3,10 @@
 (function () {
   var KEY = "dea-lang";
   var EN = {
+ "Dengar": "Listen",
+ "Berhenti dengar": "Stop listening",
+ "Dengar": "Listen",
+ "Berhenti dengar": "Stop listening",
  "Kamera": "Camera",
  "Foto": "Photos",
  "Dea lagi gambar...": "Dea is drawing...",
