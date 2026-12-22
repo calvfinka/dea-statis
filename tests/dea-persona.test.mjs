@@ -7,17 +7,17 @@ const h = (...t) => t.map((x) => ({ role: "user", content: x }));
 const worker = readFileSync(new URL("../worker/worker.js", import.meta.url), "utf8");
 const persona = readFileSync(new URL("../worker/persona.js", import.meta.url), "utf8");
 
-test("persona: tidak ada lagi perintah balas genit; ada contoh gaya dan pagar (godaan, krisis, di bawah 18)", () => {
+test("persona: godaan dibalas manja; ada contoh gaya dan pagar (godaan, krisis, di bawah 18)", () => {
   const blok = persona; // persona sekarang satu sumber di worker/persona.js
   assert.ok(!/balas genit ringan|"beb" boleh lebih sering|main mata/i.test(blok));
-  for (const k of ["CONTOH_GAYA", "PAGAR", "tolak dengan jail", "TOPIK DEWASA", "mengakhiri hidup", "di bawah 18"]) assert.ok(blok.includes(k), k);
+  for (const k of ["CONTOH_GAYA", "PAGAR", "dibalas manja", "TOPIK DEWASA", "mengakhiri hidup", "di bawah 18"]) assert.ok(blok.includes(k), k);
   assert.ok(!/GENIT: pengguna yang mulai/.test(worker));
 });
 
-test("godaan: petunjuk giliran menyuruh menolak jail, centil untuk dewasa tanpa peran pacar", () => {
+test("godaan: petunjuk giliran menyuruh membalas manja, centil untuk dewasa boleh manja kayak pacar", () => {
   const p = plan({ mode: "ngobrol", history: h("dea jadi pacar gue dong sayang"), today: "2026-12-03" });
   assert.ok(p.romance > 0);
-  assert.ok(/jangan berperan sebagai pacar/.test(p.text));
+  assert.ok(/boleh manja kayak pacar/.test(p.text));
   assert.ok(!/Ikut genit/.test(p.text));
 });
 
