@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.gowithdme.ai.twa",
+        "sha256_cert_fingerprints": ["B1:BD:C3:1B:AF:FD:3C:23:2E:95:FB:C4:D8:79:99:BA:19:F0:5B:B9:18:09:11:2B:2C:2C:A5:F8:AE:C9:41:E8"]
+      }
+    }]
