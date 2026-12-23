@@ -21,6 +21,7 @@ import { waktuNote } from './waktu.js';
 import { situasiNote } from './situasi.js';
 import { alurNote } from './alur.js';
 import { nadaNote } from './nada.js';
+import { tanyaKarya, queryKarya, judulDariBalasan, BACA_JUDUL, FAKTA_NOTE } from './fakta.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
@@ -105,7 +106,7 @@ const EMPATHY_LAYER = [
 const CUT_MARK = '\n\n<!--cut-->'; // penanda untuk layar: jawaban terputus di tengah dan tidak bisa dilanjutkan server (dibuang klien, diganti catatan)
 const CONTINUE_NOTE = '(Sistem: jawabanmu barusan terputus di tengah kalimat. Lanjutkan LANGSUNG dari kata terakhir, jangan mengulang, jangan membuka dengan sapaan atau permintaan maaf, dan jangan menyebut bahwa kamu terputus.)';
 const THINK_LINE = '_Dea lagi mikir..._\n\n';
-const BUILD = 'dea-2026-12-23-nada';
+const BUILD = 'dea-2026-12-23-fakta';
 const NETFAIL_MARK = '<!--netfail-->'; // penanda untuk layar: pencarian internet GAGAL (dibuang klien)
 const NET_DOWN_TEXT = 'Pencarian internet lagi nggak bisa dijalankan dari server aku, jadi aku belum bisa cek info live (kurs, harga, berita) sekarang. Bukan karena infonya nggak ada ya. Coba lagi sebentar lagi, atau cek langsung di Google / situs resmi.';
 const NET_MARK = '<!--net-->\n'; // penanda untuk layar: pencarian internet BENAR-BENAR sedang berjalan (dibuang klien, tidak tampil)
@@ -202,6 +203,7 @@ function asksFact(raw, mind) {
 }
 function needsInternet(history, siteBlock, placeBlock, mind) {
   if (mind && (mind.crisis || mind.minor)) return false;
+  if (tanyaKarya(history)) return true; // makna lagu, film, dll.: cek dulu (fakta.js)
   if (placeBlock) return false; // data tempat (cafe dsb) dijawab dari database, bukan internet
   const users = (history || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || ''));
   const last = users[users.length - 1] || '';
@@ -1250,7 +1252,10 @@ const deaCore = {
     if (isNgobrol && env.GEMINI_API_KEY && asksNetAbility(history)) system += '\n\n' + NET_ABILITY_NOTE;
     const research = !!topic && !mind.crisis;
     const wantNet = research || !isSearch && data.web !== false && !items.length && !!(providerOf(env) || env.GEMINI_API_KEY) && needsInternet(history, isNgobrol ? siteBlock : evCtx, placeBlock, mind);
-    const think = wantNet || (isNgobrol && (!!mind.complex || cl.deep || pz.deep || (data && data.thinking === true)));
+    /* Foto + tanya soal karya: judul dibaca dari gambar dulu, baru dicari. */
+    const fotoKarya = isNgobrol && hasImg && !hasPdf && !hasAudio && !mind.crisis && !mind.minor && data.web !== false && !!providerOf(env) && !!(env.GEMINI_API_KEY || env.GROQ_API_KEY) && tanyaKarya(history);
+    if (isNgobrol && !mind.crisis && (tanyaKarya(history) || asksFact(history[history.length - 1].content, mind))) system += '\n\n' + FAKTA_NOTE;
+    const think = wantNet || fotoKarya || (isNgobrol && (!!mind.complex || cl.deep || pz.deep || (data && data.thinking === true)));
     if (think) { const tn = thinkNote(history); system += '\n\n' + tn; if (isNgobrol && !mind.crisis) droppable.push(tn); }
     if (isNgobrol && think && !(mind.crisis || mind.serious || mind.lonely || mind.romance || mind.minor)) { system += '\n\n' + JAWAB_NOTE; droppable.unshift(JAWAB_NOTE); }
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
@@ -1396,8 +1401,17 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
 
     let netSites = null, netMark = '';
     const tryInternet = async () => {
-      if (!wantNet) return null;
-      const sr = research ? await researchSearch(topic, env, today) : await searchInternet(buildSearchQuery(history, today), env, { fresh: true });
+      if (!wantNet && !fotoKarya) return null;
+      let judul = '';
+      if (fotoKarya) {
+        const tanya = [{ role: 'user', content: BACA_JUDUL }], o = { temp: 0, maxTokens: 400 };
+        try {
+          judul = judulDariBalasan(env.GEMINI_API_KEY ? await callGemini(tanya, BACA_JUDUL, env.GEMINI_API_KEY, items, GEMINI_FIRST_MS, o, gemModel(env))
+            : await callGroq(env.GROQ_VISION_MODEL || GROQ_VISION, tanya, BACA_JUDUL, env.GROQ_API_KEY, items, GROQ_FIRST_MS, o));
+        } catch (e) { console.error('JUDUL_FAIL', e && e.status); }
+        if (!judul) return null; // judul tak terbaca: jawab dari foto, FAKTA_NOTE tetap berlaku
+      }
+      const sr = research ? await researchSearch(topic, env, today) : await searchInternet(judul ? judul + ' song meaning' : tanyaKarya(history) ? queryKarya(history) : buildSearchQuery(history, today), env, { fresh: true });
       if (sr.ok) {
         system += '\n\n' + searchContext(sr, today) + (research ? '\n\n' + RESEARCH_NOTE : ''); netSites = sr.sites; netMark = sourceMark(sr);
         /* Deep Research membaca 4 halaman teratas secara penuh (maks ~6 dtk, paralel). Pencarian biasa tetap tidak menunggu browse: itu menahan token pertama.
@@ -1408,6 +1422,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         }
         return null;
       }
+      if (fotoKarya) return null; // Gemini Search tidak menerima foto di sini; jangan tampilkan pesan internet mati
       if (env.GEMINI_API_KEY) {
         try {
           const r = await callGeminiSearch(history, system + '\n\n' + INTERNET_NOTE, env.GEMINI_API_KEY, TIMEOUT_MS, opts, gemModel(env));
