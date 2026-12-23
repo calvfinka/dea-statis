@@ -170,3 +170,7 @@ Pasang (memuat nomor 1 + 2): `git pull ; unzip -o dea-situasi.zip ; git add work
 ## Cerdas harian nomor 3: nyambung obrolan (23 Des 2026)
 `worker/alur.js` (baru): dari riwayat penuh sebelum `fitPrompt` memangkas, mencatat pertanyaan Dea yang sudah dibalas, pertanyaan yang sedang dijawab, cerita awal pengguna, dan rem tanya balik. Tidak disimpan, tidak saat krisis. `BUILD` = `dea-2026-12-23-alur`. 386 tes lulus; BELUM di-deploy. Batas: hanya riwayat yang dikirim klien (24 pesan). Berikutnya: 4, 5, 6.
 Pasang (memuat nomor 1-3): `git pull ; unzip -o dea-alur.zip ; git add worker/waktu.js worker/situasi.js worker/alur.js worker/worker.js tests/waktu.test.mjs tests/situasi.test.mjs tests/alur.test.mjs HANDOFF.md ; git commit -m "cerdas harian 1-3" ; git pull --rebase ; git push`.
+
+## Cerdas harian nomor 4: peka nada dan emosi (23 Des 2026)
+`worker/nada.js` (baru): sedih, cemas, minder, lelah, marah, bingung, senang, bercanda, dan "cerita berat sambil ketawa"; nada curhat terbawa ke pesan pendek sampai ada tanda sudah baikan. Ikut di obrolan santai, tidak saat krisis. `BUILD` = `dea-2026-12-23-nada`. 389 tes lulus; BELUM di-deploy. Berikutnya: 5 (akal sehat), 6 (jujur, blok kode kosong).
+Pasang (memuat nomor 1-4): `git pull ; unzip -o dea-nada.zip ; git add worker/waktu.js worker/situasi.js worker/alur.js worker/nada.js worker/worker.js tests/waktu.test.mjs tests/situasi.test.mjs tests/alur.test.mjs tests/nada.test.mjs HANDOFF.md ; git commit -m "cerdas harian 1-4" ; git pull --rebase ; git push`.
