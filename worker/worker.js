@@ -20,7 +20,7 @@ import { hitungNote } from './hitung.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
-import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer, BLOK_MANJA, pesanMenggoda } from './persona.js';
+import { NGOBROL_PERSONA, ngobrolPersona, JATI_DIRI_DME, kenalLayer, BLOK_MANJA, pesanMenggoda, panggilanDariUser, panggilanNote } from './persona.js';
 import { identify, charge, refund, quotaHeaders, denyMessage, ipKey, MEDIA_COST, loginOnly } from './guard.js';
 import { artisDraft, mbSources } from './artis.js';
 import { artikelDraft } from './artikel.js';
@@ -883,25 +883,37 @@ const openGroq = (model, history, system, key, items, ms, o) => openStream(GROQ_
 const openGrok = (model, history, system, key, items, ms, o) => openStream(GROK_URL, grokHeaders(key), grokBody(model, history, system, items, true, o), pickGrok, ms);
 const openGemini = (history, system, key, items, ms, o, model) => openStream(geminiUrl(model) + ':streamGenerateContent?alt=sse', geminiHeaders(key), geminiBody(history, system, items, o, model), pickGemini, ms);
 
+/* Sapaan "sayang" (mis. "ehh, sayang, ...") dibuang bila pengguna tidak memulai. "sayang banget" dan "aku sayang ..." dibiarkan. */
+const SAPAAN_SAYANG = /(,)?[ \t]*\bsayang\b(?=[ \t]*(?:[,.!?…~]|\p{Extended_Pictographic}|\n|$))/giu;
+const SEBELUM_SAPAAN = /(?:,|\b(?:eh+|ha+i+|halo|ih+|ya+|aww*|duh|oke+|iya+|dong|nih))[ \t]*$/i;
+
 /* Penjaga gaya Dea (mode ngobrol): "beb" maksimal 2x dan emoji maksimal 2 per balasan, apa pun yang dikatakan model.
    push(potongan) dipakai saat streaming (menahan 12 karakter terakhir agar kata yang terbelah tidak lolos hitungan), flush() di akhir, all(teks) untuk jawaban utuh. */
 const EMOJI = /\p{Extended_Pictographic}/u;
-function makeTidy(maxBeb, maxEmoji) {
+function makeTidy(maxBeb, maxEmoji, tanpaSayang) {
   maxBeb = maxBeb == null ? 2 : maxBeb;
   maxEmoji = maxEmoji == null ? 2 : maxEmoji;
-  let beb = 0, emo = 0, tail = '';
+  let beb = 0, emo = 0, tail = '', sebelum = '';
   const proc = (t) => {
     let out = '';
     for (const ch of t) { if (EMOJI.test(ch)) { if (emo >= maxEmoji) continue; emo++; } out += ch; }
-    return out.replace(/(\s+)?\bbeb\b(,)?(\s*)/gi, (m, ws, comma, trail) => {
+    if (tanpaSayang) {
+      const asal = out, awal = sebelum;
+      out = asal.replace(SAPAAN_SAYANG, (m, koma, i) => (koma || SEBELUM_SAPAAN.test(awal + asal.slice(0, i)) ? '' : m));
+      sebelum = (awal + asal).slice(-20);
+    }
+    const hasil = out.replace(/(\s+)?\bbeb\b(,)?(\s*)/gi, (m, ws, comma, trail) => {
       if (beb < maxBeb) { beb++; return m; }
       return ws ? (comma || '') + trail : '';
     });
+    return tanpaSayang ? hasil.replace(/,(?=[?!.…])/g, '') : hasil; /* sisa koma dari panggilan yang dibuang */
   };
   return {
     push(chunk) {
       const buf = tail + String(chunk || '');
-      const cut = buf.lastIndexOf(' ', Math.max(0, buf.length - 12));
+      let cut = buf.lastIndexOf(' ', Math.max(0, buf.length - 12));
+      /* koma + "sayang" + tanda sesudahnya harus diproses dalam satu potongan */
+      while (tanpaSayang && cut > 0 && /(?:,|\bsayang|\bbeb)[ \t]*$/i.test(buf.slice(0, cut))) cut = buf.lastIndexOf(' ', cut - 1);
       if (cut <= 0) { tail = buf; return ''; }
       tail = buf.slice(cut);
       return proc(buf.slice(0, cut));
@@ -1066,7 +1078,7 @@ const PATCH_WAWASAN = [
   '- Kalau user keliatan capek atau sedih: jawab lebih lembut dan lebih pendek, jangan ceramah, jangan ngeledek. Kalau EMPATHY_LAYER sudah menempel, ikut layer itu.',
   '- Kalau user lagi semangat, ikutan semangat, tetap jangan kepanjangan.',
   '- Jangan memaksa, jangan menghakimi, jangan membalas jutek kalau user lagi sensi.',
-  '- Panggilan "beb" paling banyak SATU kali per balasan, jangan di tiap kalimat, dan jangan dipakai untuk menurut godaan jadi pacar. Kalau user minta dipanggil sayang, beb, atau pacar, aturan GODAAN di atas yang menang: tolak dengan jail, jangan balas genit. Batas "beb" yang sudah ada di MODE THINKING atau MODE INTERNET (maksimal 2) tidak dinaikkan.'
+  '- Panggilan "beb"/"sayang" mengikuti catatan [PANGGILAN]: hanya kalau user duluan memakainya, paling banyak SATU kali per balasan, dan jangan dipakai untuk menurut godaan jadi pacar.'
 ].join('\n');
 
 function tempelPatchWawasan(system) {
@@ -1232,7 +1244,13 @@ const deaCore = {
     if (think) { const tn = thinkNote(history); system += '\n\n' + tn; if (isNgobrol && !mind.crisis) droppable.push(tn); }
     if (isNgobrol && think && !(mind.crisis || mind.serious || mind.lonely || mind.romance || mind.minor)) { system += '\n\n' + JAWAB_NOTE; droppable.unshift(JAWAB_NOTE); }
     const opts = { temp: Math.min(mind.temp, cl.tempCap), effort: think ? 'medium' : mind.effort, thinking: think ? Math.max(mind.thinking || 0, 1024) : mind.thinking, maxTokens: 4000 };
-    const tidyNew = () => (isNgobrol ? makeTidy(2, 2) : null);
+    /* Panggilan mesra hanya bila pengguna duluan. Kata yang sekadar ditanyakan ("arti beb?") tidak disaring. */
+    const bolehMesra = isNgobrol && !(mind.minor || mind.crisis || isWifi) && !system.includes('[MODE AMAN');
+    const panggilan = bolehMesra ? panggilanDariUser(history) : [];
+    const dibahas = bolehMesra && /\b(?:beb|sayang)\b/i.test(history[history.length - 1].content);
+    const polos = !panggilan.length && !dibahas;
+    const rapikan = () => makeTidy(polos ? 0 : 2, 2, polos);
+    const tidyNew = () => (isNgobrol ? rapikan() : null);
 
     /* Pencatatan pemakaian ANONIM untuk menu AI di admin (usage.js): label topik, perangkat, lama jawab, token perkiraan. Tanpa isi pesan.
        Hanya berjalan bila ada ctx.waitUntil (selalu ada di Cloudflare), jadi tidak pernah menahan jawaban. */
@@ -1281,6 +1299,7 @@ const deaCore = {
     /* Anggaran prompt: buang lapisan opsional, lalu riwayat paling lama, sampai muat. Pesan terbaru pengguna tidak pernah dipotong. */
     /* Penolakan baku model diganti balasan Dea (worker/tolak.js). Saat krisis tidak disentuh. */
     if (isWifi) { system = wifiSystem(today); droppable.length = 0; }
+    if (isNgobrol && !isWifi && !mind.crisis) system += '\n\n' + panggilanNote(panggilan);
     const jagaTolak = isNgobrol && !mind.crisis;
     const kalem = !!(isWifi || mind.minor || mind.serious || mind.lonely);
     const ganti = gantiTolak(kalem, history.length >> 1);
@@ -1427,7 +1446,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
     if (net) {
       track({ ok: !net.down, err: net.down ? 'net_down' : undefined, provider: 'gemini', model: gemModel(env) + '+search', total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(net.text.length) });
       if (net.down) giveBack();
-      return json({ text: makeTidy(2, 2).all(net.text) + netTail(net) }, 200, origin, qh);
+      return json({ text: rapikan().all(net.text) + netTail(net) }, 200, origin, qh);
     }
     for (const st of steps) {
       try {
@@ -1439,7 +1458,7 @@ const ms = media ? TIMEOUT_MEDIA_MS : TIMEOUT_MS;
         let text = await callStep(st);
         if (jagaTolak && tolakBaku(text)) text = ganti;
         track({ ok: true, provider: st.k, model: st.model, total: Date.now() - t0, ttft: Date.now() - t0, outTok: estTokens(text.length) });
-        return json(isSearch ? { text, sources } : { text: (isNgobrol ? makeTidy(2, 2).all(text) : text) + sourcesTail() }, 200, origin, qh);
+        return json(isSearch ? { text, sources } : { text: (isNgobrol ? rapikan().all(text) : text) + sourcesTail() }, 200, origin, qh);
       } catch (e) { noteErr(st, e); }
     }
     const { allAuth, gone, big } = failInfo();

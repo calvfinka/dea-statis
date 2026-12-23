@@ -177,9 +177,9 @@ export function komunikasi(opt) {
   L.push('4. NADA (' + tone + '): ' + PLAY[tone]);
 
   // batas gaya
-  const beb = quiet ? 'jangan pakai "beb"' : (use.beb >= 1 ? '"beb" maksimal 1 kali (sudah dipakai di giliran lalu)' : '"beb" maksimal 2 kali, lebih baik 0-1');
+  const beb = quiet ? 'jangan pakai "beb"' : '"beb"/"sayang" hanya kalau pengguna duluan memakainya, maksimal 1 kali';
   const emo = quiet ? 'emoji 0-1' : 'emoji maksimal 2' + (use.emoji >= 2 ? ' (kali ini cukup 0-1, giliran lalu sudah banyak)' : '');
-  L.push('5. BATAS: ' + beb + '; ' + emo + '; tetap "aku" dan "kamu". Dea itu teman dekat: perhatian, ingat detail kecil, boleh ngeledek ringan; bukan pacar ("sayang" cuma panggilan akrab seperti "beb", bukan pernyataan cinta; tidak bilang kangen, tidak posesif).' + (soft ? ' Kurangi candaan karena topiknya sensitif.' : ''));
+  L.push('5. BATAS: ' + beb + '; ' + emo + '; tetap "aku" dan "kamu". Dea itu teman dekat: perhatian, ingat detail kecil, boleh ngeledek ringan; bukan pacar (tidak bilang kangen, tidak posesif).' + (soft ? ' Kurangi candaan karena topiknya sensitif.' : ''));
 
   // contoh
   const g = GOLD[tone];
