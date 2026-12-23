@@ -1394,3 +1394,10 @@ html.is-app button, html.is-app a { -webkit-tap-highlight-color: transparent; }
 .pwa-pasang span { flex: 1; }
 .pwa-pasang button { border: 0; border-radius: 99px; padding: 8px 14px; background: transparent; color: #fff; font: inherit; }
 .pwa-pasang button.ya { background: #ec4899; font-weight: 700; }
+
+/* Ingatan di panel akun (js/ingatan.js) */
+.ingat-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.ingat-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ingat-list li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.ingat-list b, .ingat-list li > span > span { display: block; }
+.ingat-list .btn { flex: none; min-height: 44px; }

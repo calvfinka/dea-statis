@@ -308,6 +308,26 @@
       });
     }).catch(function () { return false; });
   };
+  /* Ingatan milik akun sendiri (tabel user_memory, RLS). Hapus = DELETE sungguhan; dua pengaturan keamanan tetap. */
+  A.ingatan = {
+    list: function () {
+      return authed().then(function (sb) {
+        if (!sb || !A.user) return { error: true };
+        var uid = A.user.id;
+        return sb.from("user_memory").select("memory_key, memory_value").eq("user_id", uid).then(function (r) {
+          return r.error || !r.data || !A.user || A.user.id !== uid ? { error: true } : { rows: r.data };
+        });
+      }).catch(function () { return { error: true }; });
+    },
+    hapus: function (keys) {
+      return authed().then(function (sb) {
+        if (!sb || !A.user) return { error: true };
+        var q = sb.from("user_memory").delete().eq("user_id", A.user.id);
+        q = keys ? q.in("memory_key", keys) : q.not("memory_key", "in", "(ingatan_mati,mode_aman)");
+        return q.then(function (r) { return { error: !!r.error }; });
+      }).catch(function () { return { error: true }; });
+    }
+  };
   A.cloud = {
     list: function () {
       return authed().then(function (sb) {

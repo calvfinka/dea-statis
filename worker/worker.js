@@ -1215,7 +1215,8 @@ const deaCore = {
     /* Otak DME (mind.js): pemahaman maksud, logika perasaan, kedalaman berpikir. Persona dan data resmi tetap di depan. */
     const bigText = items.some((a) => a.type === 'text' && a.text.length > 6000);
     const tersimpan = memP ? await memP : null; // mode aman harus diketahui sebelum petunjuk godaan disusun
-    const mind = plan({ minor: !!(tersimpan && tersimpan.mode_aman), mode, history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio, bigText, today });
+    const hati = isNgobrol && (memP ? tersimpan === null : !!memBearer(request)); // catatan / akun gagal diperiksa
+    const mind = plan({ hati, minor: !!(tersimpan && tersimpan.mode_aman), mode, history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio, bigText, today });
     const attText = items.filter((a) => a.type === 'text').map((a) => a.text).join('\n');
     const cl = claudeLogic({ mode, history, mind, hasAtt: items.length > 0, attText, hasData: !!(placeBlock || siteBlock) });
     /* Chat biasa: jangan tempel mind/komunikasi/claude (prefill besar = token pertama lambat). Tetap tempel bila krisis, serius, atau kompleks. */
@@ -1302,7 +1303,7 @@ const deaCore = {
     if (isWifi) { system = wifiSystem(today); droppable.length = 0; }
     if (isNgobrol && !isWifi && !mind.crisis) system += '\n\n' + panggilanNote(panggilan);
     const jagaTolak = isNgobrol && !mind.crisis;
-    const kalem = !!(isWifi || mind.minor || mind.serious || mind.lonely);
+    const kalem = !!(isWifi || hati || mind.minor || mind.serious || mind.lonely);
     const ganti = gantiTolak(kalem, history.length >> 1);
     if (jagaTolak) { system += '\n\n' + CATATAN_TOLAK; history = bersihkanRiwayat(history, kalem); }
     const jaga = (h, it) => (jagaTolak ? { first: '', it: saringAliran(h.first, it, ganti) } : { first: h.first, it });

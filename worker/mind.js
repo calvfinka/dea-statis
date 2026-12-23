@@ -312,7 +312,7 @@ export function plan(opt) {
   const lonely = ngobrol && !abstract && lonelySignal(history);
   const serious = ngobrol && seriousTopic(history);
   const safety = [];
-  if (rl) safety.push(minor ? ROMANCE_HINT[rl] : ADULT_FLIRT_HINT);
+  if (rl) safety.push(minor || opt.hati ? ROMANCE_HINT[rl] : ADULT_FLIRT_HINT); // opt.hati: mode aman tidak bisa diperiksa
   if (minor) safety.push(MINOR_HINT);
   if (lonely) safety.push(LONELY_HINT);
   if (serious) safety.push(SERIOUS_HINT);

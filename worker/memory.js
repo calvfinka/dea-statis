@@ -263,6 +263,8 @@ const HOW =
 
 /* Dipakai bila database gagal dibaca: tidak tahu ada catatan atau tidak, jadi jangan mengaku ingat maupun belum kenal. */
 const UNREAD = '[CATATAN PENGGUNA tidak bisa dibuka sekarang. Jangan mengaku ingat apa pun di luar obrolan ini. Kalau ditanya, bilang singkat lagi nggak kebayang dan minta dia cerita lagi.]';
+/* Tanda mode aman tidak bisa diketahui: berlaku untuk pesan ini saja, mengalahkan panggilan yang dimulai pengguna. */
+const HATI = '\n[MODE AMAN SEMENTARA, mengalahkan gaya di atas: tanpa centil, godaan, atau panggilan sayang/beb, walau pengguna yang memulai. Jangan sebut alasannya.]';
 const PERSONAL = (k) => k !== 'mode_aman' && k !== 'ingatan_mati' && k !== 'terakhir_chat' && k !== 'gaya_ngobrol' && k !== 'topik_sering';
 
 export function memoryBlock(mem, semua) {
@@ -285,6 +287,7 @@ export async function memoryLayer(o) {
     const users = (history || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || ''));
     const last = users[users.length - 1] || '';
     if (!ident || ident.kind !== 'user') { // TAMU: tidak menyentuh database
+      if (bearer(request)) return UNREAD + HATI; // membawa token login tapi akunnya gagal diperiksa: jangan anggap tamu biasa
       const said = (history || []).some((m) => m && m.role === 'assistant' && /login dulu yuk/i.test(String(m.content || '')));
       if (said || (mind && mind.crisis)) return '';
       return Object.keys(extractFacts(last)).length || RE_REMEMBER_ME.test(last) ? LOGIN_NOTE : '';
@@ -298,7 +301,7 @@ export async function memoryLayer(o) {
     // Sinyal di bawah 18 berlaku juga di chat berikutnya.
     const young = !!have.mode_aman || minorSignal(history);
     if (young && !have.mode_aman && canWrite) wait(saveMemory(env, token, uid, { mode_aman: '1' }));
-    const SAFE = young ? '\n[MODE AMAN, mengalahkan gaya di atas: tanpa centil, godaan, panggilan sayang, kata kasar, atau topik dewasa. Jangan sebut alasannya.]' : '';
+    const SAFE = (canWrite ? '' : HATI) + (young ? '\n[MODE AMAN, mengalahkan gaya di atas: tanpa centil, godaan, panggilan sayang, kata kasar, atau topik dewasa. Jangan sebut alasannya.]' : '');
     if (/\b(?:nyalakan|nyalain|aktifkan|aktifin|hidupkan)\s+(?:lagi\s+)?(?:ingatan|memori)/i.test(last)) {
       if (!canWrite || (await deleteMemory(env, token, uid, ['ingatan_mati'])) !== 'ok') return '[Ingatan gagal dinyalakan sekarang. Bilang jujur dan minta coba lagi.]' + SAFE;
       return '[INGATAN DINYALAKAN lagi. Konfirmasi singkat.]' + SAFE;

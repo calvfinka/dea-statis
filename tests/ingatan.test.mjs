@@ -137,3 +137,10 @@ test('tiap akun hanya membaca barisnya sendiri', async () => {
   assert.deepEqual([a.kota, b.kota], ['Bandung', 'Medan']);
   assert.ok(seen.every(([u, h]) => u.includes('user_id=eq.' + h.slice(-1).repeat(3))));
 });
+
+test('mode aman tak diketahui: tanpa centil dan panggilan mesra', async () => {
+  assert.match((await run('pagi beb', null)).out, /\[MODE AMAN SEMENTARA/);
+  assert.doesNotMatch((await run('pagi beb', {})).out, /MODE AMAN/);
+  const req = new Request('https://x', { headers: { Authorization: 'Bearer ' + 'a'.repeat(30) } });
+  assert.match(await memoryLayer({ env: {}, request: req, ident: { kind: 'guest' }, history: [{ role: 'user', content: 'pagi beb' }], today: D }), /\[MODE AMAN SEMENTARA/);
+});
