@@ -155,3 +155,6 @@ Pasang: `git pull ; unzip -o dea-tahap-e.zip ; git add -A ; git commit -m "tahap
 
 ## Ingatan nomor 2 (23 Des 2026)
 Constraint `user_memory` sudah diperlebar di Supabase (16 jenis, termasuk `kota`). Kode: sayang/beb tidak disimpan, kota hanya dari cerita pengguna, "matikan/nyalakan ingatan" jujur bila gagal, `functions/interactions.js` tidak lagi menyimpan/membaca `dea_memory`. 353 tes lulus; BELUM di-deploy. 3 baris lama `dea_memory` belum dihapus (menunggu Pemilik).
+
+## Ingatan nomor 6 (tes), 23 Des 2026
+Tes ujung ke ujung `tests/ingatan-e2e.test.mjs` (Worker asli, Supabase dan model tiruan). Diperbaiki di `worker/memory.js`: saringan sensitif diperluas (juga dipakai saat membaca baris lama), "hapus semua ingatan"/"hapus ingatanku", "lupain kotaku", curhat "lupain ... semuanya" tidak lagi menghapus semua, hapus gagal dilaporkan jujur, hapus tetap jalan saat ingatan mati. Tanpa perubahan database. Batasan: saringan berbasis daftar kata, jadi tidak mungkin lengkap untuk `suka`/`kebiasaan`/`rencana`. "Catat obrolan saya" (chatlog) terpisah dan memang menyimpan transkrip bila disetujui.

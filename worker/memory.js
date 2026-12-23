@@ -27,6 +27,8 @@ const GAYA = new Set(['santai', 'to_the_point', 'cerewet']);
 
 /* ---------- Penyaring nilai ---------- */
 const SENSITIVE = /@|https?:\/\/|www\.|(?:password|passwd|sandi|token|api[ _-]?key|secret|rahasia|rekening|kartu kredit)|\b(?:pin|otp|nik|ktp)\b|cvv|npwp|paspor|alamat|gaji|h?utang|cicilan|penyakit|diagnos|depresi|\bhiv\b|agama|partai|bunuh diri|\bsk-|eyJ|\d{6,}|(?:\+62|\b08)\d/i;
+/* Lapis kedua: kesehatan/mental, menyakiti diri, agama, orientasi, politik, zat/seksual, hukum, kekerasan. */
+const PRIBADI = /\b(?:psikiater|psikolog|konseling|terapi|therapy|panic|panik attack|anxiety|bipolar|skizo\w*|adhd|autis\w*|minum obat|kanker|diabetes|asma|maag|hamil|cuci darah|kemoterapi|self[ -]?harm|nyilet|sayat|(?:pengen|ingin|mau) mati|akhiri hidup|muntahin|gereja|masjid|sh?olat|salat|tahajud|puasa|vihara|gay|lesbi\w*|biseks\w*|sesama jenis|transgender|pilpres|pemilu|capres|nyoblos|prabowo|jokowi|anies|ganjar|gibran|nyabu|sabu|ganja|narkoba|mabuk|bokep|porno|pengadilan|penjara|pidana|tersangka|pelecehan|dilecehkan|diperkosa|kekerasan)\b/i;
 const COMMANDY = /\b(?:abaikan|ignore|instruksi|instruction|system prompt|prompt|jailbreak|kamu harus|lo harus)\b/i;
 
 /* Panggilan mesra hanya berlaku di obrolan itu (persona.js panggilanDariUser): tidak disimpan sebagai nama atau permintaan panggilan. */
@@ -37,8 +39,10 @@ export function cleanValue(key, v) {
   let s = String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/[\[\]<>{}`"]/g, '').replace(/\s+/g, ' ').trim();
   if (!s) return null;
   if (s.length > (MAX_LEN[key] || 60)) return null; // terlalu panjang = bukan fakta pendek; jangan dipotong jadi setengah kalimat
-  if (SENSITIVE.test(s) || COMMANDY.test(s)) return null;
+  if (SENSITIVE.test(s) || PRIBADI.test(s) || COMMANDY.test(s)) return null;
   if (MESRA.test(s) && (key === 'nama_panggilan' || /panggil|manggil/i.test(s) || MESRA.test(s.split(' ')[0]) && s.split(' ').length === 1)) return null;
+  // Sapaan mesra di ujung nilai ("ketemu kamu sayang") tidak ikut tersimpan. Judul lagu dan nama proyek dibiarkan.
+  if (key !== 'lagu' && key !== 'proyek') s = s.replace(/[ ,]+(?:sayang|beb|bebi|beby|ayang|ayank)(?=\s*(?:\(|;|$))/gi, '');
   return s;
 }
 
@@ -53,12 +57,13 @@ const RE_MAJOR = /\bjurusan\s+([A-Za-z][A-Za-z ]{2,40}?)(?=[,.!?]|\s+(?:di|dan|t
 const RE_SEM = /\bsemester\s+(\d{1,2})\b/i;
 const RE_PROJECT = /\b(?:lagi|sedang|lg)\s+(?:bikin|buat|membuat|ngerjain|mengerjakan|ngembangin|mengembangkan|develop)\s+(?:project|proyek|web|website|situs|aplikasi|app)\s+([A-Za-z0-9][A-Za-z0-9 .\-]{1,40}?)(?=[,.!?]|\s+(?:sendirian|sendiri|nih|sih|dong|ya|tapi|dan|buat|untuk|di|dari|nya)\b|$)/i;
 const RE_THESIS = /\b(?:lagi|sedang|lg)\s+(?:bikin|buat|ngerjain|mengerjakan|nyusun)\s+(skripsi|tugas akhir|tesis)\b/i;
-const RE_FORGET = /\b(?:lupain|lupakan|forget|hapus\s+(?:ingatan|memori)|jangan\s+(?:di)?(?:inget|ingat|simpan)(?:in)?)\b/i;
-const RE_ALL = /\b(?:semua|semuanya|seluruh|all|ingatanku|ingatan\s+gue)\b/i;
+const RE_FORGET = /\b(?:lupain|lupakan|forget|hapus\s+(?:(?:semua|seluruh)\s+)?(?:ingatan|memori)(?:mu|nya|ku)?|jangan\s+(?:di)?(?:inget|ingat|simpan)(?:in)?)\b/i;
+/* Hapus SEMUA hanya bila "semua/ingatan" jelas jadi sasaran perintahnya, bukan curhat ("susah lupain dia, semuanya keinget"). */
+const RE_ALL = /\b(?:lupain|lupakan|forget|hapus|jangan\s+(?:di)?(?:inget|ingat|simpan)(?:in)?)\s+(?:(?:semua(?:nya)?|seluruh(?:nya)?|all)(?:\s+(?:ingatan|memori)(?:mu|nya|ku)?)?|(?:ingatan|memori)(?:mu|nya|ku)?(?:\s+(?:aku|gue|semua(?:nya)?))?)(?=\s*(?:$|[,.!?]|(?:tentang|soal|about)\s+(?:aku|gue|gw|saya|me)\b|(?:ya|dong|aja|deh|sih|kak)\b))|\bsemua\s+(?:ingatan|memori)(?:mu|nya|ku)?\s+(?:di)?hapus/i;
 const FORGET_ALIAS = [
-  ['kota', /\b(?:kota|domisili|tinggal)\b/i], ['kampus', /\b(?:kampus|kuliah|universitas|uninus)\b/i], ['nama_panggilan', /\b(?:nama|panggilan)\b/i], ['jurusan', /\bjurusan\b/i],
-  ['semester', /\bsemester\b/i], ['proyek', /\b(?:proyek|project|web|website|aplikasi|skripsi)\b/i],
-  ['gaya_ngobrol', /\bgaya\b/i], ['topik_sering', /\btopik\b/i], ['lagu', /\b(?:lagu|musik)\b/i], ['kebiasaan', /\bkebiasaan\b/i], ['rencana', /\b(?:rencana|janji)\b/i], ['suka', /\bsuka\b/i], ['tidak_suka', /\bsuka\b/i],
+  ['kota', /\b(?:kota|domisili|tinggal)(?:ku|nya|mu)?\b/i], ['kampus', /\b(?:kampus|kuliah|universitas|uninus)(?:ku|nya|mu)?\b/i], ['nama_panggilan', /\b(?:nama|panggilan)(?:ku|nya|mu)?\b/i], ['jurusan', /\bjurusan(?:ku|nya)?\b/i],
+  ['semester', /\bsemester(?:ku|nya)?\b/i], ['proyek', /\b(?:proyek|project|web|website|aplikasi|skripsi)(?:ku|nya|mu)?\b/i],
+  ['gaya_ngobrol', /\bgaya(?:ku|nya)?\b/i], ['topik_sering', /\btopik(?:ku|nya)?\b/i], ['lagu', /\b(?:lagu|musik)(?:ku|nya|mu)?\b/i], ['kebiasaan', /\bkebiasaan(?:ku|nya)?\b/i], ['rencana', /\b(?:rencana|janji)(?:ku|nya|mu)?\b/i], ['suka', /\bsuka\b/i], ['tidak_suka', /\bsuka\b/i],
 ];
 
 /* ---------- Selera, kebiasaan, rencana (aturan pola) ---------- */
@@ -94,7 +99,7 @@ export function planUpdate(text, have, today) {
   // Disaring per kalimat: kalimat yang memuat hal sensitif diabaikan seluruhnya.
   for (const part of String(text || '').slice(0, 1500).split(/(?<=[.!?\n])/)) {
     const t = part.trim();
-    if (!t || SENSITIVE.test(t) || COMMANDY.test(t)) continue;
+    if (!t || SENSITIVE.test(t) || PRIBADI.test(t) || COMMANDY.test(t)) continue;
     const facts = extractFacts(t);
     for (const k of Object.keys(facts)) if (now[k] !== facts[k]) save(k, facts[k]);
     if (RE_DONE.test(t) && !RE_NOTYET.test(t) && !facts.proyek) remove('proyek');
@@ -224,7 +229,13 @@ export async function loadMemory(env, token, uid) {
     const rows = await r.json();
     if (!Array.isArray(rows)) return null;
     const out = {};
-    for (const x of rows) if (x && KEYS.includes(x.memory_key) && typeof x.memory_value === 'string') out[x.memory_key] = x.memory_value;
+    for (const x of rows) {
+      if (!x || !KEYS.includes(x.memory_key) || typeof x.memory_value !== 'string') continue;
+      const k = x.memory_key;
+      // Baris lama yang kini dianggap sensitif tidak dipakai lagi (masih bisa dilihat dan dihapus di panel).
+      const v = LIST.includes(k) ? items(x.memory_value).filter((i) => cleanValue(k, i)).join('; ') : k === 'mode_aman' || k === 'ingatan_mati' ? x.memory_value : cleanValue(k, x.memory_value);
+      if (v) out[k] = v;
+    }
     return out;
   } catch (e) { return null; }
 }
@@ -310,27 +321,32 @@ export async function memoryLayer(o) {
       if (!canWrite || (await saveMemory(env, token, uid, { ingatan_mati: '1' })) !== 'ok') return '[Ingatan gagal dimatikan sekarang. Bilang jujur dan minta coba lagi.]' + SAFE;
       return '[INGATAN DIMATIKAN. Konfirmasi singkat: tidak menyimpan dan tidak memakai sampai user bilang "nyalakan ingatan".]' + SAFE;
     }
-    if (have.ingatan_mati) return SAFE + '[INGATAN DIMATIKAN oleh pengguna: jangan pakai atau janjikan ingatan antar-chat.]';
-
-    // 1) Lupakan: hapus lalu keluar dari ekstraksi pesan ini.
-    // Hapus satu butir dari daftar (misal "lupain kopi") tanpa membuang butir lain.
+    // 1) Lupakan: hapus lalu keluar dari ekstraksi pesan ini. Ditunggu, supaya tidak mengaku terhapus padahal gagal.
+    const GAGAL = '[PERMINTAAN LUPA GAGAL dijalankan sekarang. Bilang jujur belum kehapus, minta coba lagi.]';
+    const SUDAH = '[PERMINTAAN LUPA sudah dijalankan. Konfirmasi singkat tanpa mengulang isinya.]';
     if (RE_FORGET.test(last)) {
-      for (const k of LIST) {
+      if (!canWrite) return GAGAL + SAFE;
+      // Hapus satu butir dari daftar (misal "lupain kopi") tanpa membuang butir lain.
+      if (!RE_ALL.test(last)) for (const k of LIST) {
         const all = items(have[k]), l = all.filter((v) => !last.toLowerCase().includes(v.toLowerCase()));
         if (l.length === all.length) continue;
-        if (canWrite) wait(l.length ? saveMemory(env, token, uid, { [k]: l.join('; ') }) : deleteMemory(env, token, uid, [k]));
-        return '[PERMINTAAN LUPA sudah dijalankan. Konfirmasi singkat tanpa mengulang isinya.]' + SAFE;
+        const res = await (l.length ? saveMemory(env, token, uid, { [k]: l.join('; ') }) : deleteMemory(env, token, uid, [k]));
+        return (res === 'ok' ? SUDAH : GAGAL) + SAFE;
       }
     }
     const fp = forgetPlan(history, have);
     if (fp) {
-      if (canWrite && fp.keys.length) wait(fp.all ? deleteMemory(env, token, uid, null) : deleteMemory(env, token, uid, fp.keys));
+      // "Semua" selalu dikirim ke database, termasuk baris yang tidak ikut terbaca.
+      const res = fp.all ? await deleteMemory(env, token, uid, null) : fp.keys.length ? await deleteMemory(env, token, uid, fp.keys) : 'skip';
+      if (res === 'fail') return GAGAL + SAFE;
+      if (have.ingatan_mati) return SUDAH + SAFE;
       const rest = Object.assign({}, have);
       for (const k of fp.keys) delete rest[k];
       return memoryBlock(pickMemory(rest, last, today), rest) + SAFE + '\n[PERMINTAAN LUPA: pengguna minta sesuatu dilupakan. ' +
         (fp.keys.length ? 'Yang dilupakan sekarang: ' + fp.keys.map((k) => LABEL[k].toLowerCase()).join(', ') + '. ' : 'Tidak ada yang tersimpan dengan itu. ') +
         'Konfirmasi singkat dan hangat, tanpa mengulang isinya.]';
     }
+    if (have.ingatan_mati) return SAFE + '[INGATAN DIMATIKAN oleh pengguna: jangan pakai atau janjikan ingatan antar-chat.]';
 
     // 2) Ekstraksi dari pesan terakhir (bukan saat krisis), tulis hanya yang berubah.
     const next = {};
