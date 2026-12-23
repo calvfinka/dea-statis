@@ -176,7 +176,7 @@ button, a, .hist { touch-action: manipulation; }
 .t-actions [data-rate][hidden] { display: none !important; }
 
 /* Kartu pilihan lampiran (js/attach.js): melayang di atas tombol + */
-.att-sheet { position: fixed; inset: 0; z-index: 200; }
+.att-sheet { position: fixed; inset: 0; z-index: 200; background: rgba(20,8,26,.28); }
 .att-sheet[hidden] { display: none; }
 .att-panel { position: fixed; width: min(232px, calc(100vw - 24px)); display: flex; flex-direction: column; padding: 8px; background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 26px; box-shadow: 0 12px 36px rgba(40,16,48,.2); transform-origin: bottom left; animation: att-buka .14s ease-out; }
 .att-opt { font: inherit; font-size: 1rem; text-align: left; color: var(--cl-ink); background: transparent; border: 0; border-radius: 18px; min-height: 52px; padding: 0 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
