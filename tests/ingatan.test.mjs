@@ -88,3 +88,23 @@ test('slash command lama tidak menyimpan atau membaca tanya-jawab', async () => 
   const src = (await import('node:fs')).readFileSync(new URL('../functions/interactions.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /dea_memory|SUPABASE/);
 });
+
+test('ringkasan: rencana basi tidak ikut, data aslinya utuh', () => {
+  const mem = { rencana: 'besok aku ujian (disebut 2026-10-01); tahun depan aku wisuda (disebut 2026-10-01)' };
+  assert.equal(pickMemory(mem, 'rencana aku apa', D).rencana, 'tahun depan aku wisuda (disebut 2026-10-01)');
+  assert.match(mem.rencana, /ujian/);
+  assert.equal(pickMemory({ rencana: 'besok aku ujian (disebut 2026-10-01)' }, 'rencana aku apa', D).rencana, undefined);
+});
+test('ringkasan: gaya ngobrol berubah pelan, bukan tiap pesan', async () => {
+  const real = globalThis.fetch;
+  const run8 = async (n) => {
+    const bodies = [], waits = [];
+    globalThis.fetch = async (u, o = {}) => { bodies.push(String(o.body || '')); return new Response('[]'); };
+    await memoryLayer({ env: {}, request: new Request('https://x', { headers: { Authorization: 'Bearer ' + 'a'.repeat(30) } }), ident: { kind: 'user', id: 'u:abc' }, history: Array.from({ length: n }, () => ({ role: 'user', content: 'ok sip' })), memP: Promise.resolve({ gaya_ngobrol: 'santai', terakhir_chat: D }), ctx: { waitUntil: (p) => waits.push(p) }, today: D });
+    await Promise.all(waits);
+    return bodies.join('');
+  };
+  assert.doesNotMatch(await run8(9), /gaya_ngobrol/);
+  assert.match(await run8(8), /to_the_point/);
+  globalThis.fetch = real;
+});

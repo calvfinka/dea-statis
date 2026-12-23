@@ -119,7 +119,21 @@ const REL = {
   kampus: /kampus|kuliah|dosen|tugas/i, jurusan: /jurusan|kuliah|tugas|karier/i, semester: /semester|kuliah|ujian|uas|uts/i,
 };
 const RE_ASK = /(?:inget|ingat|tau|tahu).{0,30}(?:aku|gue|gw|saya)|tentang (?:aku|gue|gw|saya)/i;
-export function pickMemory(mem, text) {
+/* Rencana basi tidak ikut ringkasan. Hanya disaring saat dibaca: data di database tidak dihapus. */
+function freshPlans(value, today) {
+  const now = Date.parse(today || '');
+  return items(value).filter((v) => {
+    const at = Date.parse((/\(disebut (\d{4}-\d{2}-\d{2})\)/.exec(v) || [])[1] || '');
+    const max = /tahun depan/i.test(v) ? 400 : /bulan depan/i.test(v) ? 60 : 30;
+    return !now || !at || (now - at) / 864e5 <= max;
+  }).join('; ');
+}
+
+export function pickMemory(mem, text, today) {
+  if (mem && mem.rencana) {
+    mem = Object.assign({}, mem, { rencana: freshPlans(mem.rencana, today) });
+    if (!mem.rencana) delete mem.rencana;
+  }
   const all = RE_ASK.test(text), out = {};
   let n = 0;
   for (const k of Object.keys(mem || {})) {
@@ -306,7 +320,7 @@ export async function memoryLayer(o) {
       if (canWrite && fp.keys.length) wait(fp.all ? deleteMemory(env, token, uid, null) : deleteMemory(env, token, uid, fp.keys));
       const rest = Object.assign({}, have);
       for (const k of fp.keys) delete rest[k];
-      return memoryBlock(pickMemory(rest, last)) + SAFE + '\n[PERMINTAAN LUPA: pengguna minta sesuatu dilupakan. ' +
+      return memoryBlock(pickMemory(rest, last, today)) + SAFE + '\n[PERMINTAAN LUPA: pengguna minta sesuatu dilupakan. ' +
         (fp.keys.length ? 'Yang dilupakan sekarang: ' + fp.keys.map((k) => LABEL[k].toLowerCase()).join(', ') + '. ' : 'Tidak ada yang tersimpan dengan itu. ') +
         'Konfirmasi singkat dan hangat, tanpa mengulang isinya.]';
     }
@@ -323,7 +337,8 @@ export async function memoryLayer(o) {
         const list = String(have.topik_sering || '').split(',').map((x) => x.trim()).filter(Boolean);
         if (!list.includes(topic)) next.topik_sering = list.concat(topic).slice(-5).join(',');
       }
-      const style = guessStyle(users);
+      // Gaya ngobrol dinilai tiap 8 pesan, bukan tiap pesan, supaya tidak bolak-balik.
+      const style = users.length % 8 === 0 ? guessStyle(users) : null;
       if (style && GAYA.has(style) && have.gaya_ngobrol !== style) next.gaya_ngobrol = style;
     }
     if (have.terakhir_chat !== today) next.terakhir_chat = today;
@@ -332,7 +347,7 @@ export async function memoryLayer(o) {
     if (canWrite && drop.length) wait(deleteMemory(env, token, uid, drop));
     if (canWrite && Object.keys(next).length) wait(saveMemory(env, token, uid, next));
     if (have.terakhir_chat) merged.terakhir_chat = have.terakhir_chat; else delete merged.terakhir_chat; // tampilkan chat SEBELUMNYA, bukan hari ini
-    return memoryBlock(pickMemory(merged, last)) + SAFE;
+    return memoryBlock(pickMemory(merged, last, today)) + SAFE;
   } catch (e) {
     console.error('MEM_ERR', e && e.message);
     return '';
