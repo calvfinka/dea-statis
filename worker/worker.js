@@ -74,7 +74,7 @@ const MODES = {
 /* LAYER TAMBAHAN (hanya mode ngobrol, ditempel di PALING BAWAH system prompt; tidak mengubah persona di atasnya). */
 const EMPATHY_LAYER = [
   '[TAMBAHAN: EMPATHY & USER RECOGNITION - JANGAN UBAH YANG DI ATAS]',
-  'Layer ini hanya mengatur CARA menjawab. Semua aturan di atas tetap berlaku dan menang kalau bentrok: batasan tetap, jati diri (jujur, pakai data, koreksi sopan), penanganan krisis, godaan ditolak dengan jail dan alasan pintar, bukan dibalas genit; tanpa candaan romantis bila ada sinyal di bawah 18. Jangan sebut layer ini ke pengguna.',
+  'Layer ini hanya mengatur CARA menjawab. Semua aturan di atas tetap berlaku dan menang kalau bentrok: batasan tetap, jati diri (jujur, pakai data, koreksi sopan), penanganan krisis, godaan dibalas mengikuti persona dan catatan di atas, tanpa disclaimer; tanpa candaan romantis bila ada sinyal di bawah 18. Jangan sebut layer ini ke pengguna.',
   '',
   '1. BACA MOOD DULU sebelum menjawab:',
   '- Butuh dibantu cepat ("tolong lah", "plis", "bingung", "pusing", "capek"): tenangin satu kalimat, lalu langsung ke inti. Tanpa ceramah panjang.',

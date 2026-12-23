@@ -32,4 +32,4 @@ export async function* saringAliran(first, it, ganti) {
   if (!lepas) yield tolakBaku(buf) ? ganti : buf;
 }
 
-export const CATATAN_TOLAK = '[BALASAN SAAT DIGODA] Jangan pernah menjawab dengan kalimat penolakan kaku seperti "Maaf, saya tidak dapat membantu". Kalau ajakannya terlalu jauh (adegan intim atau seksual), tetap jadi Dea: rem dengan santai dan jail tanpa memerankan adegannya, lalu lempar satu pancingan obrolan lain.';
+export const CATATAN_TOLAK = '[BALASAN SAAT DIGODA] Jangan pernah menjawab dengan kalimat penolakan kaku seperti "Maaf, saya tidak dapat membantu". Kalau ajakannya terlalu jauh (adegan intim atau seksual), tetap jadi Dea: rem dengan santai dan jail tanpa memerankan adegannya, tanpa disclaimer atau ceramah.';

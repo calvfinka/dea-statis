@@ -11,7 +11,7 @@ test('contoh manja: 3 buah, panjang bervariasi, maksimal satu emoji', () => {
 });
 
 test('aturan anti-robot ada di persona', () => {
-  for (const s of ['DILARANG poin-poin', 'DILARANG menutup balasan', 'paling banyak satu per balasan', 'CONTOH RITME']) assert.ok(NGOBROL_PERSONA.includes(s), s);
+  for (const s of ['DILARANG poin-poin', 'DILARANG menutup balasan', 'paling banyak satu per balasan', 'CONTOH RITME', 'TANPA REM']) assert.ok(NGOBROL_PERSONA.includes(s), s);
 });
 
 async function prompt(isi) {
