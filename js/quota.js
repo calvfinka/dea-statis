@@ -1,9 +1,10 @@
-/* Sisa jatah chat: membaca header X-Quota-Limit / X-Quota-Remaining dari Worker dan menampilkannya di bawah kotak chat.
+/* Sisa jatah chat: membaca header X-Quota-Limit / X-Quota-Remaining dari Worker dan menampilkannya di bawah kotak chat HANYA bila sisanya tinggal sedikit.
    Hanya menampilkan angka dari Worker (tidak menghitung sendiri). Hanya teks biasa, tanpa innerHTML.
    Tidak disimpan di perangkat: angka hanya tampil setelah balasan pertama pada sesi itu, dan disembunyikan bila status login berubah
    (jatah tamu dan user berbeda, jadi angka lama tidak boleh terlihat oleh identitas lain). */
 (function () {
-  var node = null, btn = null;
+  var node = null, btn = null, baris = null;
+  var SEDIKIT = 5; /* di atas angka ini tidak ada tulisan kuota sama sekali */
   var T = function (s) { return window.DeaI18n ? window.DeaI18n.t(s) : s; };
 
   function loggedIn() {
@@ -26,19 +27,23 @@
       var b = document.querySelector("[data-auth]");
       if (b) b.click();
     });
-    fine.appendChild(document.createElement("br"));
+    baris = document.createElement("br");
+    baris.hidden = true;
+    fine.appendChild(baris);
     fine.appendChild(node);
     fine.appendChild(btn);
     return true;
   }
   function paint(limit, left) {
     if (!ensure() || !(limit > 0) || !(left >= 0)) return;
-    node.textContent = window.DeaI18n && window.DeaI18n.lang === "en"
-      ? "Left today: " + left + " of " + limit + ". "
-      : "Sisa jatah hari ini: " + left + " dari " + limit + ". ";
-    node.className = "q-left" + (left <= 5 ? " warn" : "");
-    node.hidden = false;
-    btn.hidden = !(left <= 10 && !loggedIn());
+    var en = !!(window.DeaI18n && window.DeaI18n.lang === "en");
+    var sedikit = left <= SEDIKIT;
+    node.textContent = left === 0
+      ? (en ? "Let's pick this up again tomorrow. " : "Lanjut ngobrol lagi besok ya. ")
+      : (en ? left + " more for today. " : "Masih bisa " + left + " pesan lagi hari ini. ");
+    node.hidden = !sedikit;
+    btn.hidden = !(sedikit && !loggedIn());
+    baris.hidden = !sedikit;
   }
   function read(res) {
     try {
@@ -59,6 +64,7 @@
       last = now;
       if (node) node.hidden = true;
       if (btn) btn.hidden = true;
+      if (baris) baris.hidden = true;
     }).observe(b, { childList: true, characterData: true, subtree: true });
   }
 
