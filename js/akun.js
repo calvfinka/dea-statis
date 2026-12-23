@@ -24,7 +24,14 @@
   var set = document.getElementById("chatlog-set");
   if (set) {
     set.querySelector("b").textContent = L("Catat obrolan saya", "Log my chats");
-    if (EN) set.querySelector(".fine").textContent = "When on, Dea's owner can read your chats to improve the service. They are kept for 90 days with a rough city (not GPS, not IP). Ask for deletion any time at personal@gowithdme.com.";
+    var fine = set.querySelector(".fine");
+    fine.textContent = L("Pemilik Dea bisa membaca obrolan yang dicatat. Disimpan 90 hari.", "Dea's owner can read logged chats. Kept for 90 days.");
+    var more = document.createElement("details"); more.className = "akun-more";
+    var sum = document.createElement("summary"); sum.textContent = L("Selengkapnya", "Learn more");
+    var p = document.createElement("p");
+    p.textContent = L("Dipakai untuk memperbaiki layanan. Disimpan bersama kota kasar (bukan GPS, bukan IP). Hapus kapan saja lewat personal@gowithdme.com.",
+      "Used to improve the service. Stored with a rough city (not GPS, not IP). Ask for deletion any time at personal@gowithdme.com.");
+    more.appendChild(sum); more.appendChild(p); set.appendChild(more);
   }
 
   function paint() {

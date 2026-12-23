@@ -253,3 +253,6 @@ button, a, .hist { touch-action: manipulation; }
 .akun-row span { flex: 1; }
 .akun-row small { color: var(--cl-mute); font-size: 13px; }
 #login-akun #ingat-open { justify-content: flex-start; text-align: left; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--cl-line); background: var(--cl-card); font: 500 14.5px var(--sans); }
+.akun-more { color: var(--cl-mute); font-size: 12.5px; line-height: 1.55; }
+.akun-more summary { display: inline-block; padding: 8px 0 2px; color: var(--cl-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.akun-more p { margin: 6px 0 0; }
