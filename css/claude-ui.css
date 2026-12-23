@@ -266,3 +266,9 @@ button, a, .hist { touch-action: manipulation; }
 .akun-aksi .akun-ya { border-color: #dc2626; background: #dc2626; color: #fff; }
 .akun-status { margin: 0; padding: 0 14px 12px; color: var(--cl-mute); font-size: 12.5px; }
 .akun-status:empty { display: none; }
+.akun-pilihan { border-top: 1px solid var(--cl-line); }
+.akun-pilihan[hidden] { display: none; }
+.akun-menu .akun-pilihan + .akun-row { border-top: 1px solid var(--cl-line); }
+.akun-row.akun-opsi { justify-content: space-between; padding-left: 44px; }
+.akun-row.akun-opsi[aria-pressed="true"] { font-weight: 700; }
+.akun-row.akun-opsi[aria-pressed="true"]::after { content: "✓"; color: var(--pink-ink); }

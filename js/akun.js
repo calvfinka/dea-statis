@@ -16,7 +16,22 @@
     return b;
   }
   var menu = document.createElement("div"); menu.className = "akun-menu";
-  menu.appendChild(row("globe", L("Bahasa", "Language"), L("Indonesia", "English"), "lang-home"));
+  /* Bahasa: ketuk baris untuk melihat pilihan; baru berganti setelah salah satu bahasa dipilih. */
+  var bahasa = row("globe", L("Bahasa", "Language"), L("Indonesia", "English"), "");
+  var pilihan = document.createElement("div"); pilihan.className = "akun-pilihan"; pilihan.hidden = true;
+  bahasa.setAttribute("aria-expanded", "false");
+  function lipat(tutupSaja) { pilihan.hidden = tutupSaja; bahasa.setAttribute("aria-expanded", String(!tutupSaja)); }
+  bahasa.addEventListener("click", function () { lipat(!pilihan.hidden); });
+  [["id", "Indonesia"], ["en", "English"]].forEach(function (x) {
+    var o = document.createElement("button"); o.type = "button"; o.className = "akun-row akun-opsi"; o.textContent = x[1];
+    o.setAttribute("aria-pressed", String((x[0] === "en") === EN));
+    o.addEventListener("click", function () {
+      if ((x[0] === "en") === EN) { lipat(true); return; }
+      if (window.DeaI18n) window.DeaI18n.set(x[0]);
+    });
+    pilihan.appendChild(o);
+  });
+  menu.appendChild(bahasa); menu.appendChild(pilihan);
   var tema = row("moon", L("Mode gelap", "Dark mode"), "", "theme-home");
   menu.appendChild(tema); panel.appendChild(menu);
 
@@ -62,7 +77,7 @@
       status.textContent = L("Riwayat sudah dihapus.", "History deleted.");
     });
   });
-  box.addEventListener("click", function (e) { if (e.target.closest("#login-x")) { tutup(); status.textContent = ""; } });
+  box.addEventListener("click", function (e) { if (e.target.closest("#login-x")) { lipat(true); tutup(); status.textContent = ""; } });
 
   function paint() {
     var A = window.DeaAuth, on = !box.hidden && !panel.hidden && A && A.user;
