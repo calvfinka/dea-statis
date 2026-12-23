@@ -206,12 +206,12 @@
     var cd = e.clipboardData, fs = cd && cd.files; if (!fs || !fs.length || !boxes.length) return;
     e.preventDefault(); addFiles(fs);
   });
-  /* Lembar pilihan: tiap tombol punya input sendiri, supaya Android langsung membuka kamera / galeri / berkas. */
+  /* Kartu pilihan di atas tombol +: tiap tombol punya input sendiri, supaya Android langsung membuka kamera / galeri / berkas. */
   var PILIHAN = [
-    ["Kamera", "att-kamera", "image/*", "📷"],
-    ["Foto", "att-foto", "image/*", "🖼️"],
-    ["File", "att-input", "application/pdf,text/plain,text/csv,text/markdown,application/json,.docx,.xlsx,.pptx,.md", "📄"],
-    ["Audio", "att-audio", "audio/*", "🎵"]
+    ["Kamera", "att-kamera", "image/*", '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'],
+    ["Foto", "att-foto", "image/*", '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>'],
+    ["File", "att-input", "application/pdf,text/plain,text/csv,text/markdown,application/json,.docx,.xlsx,.pptx,.md", '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M9 15l3-3 3 3M12 12v6"/>'],
+    ["Audio", "att-audio", "audio/*", '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>']
   ];
   var T = function (s) { return window.DeaI18n ? window.DeaI18n.t(s) : s; };
   var sheet = document.createElement("div"), panel = document.createElement("div"), opener = null;
@@ -227,7 +227,8 @@
       addFiles(files);
     });
     var b = document.createElement("button"); b.type = "button"; b.className = "att-opt";
-    var ico = document.createElement("span"); ico.textContent = p[3]; ico.setAttribute("aria-hidden", "true");
+    var ico = document.createElement("span"); ico.innerHTML = '<svg viewBox="0 0 24 24">' + p[3] + "</svg>"; // isi tetap dari PILIHAN, bukan data pengguna
+    ico.setAttribute("aria-hidden", "true");
     var nama = document.createElement("span"); nama.textContent = p[0];
     b.appendChild(ico); b.appendChild(nama);
     b.addEventListener("click", function () { sheet.hidden = true; input.click(); });
@@ -237,12 +238,18 @@
   sheet.addEventListener("click", function (e) { if (e.target === sheet) tutup(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) tutup(); });
 
+  if (window.addEventListener) window.addEventListener("resize", function () { if (!sheet.hidden) sheet.hidden = true; });
+
   [["demo-form", "h-plus"], ["chat-form", "c-plus"]].forEach(function (p) {
     var form = $(p[0]), btn = $(p[1]); if (!form || !btn) return;
     var box = document.createElement("div"); box.className = "att-list"; box.hidden = true;
     form.parentNode.insertBefore(box, form); boxes.push(box);
     btn.addEventListener("click", function () {
       opener = btn; sheet.hidden = false;
+      var r = btn.getBoundingClientRect(); // kartu muncul tepat di atas tombol; bila ruang atas sempit, di bawahnya
+      panel.style.left = Math.max(12, Math.min(r.left, window.innerWidth - panel.offsetWidth - 12)) + "px";
+      var atas = r.top - panel.offsetHeight - 8;
+      panel.style.top = (atas >= 8 ? atas : Math.min(r.bottom + 8, window.innerHeight - panel.offsetHeight - 8)) + "px";
       Array.prototype.forEach.call(panel.querySelectorAll(".att-opt span:last-child"), function (n, i) { n.textContent = T(PILIHAN[i][0]); });
       panel.firstChild.focus();
     });

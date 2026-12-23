@@ -175,12 +175,17 @@ button, a, .hist { touch-action: manipulation; }
 .d-img.rusak .d-img-retry { display: inline-block; }
 .t-actions [data-rate][hidden] { display: none !important; }
 
-/* Lembar pilihan lampiran (js/attach.js) */
-.att-sheet { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; }
+/* Kartu pilihan lampiran (js/attach.js): melayang di atas tombol + */
+.att-sheet { position: fixed; inset: 0; z-index: 200; }
 .att-sheet[hidden] { display: none; }
-.att-panel { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--card); border-radius: 22px 22px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
-.att-opt { font: inherit; font-size: .85rem; color: var(--ink); background: var(--paper-2); border: 1px solid var(--line); border-radius: 16px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
-.att-opt span:first-child { font-size: 1.6rem; }
+.att-panel { position: fixed; width: min(232px, calc(100vw - 24px)); display: flex; flex-direction: column; padding: 8px; background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 26px; box-shadow: 0 12px 36px rgba(40,16,48,.2); transform-origin: bottom left; animation: att-buka .14s ease-out; }
+.att-opt { font: inherit; font-size: 1rem; text-align: left; color: var(--cl-ink); background: transparent; border: 0; border-radius: 18px; min-height: 52px; padding: 0 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.att-opt:hover, .att-opt:active { background: var(--cl-soft); }
+.att-opt:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
+.att-opt span:first-child { display: flex; color: var(--pink-ink); }
+.att-opt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes att-buka { from { opacity: 0; transform: scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .att-panel { animation: none; } }
 /* Pemutar suara Dea (js/suara.js) */
 .msg .d-suara { display: flex; align-items: center; gap: 6px; align-self: flex-start; width: fit-content; max-width: 100%; margin-top: 8px; }
 .msg .d-suara:not([data-status="diam"]) { padding: 4px 6px; background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: 999px; box-shadow: var(--cl-shadow); }
