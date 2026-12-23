@@ -583,6 +583,15 @@
     render();
   }
 
+  // riwayat akun sudah dihapus dari panel akun (js/akun.js): kosongkan juga salinan di perangkat ini
+  document.addEventListener("dea:riwayat-terhapus", () => {
+    state.chats = [];
+    state.activeId = null;
+    save();
+    render();
+    show("home");
+  });
+
   function show(view) {
     $("home").hidden = view === "chat";
     $("studio").hidden = view !== "chat";

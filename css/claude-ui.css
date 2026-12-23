@@ -256,3 +256,13 @@ button, a, .hist { touch-action: manipulation; }
 .akun-more { color: var(--cl-mute); font-size: 12.5px; line-height: 1.55; }
 .akun-more summary { display: inline-block; padding: 8px 0 2px; color: var(--cl-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .akun-more p { margin: 6px 0 0; }
+.akun-hapus { order: 1; border: 1px solid var(--cl-line); border-radius: 16px; background: var(--cl-card); overflow: hidden; flex: none; }
+.akun-hapus .akun-row { color: var(--pink-ink); }
+.akun-hapus .akun-row[hidden], .akun-tanya[hidden] { display: none; }
+.akun-tanya { padding: 14px; font-size: 13px; line-height: 1.55; }
+.akun-tanya p { margin: 0 0 12px; }
+.akun-aksi { display: flex; justify-content: flex-end; gap: 8px; }
+.akun-aksi button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--cl-line); background: transparent; color: var(--cl-ink); font: 600 14px var(--sans); cursor: pointer; }
+.akun-aksi .akun-ya { border-color: #dc2626; background: #dc2626; color: #fff; }
+.akun-status { margin: 0; padding: 0 14px 12px; color: var(--cl-mute); font-size: 12.5px; }
+.akun-status:empty { display: none; }

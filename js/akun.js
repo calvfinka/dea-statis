@@ -34,6 +34,36 @@
     more.appendChild(sum); more.appendChild(p); set.appendChild(more);
   }
 
+  /* ---- hapus riwayat obrolan: selalu lewat konfirmasi ---- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  var hapus = el("div", "akun-hapus");
+  var buka = el("button", "akun-row", L("Hapus riwayat obrolan", "Delete chat history")); buka.type = "button";
+  var tanya = el("div", "akun-tanya"); tanya.hidden = true;
+  var ya = el("button", "akun-ya", L("Hapus semua", "Delete all")); ya.type = "button";
+  var batal = el("button", "akun-batal", L("Batal", "Cancel")); batal.type = "button";
+  var status = el("p", "akun-status"); status.setAttribute("role", "status");
+  tanya.appendChild(el("p", "", L(
+    "Semua riwayat di akun dan perangkat ini dihapus dan tidak bisa dikembalikan. Catatan obrolan untuk pemilik Dea, jawaban yang kamu nilai, dan ingatan Dea tidak ikut terhapus.",
+    "All history in your account and on this device will be deleted for good. Chat logs kept for Dea's owner, answers you rated, and Dea's memory are not deleted.")));
+  var aksi = el("div", "akun-aksi"); aksi.appendChild(batal); aksi.appendChild(ya); tanya.appendChild(aksi);
+  hapus.appendChild(buka); hapus.appendChild(tanya); hapus.appendChild(status); panel.appendChild(hapus);
+
+  function tutup() { tanya.hidden = true; buka.hidden = false; ya.disabled = batal.disabled = false; }
+  buka.addEventListener("click", function () { status.textContent = ""; buka.hidden = true; tanya.hidden = false; batal.focus(); });
+  batal.addEventListener("click", tutup);
+  ya.addEventListener("click", function () {
+    var A = window.DeaAuth;
+    ya.disabled = batal.disabled = true;
+    status.textContent = L("Lagi dihapus…", "Deleting…");
+    A.cloud.removeAll().then(function (r) {
+      tutup();
+      if (r.error) { status.textContent = L("Belum terhapus. Coba lagi ya.", "Not deleted. Please try again."); return; }
+      document.dispatchEvent(new CustomEvent("dea:riwayat-terhapus"));
+      status.textContent = L("Riwayat sudah dihapus.", "History deleted.");
+    });
+  });
+  box.addEventListener("click", function (e) { if (e.target.closest("#login-x")) { tutup(); status.textContent = ""; } });
+
   function paint() {
     var A = window.DeaAuth, on = !box.hidden && !panel.hidden && A && A.user;
     tema.querySelector("small").textContent = document.documentElement.classList.contains("dark") ? L("Aktif", "On") : L("Mati", "Off");

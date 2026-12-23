@@ -411,6 +411,16 @@
       queue = p.then(function () {}, function () {});
       return p;
     },
+    /* Hapus SEMUA riwayat akun ini. Pesan ikut terhapus lewat ON DELETE CASCADE; RLS membatasi ke milik sendiri.
+       Masuk antrean supaya penyimpanan yang masih berjalan selesai dulu. Hasil: { error: boolean }. */
+    removeAll: function () {
+      var p = queue.then(authed).then(function (sb) {
+        if (!sb || !A.user) return { error: true };
+        return sb.from("ai_chats").delete().eq("user_id", A.user.id).then(function (r) { return { error: !!r.error }; });
+      }).catch(function () { return { error: true }; });
+      queue = p.then(function () {});
+      return p;
+    },
     remove: function (id) {
       enqueue(function () {
         return authed().then(function (sb) { if (sb) return sb.from("ai_chats").delete().eq("id", id); });
