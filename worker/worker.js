@@ -1,3 +1,4 @@
+import { WIFI_ORIGIN, wifiData, wifiSystem } from './wifi.js';
 import { layaniSuara } from './suara.js';
 /* GoWithDME AI (Dea / DME AI) — Cloudflare Worker (proxy aman untuk API key)
    Semua kunci dan nama model dibaca dari env, TIDAK ada kunci di dalam berkas ini:
@@ -1082,7 +1083,8 @@ const deaCore = {
       }
     const allowed = (env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',') : DEFAULT_ORIGINS).map(s => s.trim());
     const origin = request.headers.get('Origin') || '';
-    const okOrigin = allowed.includes(origin);
+    const isWifi = origin === WIFI_ORIGIN;
+    const okOrigin = isWifi || allowed.includes(origin);
 
     if (request.method === 'OPTIONS') {
       return okOrigin ? new Response(null, { status: 204, headers: cors(origin) }) : new Response(null, { status: 403 });
@@ -1108,6 +1110,7 @@ const deaCore = {
       if (raw.length > MAX_BODY) return json({ code: 'big', message: 'Lampiran terlalu besar.' }, 413, origin);
       data = JSON.parse(raw);
     } catch (e) { return json({ code: 'bad', message: 'Permintaan tidak valid.' }, 400, origin); }
+    if (isWifi) data = wifiData(data);
     /* Suara: body { voice:true, text, msgId?, part?, ulang? } — bukan chat (worker/suara.js). */
     if (data && data.voice === true) return layaniSuara(request, env, data, origin, { json, cors });
     /* Tab Image / Video: bukan chat, tidak memanggil model. Memakai 1 jatah pesan. */
@@ -1277,8 +1280,9 @@ const deaCore = {
     if (isNgobrol) { system = tempelPatchWawasan(system); if (!mind.crisis) droppable.splice(Math.max(droppable.indexOf(JAWAB_NOTE) + 1, 0), 0, PATCH_WAWASAN); }
     /* Anggaran prompt: buang lapisan opsional, lalu riwayat paling lama, sampai muat. Pesan terbaru pengguna tidak pernah dipotong. */
     /* Penolakan baku model diganti balasan Dea (worker/tolak.js). Saat krisis tidak disentuh. */
+    if (isWifi) { system = wifiSystem(today); droppable.length = 0; }
     const jagaTolak = isNgobrol && !mind.crisis;
-    const kalem = !!(mind.minor || mind.serious || mind.lonely);
+    const kalem = !!(isWifi || mind.minor || mind.serious || mind.lonely);
     const ganti = gantiTolak(kalem, history.length >> 1);
     if (jagaTolak) { system += '\n\n' + CATATAN_TOLAK; history = bersihkanRiwayat(history, kalem); }
     const jaga = (h, it) => (jagaTolak ? { first: '', it: saringAliran(h.first, it, ganti) } : { first: h.first, it });
