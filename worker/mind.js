@@ -308,7 +308,7 @@ export function plan(opt) {
   }
   if (INTENT_HINT[intent] && !m.crisis && !(ngobrol && emotional)) turn.push(INTENT_HINT[intent]);
   const rl = ngobrol ? romanceLevel(history) : 0;
-  const minor = ngobrol && minorSignal(history);
+  const minor = ngobrol && (!!opt.minor || minorSignal(history)); // o.minor: tanda mode aman dari obrolan sebelumnya
   const lonely = ngobrol && !abstract && lonelySignal(history);
   const serious = ngobrol && seriousTopic(history);
   const safety = [];

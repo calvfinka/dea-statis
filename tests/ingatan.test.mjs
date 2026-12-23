@@ -108,3 +108,32 @@ test('ringkasan: gaya ngobrol berubah pelan, bukan tiap pesan', async () => {
   assert.match(await run8(8), /to_the_point/);
   globalThis.fetch = real;
 });
+
+test('obrolan baru: tidak ada kalimat robot, catatan kosong jujur', async () => {
+  const isi = (await run('cafe dekat sini dong', { kota: 'Bandung' })).out;
+  assert.doesNotMatch((await run('halo', { kota: 'Bandung' })).out, /belum kenal/);
+  assert.match(isi, /Kota: Bandung/);
+  assert.doesNotMatch(isi, /inget terus|sudah login/i);
+  assert.match((await run('kamu kenal aku gak?', {})).out, /belum kenal/);
+  assert.doesNotMatch((await run('kamu kenal aku gak?', { kota: 'Bandung' })).out, /belum kenal/);
+});
+test('database gagal dibaca: tidak mengaku ingat, tidak menulis', async () => {
+  const { out, calls } = await run('kamu inget aku?', null);
+  assert.match(out, /tidak bisa dibuka/); assert.doesNotMatch(out, /belum kenal/); assert.equal(calls.length, 0);
+});
+test('mode aman terbawa: tidak ada petunjuk godaan dewasa', async () => {
+  const { plan } = await import('../worker/mind.js');
+  const o = { mode: 'ngobrol', history: [{ role: 'user', content: 'gombalin aku dong' }], hasAtt: false, hasMedia: false, bigText: false, today: D };
+  assert.match(plan(o).text, /boleh manja kayak pacar/);
+  const aman = plan({ ...o, minor: true });
+  assert.equal(aman.minor, true); assert.doesNotMatch(aman.text, /boleh manja kayak pacar/); assert.match(aman.text, /SINYAL USIA/);
+});
+test('tiap akun hanya membaca barisnya sendiri', async () => {
+  const { loadMemory } = await import('../worker/memory.js');
+  const real = globalThis.fetch, seen = [];
+  globalThis.fetch = async (u, o) => { seen.push([String(u), o.headers.Authorization]); return new Response(JSON.stringify([{ memory_key: 'kota', memory_value: /user_id=eq\.aaa/.test(u) ? 'Bandung' : 'Medan' }])); };
+  const [a, b] = await Promise.all([loadMemory({}, 'token-a', 'aaa'), loadMemory({}, 'token-b', 'bbb')]);
+  globalThis.fetch = real;
+  assert.deepEqual([a.kota, b.kota], ['Bandung', 'Medan']);
+  assert.ok(seen.every(([u, h]) => u.includes('user_id=eq.' + h.slice(-1).repeat(3))));
+});

@@ -1214,13 +1214,14 @@ const deaCore = {
 
     /* Otak DME (mind.js): pemahaman maksud, logika perasaan, kedalaman berpikir. Persona dan data resmi tetap di depan. */
     const bigText = items.some((a) => a.type === 'text' && a.text.length > 6000);
-    const mind = plan({ mode, history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio, bigText, today });
+    const tersimpan = memP ? await memP : null; // mode aman harus diketahui sebelum petunjuk godaan disusun
+    const mind = plan({ minor: !!(tersimpan && tersimpan.mode_aman), mode, history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio, bigText, today });
     const attText = items.filter((a) => a.type === 'text').map((a) => a.text).join('\n');
     const cl = claudeLogic({ mode, history, mind, hasAtt: items.length > 0, attText, hasData: !!(placeBlock || siteBlock) });
     /* Chat biasa: jangan tempel mind/komunikasi/claude (prefill besar = token pertama lambat). Tetap tempel bila krisis, serius, atau kompleks. */
     const heavy = !isNgobrol || !!(mind.crisis || mind.serious || mind.lonely || mind.complex || mind.minor);
     if (isNgobrol && shots && !mind.crisis) { system += '\n\n' + shots; droppable.push(shots); } // contoh 👍 mirip pertanyaan; dibuang dulu bila prompt kepanjangan
-    if (!isSearch && heavy) { system += '\n\n' + mind.text; if (isNgobrol && !mind.crisis) droppable.push(mind.text); }
+    if (!isSearch && heavy) { system += '\n\n' + mind.text; if (isNgobrol && !mind.crisis && !mind.minor) droppable.push(mind.text); }
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) { system += '\n\n' + kom; if (!mind.crisis) droppable.push(kom); } }
     if (heavy && cl.text) { system += '\n\n' + cl.text; if (isNgobrol && !mind.crisis) droppable.push(cl.text); }
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
