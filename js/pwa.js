@@ -37,5 +37,6 @@
   }
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); tawarkan("Pasang Dea sebagai aplikasi", function () { e.prompt(); }); });
   addEventListener("appinstalled", tutup);
+  if (/android/i.test(navigator.userAgent) && !/DeaApp/.test(navigator.userAgent)) tawarkan("Aplikasi Android Dea tersedia", function () { location.href = "/unduh/"; });
   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) tawarkan("Pasang Dea: tekan Bagikan, lalu Tambah ke Layar Utama");
 })();

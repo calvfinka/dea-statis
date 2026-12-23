@@ -9,6 +9,7 @@ cp index.html 404.html robots.txt sitemap.xml _headers manifest.webmanifest sw.j
 cp css/*.css dist/css/
 cp js/*.js dist/js/
 cp -r assets dist/
+cp -r unduh dist/
 if [ -d .well-known ]; then cp -r .well-known dist/; fi
 cp fitur/index.html dist/fitur/
 cp tanya-jawab/index.html dist/tanya-jawab/

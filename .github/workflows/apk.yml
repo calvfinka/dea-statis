@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ["android/**", ".github/workflows/apk.yml"]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -12,6 +14,16 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
+      - name: Pasang kunci tanda tangan
+        env: { KUNCI: "${{ secrets.KUNCI_APK }}" }
+        run: |
+          test -n "$KUNCI" || { echo "Secret KUNCI_APK belum diisi"; exit 1; }
+          mkdir -p ~/.android && echo "$KUNCI" | base64 -d > ~/.android/debug.keystore
       - run: gradle -p android assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: dea-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Terbitkan rilis
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk dea.apk
+          gh release create "apk-$GITHUB_RUN_NUMBER" dea.apk --title "Dea Android $GITHUB_RUN_NUMBER" --notes "APK Dea" --latest
