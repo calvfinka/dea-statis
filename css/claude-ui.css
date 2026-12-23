@@ -272,3 +272,33 @@ button, a, .hist { touch-action: manipulation; }
 .akun-row.akun-opsi { justify-content: space-between; padding-left: 44px; }
 .akun-row.akun-opsi[aria-pressed="true"] { font-weight: 700; }
 .akun-row.akun-opsi[aria-pressed="true"]::after { content: "✓"; color: var(--pink-ink); }
+
+/* panel riwayat ala Claude */
+.rw .history::before { content: attr(data-label); display: block; margin: 4px 12px 8px; color: var(--cl-mute); font: 500 13px var(--hf); }
+.rw .history:not(:has(.hist))::before { display: none; }
+.rw .history .hist .m, .rw .history .hist .icon-btn { display: none; }
+.rw .history .hist { flex: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rw .history .hist button.open { flex: 1; min-width: 0; min-height: 48px; padding: 12px; text-align: left; }
+.rw-memilih .history .hist button.open { display: flex; align-items: center; gap: 14px; }
+.rw-memilih .history .hist button.open::before { content: ""; display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 2px solid var(--cl-mute); border-radius: 6px; font: 700 13px/1 var(--hf); color: #fff; }
+.rw-memilih .history .hist.rw-on button.open::before { content: "✓"; border-color: #db2777; background: #db2777; }
+.rw-memilih .history .hist button.open .t { flex: 1; min-width: 0; }
+.rw-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.rw-bar button, .rw-aksi button, .rw-bawah button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--cl-line); border-radius: 99px; background: var(--cl-card); color: var(--cl-ink); font: 600 13.5px var(--hf); cursor: pointer; }
+.rw-bar [hidden], .rw-tanya[hidden] { display: none; }
+.rw-bar .rw-ico, .rw-bawah .rw-ico { width: 44px; height: 44px; padding: 0; }
+.rw-bar .lu, .rw-bawah .lu { width: 18px; height: 18px; }
+.rw-jumlah { flex: 1; font: 700 15px var(--hf); color: var(--cl-ink); }
+.rw-bar .rw-buang { color: #dc2626; }
+.rw-bar .rw-buang:disabled { opacity: .4; }
+.rw-tanya { padding: 12px; border: 1px solid var(--cl-line); border-radius: 16px; background: var(--cl-card); color: var(--cl-ink); font-size: 13px; }
+.rw-tanya p { margin: 0 0 10px; }
+.rw-aksi { display: flex; justify-content: flex-end; gap: 8px; }
+.rw-aksi .rw-ya { border-color: #dc2626; background: #dc2626; color: #fff; }
+.rw-bawah { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
+.rw-bawah .rw-baru { min-height: 48px; padding: 0 20px; border: 0; background: var(--cl-send); color: var(--cl-send-ink); }
+.rw-memilih .rw-bawah { display: none; }
+#studio .rail .r-label { display: none; }
+#studio .rail .r-new { display: none; }
+#studio .rail.rw .r-new { display: none !important; }
+.rw.rw-memilih .hd-top { display: none; }
