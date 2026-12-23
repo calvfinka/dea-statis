@@ -17,6 +17,7 @@ import { claudeLogic } from './claude.js';
 import { compactHistory, ringkasNote } from './ringkas.js';
 import { pahamLayer } from './paham.js';
 import { hitungNote } from './hitung.js';
+import { waktuNote } from './waktu.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
@@ -101,7 +102,7 @@ const EMPATHY_LAYER = [
 const CUT_MARK = '\n\n<!--cut-->'; // penanda untuk layar: jawaban terputus di tengah dan tidak bisa dilanjutkan server (dibuang klien, diganti catatan)
 const CONTINUE_NOTE = '(Sistem: jawabanmu barusan terputus di tengah kalimat. Lanjutkan LANGSUNG dari kata terakhir, jangan mengulang, jangan membuka dengan sapaan atau permintaan maaf, dan jangan menyebut bahwa kamu terputus.)';
 const THINK_LINE = '_Dea lagi mikir..._\n\n';
-const BUILD = 'dea-2026-12-09-fit';
+const BUILD = 'dea-2026-12-23-waktu';
 const NETFAIL_MARK = '<!--netfail-->'; // penanda untuk layar: pencarian internet GAGAL (dibuang klien)
 const NET_DOWN_TEXT = 'Pencarian internet lagi nggak bisa dijalankan dari server aku, jadi aku belum bisa cek info live (kurs, harga, berita) sekarang. Bukan karena infonya nggak ada ya. Coba lagi sebentar lagi, atau cek langsung di Google / situs resmi.';
 const NET_MARK = '<!--net-->\n'; // penanda untuk layar: pencarian internet BENAR-BENAR sedang berjalan (dibuang klien, tidak tampil)
@@ -1226,6 +1227,7 @@ const deaCore = {
     if (isNgobrol && heavy) { const kom = komunikasi({ history, mind }); if (kom) { system += '\n\n' + kom; if (!mind.crisis) droppable.push(kom); } }
     if (heavy && cl.text) { system += '\n\n' + cl.text; if (isNgobrol && !mind.crisis) droppable.push(cl.text); }
     if (!isSearch) system += '\n\n' + DATE_NOTE.replace('{TODAY}', today) + (isNgobrol ? '' : '\n\n' + UMUM_NOTE);
+    if (!isSearch && !mind.crisis) system += '\n\n' + waktuNote(Date.now(), history); // jam WIB (waktu.js); prompt mode krisis tidak diubah
     if (isNgobrol && !mind.crisis) { const hn = hitungNote(history[history.length - 1].content); if (hn) system += '\n\n' + hn; } // hitungan dikerjakan mesin (hitung.js)
     if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
     let pz = { text: '', deep: false };

@@ -158,3 +158,7 @@ Constraint `user_memory` sudah diperlebar di Supabase (16 jenis, termasuk `kota`
 
 ## Ingatan nomor 6 (tes), 23 Des 2026
 Tes ujung ke ujung `tests/ingatan-e2e.test.mjs` (Worker asli, Supabase dan model tiruan). Diperbaiki di `worker/memory.js`: saringan sensitif diperluas (juga dipakai saat membaca baris lama), "hapus semua ingatan"/"hapus ingatanku", "lupain kotaku", curhat "lupain ... semuanya" tidak lagi menghapus semua, hapus gagal dilaporkan jujur, hapus tetap jalan saat ingatan mati. Tanpa perubahan database. Batasan: saringan berbasis daftar kata, jadi tidak mungkin lengkap untuk `suka`/`kebiasaan`/`rencana`. "Catat obrolan saya" (chatlog) terpisah dan memang menyimpan transkrip bila disetujui.
+
+## Cerdas harian nomor 1: ngerti waktu (23 Des 2026)
+`worker/waktu.js` (baru): hari, tanggal, jam WIB, bagian hari, hari kerja/akhir pekan, besok/lusa; ditempel di `worker.js` setelah DATE_NOTE (tidak saat krisis, mode search, atau wifi). Pertanyaan sholat/imsak: dilarang mengarang jam. Libur nasional tidak ada datanya. Memori dan mode aman tidak diubah. `BUILD` = `dea-2026-12-23-waktu`. 378 tes lulus; BELUM di-deploy. Berikutnya: 2 (situasi), 3 (nyambung), 4 (nada/emosi).
+Pasang: `git pull ; unzip -o dea-waktu.zip ; git add worker/waktu.js worker/worker.js tests/waktu.test.mjs HANDOFF.md ; git commit -m "ngerti waktu" ; git pull --rebase ; git push`.
