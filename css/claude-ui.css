@@ -242,3 +242,14 @@ button, a, .hist { touch-action: manipulation; }
 .d-src-t { font: 500 13.5px/1.4 var(--hf); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .d-src-list small { color: var(--cl-mute); font-size: 11.5px; }
 .d-src-note { margin: 6px 2px 0; color: var(--cl-mute); font-size: 11.5px; }
+
+/* panel akun: inisial nama dan baris menu */
+.login-card:has(#login-akun:not([hidden])) .voice-top[data-initial]::before { content: attr(data-initial); display: grid; place-items: center; background: linear-gradient(135deg, var(--pink), var(--pink-ink)); color: #fff; font: 600 20px var(--sans); }
+.akun-menu { border: 1px solid var(--cl-line); border-radius: 16px; background: var(--cl-card); overflow: hidden; }
+.akun-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px; border: 0; background: transparent; color: var(--cl-ink); font: 500 14.5px var(--sans); text-align: left; cursor: pointer; }
+.akun-row + .akun-row { border-top: 1px solid var(--cl-line); }
+.akun-row:active { background: var(--cl-soft); }
+.akun-row .lu { width: 18px; height: 18px; flex: none; }
+.akun-row span { flex: 1; }
+.akun-row small { color: var(--cl-mute); font-size: 13px; }
+#login-akun #ingat-open { justify-content: flex-start; text-align: left; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--cl-line); background: var(--cl-card); font: 500 14.5px var(--sans); }
