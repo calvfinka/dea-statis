@@ -1385,3 +1385,14 @@ html.dark .h-min .h-box { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 48px -26p
 #studio .msg:not(.user) .dea-name .logo { width: 34px; height: 34px; background-image: url("../assets/maskot/dea-ramah.svg"); }
 #studio .thread-inner > .typing { position: relative; }
 #studio .thread-inner > .typing::before { content: ""; position: absolute; left: -40px; top: 0; width: 34px; height: 34px; background: url("../assets/maskot/dea-mikir.svg") center / cover; }
+
+/* PWA */
+html.is-app, html.is-app body { overscroll-behavior: none; }
+html.is-app button, html.is-app a { -webkit-tap-highlight-color: transparent; }
+.pwa-off, .pwa-pasang { position: fixed; left: 12px; right: 12px; margin: 0 auto; max-width: 460px; z-index: 70; border-radius: 14px; font-size: 14px; background: #2a1040; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+.pwa-off { top: calc(8px + env(safe-area-inset-top)); padding: 8px 14px; text-align: center; }
+.pwa-off[hidden] { display: none; }
+.pwa-pasang { top: calc(56px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.pwa-pasang span { flex: 1; }
+.pwa-pasang button { border: 0; border-radius: 99px; padding: 8px 14px; background: transparent; color: #fff; font: inherit; }
+.pwa-pasang button.ya { background: #ec4899; font-weight: 700; }
