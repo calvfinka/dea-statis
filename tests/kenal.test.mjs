@@ -72,3 +72,10 @@ test("kata sehari-hari (lanjut, oke, halo) bukan nama; nama lama yang salah ikut
   assert.equal(K.name(), "");
   assert.equal(K.baca("lanjut").nama, undefined);
 });
+
+test("sapaan: hanya nama depan; kalau tidak pasti, kosong", () => {
+  const { K } = muat();
+  const kasus = { kalfinsetiawan1606: "Kalfin", "Kalfin Setiawan": "Kalfin", "kalfin_setiawan": "Kalfin", "M. Rizki": "Rizki", budi99: "Budi", "Siti Nur": "Siti", putra: "Putra", "dimas.com": "", "a@b.com": "", xkqzt123: "", qwertyuiopasd: "", user123: "", "12345": "" };
+  for (const [masuk, keluar] of Object.entries(kasus)) assert.equal(K.depan(masuk), keluar, masuk);
+  assert.equal(muat({ nickname: "kalfinsetiawan1606" }).K.sapaan(), "Kalfin");
+});

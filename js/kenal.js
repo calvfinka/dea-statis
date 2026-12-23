@@ -22,6 +22,34 @@
   }
   K.clean = clean;
 
+  /* Nama depan untuk sapaan: "kalfinsetiawan1606" -> "Kalfin". Kalau tidak bisa dipastikan, "". */
+  var BELAKANG = ("setiawan setyawan kurniawan kurniawati saputra saputri syahputra putra putri pratama pratiwi prasetyo prasetya " +
+    "wijaya kusuma santoso susanto nugroho hidayat hidayatullah ramadhan ramadhani firmansyah gunawan hermawan wahyudi maulana permana " +
+    "anggraini lestari rahayu purnama hartono siregar nasution simanjuntak sitorus wibowo suryadi suryana sanjaya sutomo utomo utami " +
+    "handoko irawan iskandar fauzi akbar").split(" ").sort(function (a, b) { return b.length - a.length; });
+  var BUKAN_ORANG = /^(admin|akun|user|guest|tamu|official|test|tester)$/i;
+  K.depan = function (s) {
+    if (typeof s !== "string" || /@|https?:|www\.|\.(com|id|net|org)\b/i.test(s)) return "";
+    var bagian = s.normalize("NFKC").split(/[\s._-]+/).map(function (w) { return w.replace(/^\d+|\d+$/g, ""); }).filter(Boolean);
+    while (bagian.length > 1 && bagian[0].length < 2) bagian.shift(); /* lewati inisial: "M. Rizki" */
+    var w = bagian[0] || "";
+    if (!/^[\p{L}']{2,}$/u.test(w)) return "";
+    var kecil = w.toLowerCase();
+    for (var i = 0; i < BELAKANG.length; i++) {
+      var n = kecil.length - BELAKANG[i].length;
+      if (n >= 3 && kecil.slice(n) === BELAKANG[i]) { w = w.slice(0, n); break; }
+    }
+    /* kata panjang yang tidak bisa dipisah (mis. dua nama menempel) dianggap tidak pasti */
+    if ((bagian.length === 1 && w.length > 9) || w.length > 14 || !/[aeiouy]/i.test(w) || BUKAN_ORANG.test(w) || !clean(w)) return "";
+    if (w === w.toLowerCase() || w === w.toUpperCase()) w = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    return w;
+  };
+  K.sapaan = function () {
+    var A = window.DeaAuth;
+    var m = (A && A.user && A.user.user_metadata) || {};
+    return K.depan(m.nickname) || K.depan(m.full_name) || K.depan(m.name) || K.depan(K.tamu());
+  };
+
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
