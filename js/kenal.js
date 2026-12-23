@@ -7,7 +7,7 @@
   var K = (window.DeaKenal = {});
 
   var BUKAN_NAMA = {};
-  ["aja","bali","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"].forEach(function (w) { BUKAN_NAMA[w] = 1; });
+  ["aja","ayang","ayank","bali","beb","bebi","beby","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","sayang","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"].forEach(function (w) { BUKAN_NAMA[w] = 1; });
 
   function clean(s) {
     if (typeof s !== "string") return "";

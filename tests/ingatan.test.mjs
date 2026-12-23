@@ -62,3 +62,29 @@ test('mode aman tidak tersimpan karena godaan', async () => {
   assert.doesNotMatch(out, /MODE AMAN/);
   assert.ok(!calls.some((c) => String(c.body).includes('mode_aman')));
 });
+
+test('sayang/beb tidak jadi nama atau ingatan', async () => {
+  for (const t of ['panggil aku sayang ya', 'namaku beb', 'aku suka dipanggil sayang', 'aku suka kamu panggil aku beb']) assert.deepEqual(up(t).set, {}, t);
+  assert.equal(up('aku suka lagu Sayang Sayang').set.lagu, 'Sayang Sayang');
+  const { cleanNama } = await import('../worker/persona.js');
+  for (const n of ['sayang', 'Beb', 'ayang']) assert.equal(cleanNama(n), '', n);
+});
+test('kota hanya dari cerita diri sendiri', () => {
+  for (const t of ['aku tinggal di Bandung', 'gue asli bandung', 'aku dari Bandung nih', 'domisiliku di Bandung']) assert.equal(up(t).set.kota, 'Bandung', t);
+  for (const t of ['konser di Bandung kapan?', 'temanku tinggal di Bandung', 'kalau aku tinggal di Bandung enak kali', 'aku dari Bandung ke Jakarta', 'aku dari tadi nunggu']) assert.equal(up(t).set.kota, undefined, t);
+});
+test('matikan ingatan jujur bila database menolak', async () => {
+  const real = globalThis.fetch; globalThis.fetch = async () => new Response('', { status: 400 });
+  const out = await memoryLayer({ env: {}, request: new Request('https://x', { headers: { Authorization: 'Bearer ' + 'a'.repeat(30) } }), ident: { kind: 'user', id: 'u:abc' }, history: [{ role: 'user', content: 'matikan ingatan' }], memP: Promise.resolve({}), today: D });
+  globalThis.fetch = real;
+  assert.match(out, /gagal dimatikan/);
+});
+test('jenis ingatan di kode sama dengan di database', async () => {
+  const { KEYS } = await import('../worker/memory.js');
+  const sql = (await import('node:fs')).readFileSync(new URL('../supabase/memory.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.split('memory_key in')[1].matchAll(/'(\w+)'/g)].map((m) => m[1]).sort(), [...KEYS].sort());
+});
+test('slash command lama tidak menyimpan atau membaca tanya-jawab', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../functions/interactions.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /dea_memory|SUPABASE/);
+});

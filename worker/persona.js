@@ -158,7 +158,7 @@ export function ngobrolPersona(pesanTerakhir, n) {
 /* ---------- Mengenali lawan bicara: hanya NAMA PANGGILAN ---------- */
 /* Bersihkan nama panggilan. Mengembalikan '' bila tidak layak (kosong, email, nomor, tautan, terlalu panjang).
    Logika yang sama ada di js/kenal.js (dijaga tests/kenal.test.mjs). */
-const BUKAN_NAMA = new Set(["aja","bali","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"]);
+const BUKAN_NAMA = new Set(["aja","ayang","ayank","bali","beb","bebi","beby","bantu","belum","coba","deh","dong","enggak","ga","gak","gunung","hai","halo","hello","hey","hi","itinerary","iya","kasih","kok","lagi","lanjut","lanjutkan","lombok","makasih","nanti","ngga","nggak","nih","ok","okay","oke","okee","p","pantai","rinjani","saja","sayang","siap","sih","sip","sudah","terima","tes","test","thanks","thx","tidak","tolong","trip","udah","wisata","ya","yaa","yap","yoi"]);
 
 export function cleanNama(s) {
   if (typeof s !== 'string') return '';

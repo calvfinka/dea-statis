@@ -1,12 +1,13 @@
 // functions/interactions.js — DEA AI (Discord slash command /dea)
-// Env: GEMINI_API_KEY, DISCORD_PUBLIC_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (atau SUPABASE_ANON_KEY)
+// Env: GEMINI_API_KEY, DISCORD_PUBLIC_KEY
+// Sengaja tanpa ingatan: balasan tampil di channel umum, jadi tanya-jawab tidak disimpan dan riwayat lama tidak dibaca.
 // Opsional: GEMINI_MODEL (paksa 1 model)
 
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 
 const PERSONA =
   'Kamu adalah Dea, AI assistant komunitas GoWithDME. Gaya: friendly, gaul, bahasa Indonesia santai, ' +
-  'jangan kaku. Jawab maksimal 3 kalimat. Pakai riwayat chat kalau relevan supaya nyambung.';
+  'jangan kaku. Jawab maksimal 3 kalimat.';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
@@ -39,52 +40,9 @@ async function verifyDiscord(request, rawBody, publicKey) {
   }
 }
 
-// ---------- Supabase (tidak boleh bikin bot mati) ----------
-function sbConfig(env) {
-  const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY;
-  if (!env.SUPABASE_URL || !key) return null;
-  return {
-    base: env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/dea_memory',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-  };
-}
-
-async function loadMemory(env, userId) {
-  try {
-    const sb = sbConfig(env);
-    if (!sb || !userId) return [];
-    const url = `${sb.base}?user_id=eq.${encodeURIComponent(userId)}&select=question,answer&order=created_at.desc&limit=5`;
-    const r = await fetch(url, { headers: sb.headers, signal: AbortSignal.timeout(4000) });
-    if (!r.ok) return [];
-    const rows = await r.json();
-    return Array.isArray(rows) ? rows.reverse() : []; // urut lama -> baru
-  } catch (_) {
-    return [];
-  }
-}
-
-async function saveMemory(env, row) {
-  try {
-    const sb = sbConfig(env);
-    if (!sb) return;
-    await fetch(sb.base, {
-      method: 'POST',
-      headers: { ...sb.headers, Prefer: 'return=minimal' },
-      body: JSON.stringify(row),
-      signal: AbortSignal.timeout(4000),
-    });
-  } catch (_) { /* abaikan */ }
-}
-
 // ---------- Gemini ----------
-async function askGemini(env, history, question) {
+async function askGemini(env, question) {
   const contents = [];
-  for (const h of history) {
-    if (h.question && h.answer) {
-      contents.push({ role: 'user', parts: [{ text: h.question }] });
-      contents.push({ role: 'model', parts: [{ text: h.answer }] });
-    }
-  }
   contents.push({ role: 'user', parts: [{ text: question }] });
 
   const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : MODELS;
@@ -148,18 +106,13 @@ export async function onRequestPost(context) {
     const question = String(body.data?.options?.[0]?.value || 'halo').slice(0, 1500);
     const appId = body.application_id || env.DISCORD_APPLICATION_ID;
     const token = body.token;
-    const user = body.member?.user || body.user || {};
-    const userId = user.id || 'unknown';
-    const username = user.global_name || user.username || 'unknown';
-
     context.waitUntil((async () => {
       let answer;
       try {
-        const history = await loadMemory(env, userId);
-        answer = await askGemini(env, history, question);
-        await saveMemory(env, { user_id: userId, username, question, answer });
+        answer = await askGemini(env, question);
       } catch (e) {
-        answer = ('Gemini error:\n' + (e?.message || String(e))).slice(0, 1900);
+        console.error('DISCORD_GEMINI_FAIL ' + String(e?.message).slice(0, 200));
+        answer = 'Dea lagi gangguan nih, coba lagi sebentar ya.';
       }
       try {
         await patchDiscord(appId, token, answer);

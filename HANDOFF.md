@@ -152,3 +152,6 @@ Temuan dari tangkapan layar produksi: pesan ~330 huruf memicu jalur Thinking (pr
 | Cek deploy | `BUILD` = `dea-2026-12-09-fit`; `GET https://dme-ai.calvfinka.workers.dev/health` harus menampilkan itu, kalau masih `internet-v3` berarti Worker belum ter-deploy |
 Uji: `node --test tests/prompt-fit.test.mjs` (292 tes unit lulus). BELUM di-deploy/diuji di produksi.
 Pasang: `git pull ; unzip -o dea-tahap-e.zip ; git add -A ; git commit -m "tahap E" ; git pull --rebase ; git push`.
+
+## Ingatan nomor 2 (23 Des 2026)
+Constraint `user_memory` sudah diperlebar di Supabase (16 jenis, termasuk `kota`). Kode: sayang/beb tidak disimpan, kota hanya dari cerita pengguna, "matikan/nyalakan ingatan" jujur bila gagal, `functions/interactions.js` tidak lagi menyimpan/membaca `dea_memory`. 353 tes lulus; BELUM di-deploy. 3 baris lama `dea_memory` belum dihapus (menunggu Pemilik).
