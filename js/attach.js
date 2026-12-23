@@ -221,7 +221,9 @@
   PILIHAN.forEach(function (p) {
     var input = document.createElement("input");
     input.type = "file"; input.hidden = true; input.id = p[1]; input.accept = p[2];
-    if (p[1] === "att-kamera") input.setAttribute("capture", "environment"); else input.multiple = true;
+    // APK: createIntent bisa hanya memakai jenis pertama (PDF); tanpa accept semua file bisa dipilih, yang tidak didukung ditolak convert()
+    if (p[1] === "att-input" && /DeaApp\//.test((window.navigator && navigator.userAgent) || "")) input.accept = "";
+    if (p[1] === "att-kamera") input.setAttribute("capture", "environment"); else input.multiple = !/DeaApp\//.test((window.navigator && navigator.userAgent) || ""); // APK lama hanya membaca pilihan tunggal (MainActivity: parseResult)
     input.addEventListener("change", function () {
       var files = Array.prototype.slice.call(input.files || []); input.value = "";
       addFiles(files);
