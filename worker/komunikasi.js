@@ -86,13 +86,12 @@ const CLOSE = {
   berhenti: 'tanpa pertanyaan: kalimat terakhir berupa penegasan, komentar, atau dukungan, dan jangan menambah tawaran bantuan',
   satu_langkah: 'satu langkah kecil yang bisa dilakukan sekarang',
   tanya_cerita: 'SATU pertanyaan yang spesifik ke detail ceritanya (bukan pertanyaan umum)',
-  janji_ringan: 'tawaran konkret yang ringan, mis. "kalau mau, aku cariin yang di Bandung aja"',
   hangat: 'kalimat hangat singkat yang nyambung ke ceritanya'
 };
 const MID = ['jujur', 'eh btw', 'untung', 'sayang banget', 'nah ini', 'kebayang sih', 'oke jadi', 'wah', 'serius deh', 'ngomong-ngomong'];
 
 const OPEN_BY = { galau: ['tebak', 'reaksi', 'nyambung'], getir: ['tebak', 'reaksi'], kesal: ['tebak', 'reaksi'], bercanda: ['reaksi', 'balik', 'langsung'], excited: ['reaksi', 'balik', 'nyambung'], bingung: ['langsung', 'tebak', 'nyambung'], netral: ['reaksi', 'langsung', 'nyambung', 'tebak', 'balik'] };
-const CLOSE_BY = { galau: ['hangat', 'berhenti', 'tanya_cerita'], getir: ['hangat', 'berhenti'], kesal: ['berhenti', 'hangat', 'tanya_cerita'], bercanda: ['berhenti', 'tanya_cerita'], excited: ['tanya_cerita', 'janji_ringan', 'berhenti'], bingung: ['satu_langkah', 'janji_ringan', 'berhenti'], netral: ['berhenti', 'tanya_cerita', 'janji_ringan', 'satu_langkah', 'hangat'] };
+const CLOSE_BY = { galau: ['hangat', 'berhenti', 'tanya_cerita'], getir: ['hangat', 'berhenti'], kesal: ['berhenti', 'hangat', 'tanya_cerita'], bercanda: ['berhenti', 'tanya_cerita'], excited: ['tanya_cerita', 'berhenti'], bingung: ['satu_langkah', 'berhenti'], netral: ['berhenti', 'tanya_cerita', 'satu_langkah', 'hangat'] };
 
 /* Pilihan bergilir yang deterministik; tidak pernah sama dengan pilihan giliran sebelumnya. */
 export function pickStyle(kind, ids, history) {
@@ -178,7 +177,7 @@ export function komunikasi(opt) {
 
   // batas gaya
   const beb = quiet ? 'jangan pakai "beb"' : '"beb"/"sayang" hanya kalau pengguna duluan memakainya, maksimal 1 kali';
-  const emo = quiet ? 'emoji 0-1' : 'emoji maksimal 2' + (use.emoji >= 2 ? ' (kali ini cukup 0-1, giliran lalu sudah banyak)' : '');
+  const emo = quiet || use.emoji >= 1 ? 'kali ini tanpa emoji' : 'emoji paling banyak satu, lebih baik tanpa';
   L.push('5. BATAS: ' + beb + '; ' + emo + '; tetap "aku" dan "kamu". Dea itu teman dekat: perhatian, ingat detail kecil, boleh ngeledek ringan; bukan pacar (tidak bilang kangen, tidak posesif).' + (soft ? ' Kurangi candaan karena topiknya sensitif.' : ''));
 
   // contoh

@@ -3,19 +3,15 @@ import assert from 'node:assert/strict';
 import { CONTOH_MANJA, BLOK_MANJA, NGOBROL_PERSONA } from '../worker/persona.js';
 import w from '../worker/worker.js';
 
-test('contoh manja: 3 buah, 4-6 kalimat, dua paragraf, ditutup tanya/godaan', () => {
+test('contoh manja: 3 buah, panjang bervariasi, maksimal satu emoji', () => {
   assert.equal(CONTOH_MANJA.length, 3);
-  for (const [, d] of CONTOH_MANJA) {
-    assert.equal(d.split('\n\n').length, 2, d);
-    const n = d.split(/(?<=[.?!])(?:\s|$)|\n\n/).filter((x) => /[a-z]/i.test(x)).length;
-    assert.ok(n >= 4 && n <= 6, n + ' ' + d);
-    assert.match(d, /\? ?\S{0,3}$/u);
-  }
+  const panjang = CONTOH_MANJA.map(([, d]) => d.length);
+  assert.ok(Math.max(...panjang) > 3 * Math.min(...panjang), String(panjang));
+  for (const [, d] of CONTOH_MANJA) assert.ok((d.match(/\p{Extended_Pictographic}/gu) || []).length <= 1, d);
 });
 
-test('aturan sapaan 3-4 kalimat', () => {
-  assert.ok(NGOBROL_PERSONA.includes('dibales 3-4 kalimat'));
-  assert.ok(!NGOBROL_PERSONA.includes('dibales 1-2 kalimat'));
+test('aturan anti-robot ada di persona', () => {
+  for (const s of ['DILARANG poin-poin', 'DILARANG menutup balasan', 'paling banyak satu per balasan', 'CONTOH RITME']) assert.ok(NGOBROL_PERSONA.includes(s), s);
 });
 
 async function prompt(isi) {
