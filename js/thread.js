@@ -98,7 +98,12 @@
   /* ---- format ringan: **tebal** dan [1] jadi elemen (tanpa innerHTML) ---- */
   function rich(b) {
     if (b.children.length || (b.closest && b.closest(".msg.live"))) return; // bubble yang sedang mengalir sudah diformat app.js
+    if (b.dataset.cut) return;
     var t = b.textContent; b.dataset.raw = t;
+    if (sourcesOf(b).some(function (s) { return /^https?:\/\//i.test(s.u); })) {
+      var short = t.replace(/\n+_?Sumber: internet \([^\n]*$/, "");
+      if (short !== t) { t = short; b.textContent = t; b.dataset.cut = "1"; }
+    }
     if (BLOK.test(t)) { blocks(b, t); return; }
     var parts = t.split(/(\*\*[^*\n]+\*\*|\[\d{1,2}\])/g);
     if (parts.length === 1) return;
@@ -117,27 +122,36 @@
   function sourcesOf(b) {
     try { return JSON.parse((b && b.dataset.src) || "[]"); } catch (e) { return []; }
   }
-  function sourceCards(list) {
-    var box = document.createElement("div"); box.className = "t-cards";
-    list.forEach(function (s, i) {
-      if (!/^https?:\/\//i.test(s.u)) return;
-      var a = document.createElement("a"); a.className = "t-card"; a.href = s.u; a.target = "_blank"; a.rel = "noopener noreferrer";
-      var title = document.createElement("span"); title.textContent = s.t || s.u;
-      var site = document.createElement("small");
-      var host = s.u; try { host = new URL(s.u).hostname.replace(/^www\./, ""); } catch (e) {}
-      site.textContent = (i + 1) + " · " + host;
-      a.appendChild(title); a.appendChild(site); box.appendChild(a);
-    });
-    return box;
-  }
-  function paintSources(bar, list) {
-    var key = JSON.stringify(list), old = bar.querySelector(".t-cards");
+  function el3(tag, cls, text) { var e = el2(tag, cls); if (text != null) e.textContent = text; return e; }
+  function paintSources(ans, list) {
+    var old = ans.querySelector(".d-src");
+    var valid = list.map(function (s, i) { return { s: s, n: i + 1 }; }).filter(function (x) { return /^https?:\/\//i.test(x.s.u); });
+    var en = window.DeaI18n && window.DeaI18n.lang === "en";
+    var key = JSON.stringify(list) + (en ? "en" : "id");
     if (old && old.dataset.key === key) return;
     if (old) old.remove();
-    if (!list.length) return;
-    var box = sourceCards(list); box.dataset.key = key; bar.appendChild(box);
+    if (!valid.length) return;
+    var box = el2("div", "d-src"); box.dataset.key = key;
+    var btn = el2("button", "d-src-btn"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
+    var dots = el2("span", "d-src-dots"), rows = el2("ol", "d-src-list"); rows.hidden = true;
+    valid.forEach(function (x, k) {
+      var host = x.s.u; try { host = new URL(x.s.u).hostname.replace(/^www\./, ""); } catch (e) {}
+      if (k < 3) dots.appendChild(el3("i", "", host.charAt(0).toUpperCase()));
+      var li = document.createElement("li"), a = el2("a");
+      a.href = x.s.u; a.target = "_blank"; a.rel = "noopener noreferrer"; li.dataset.n = x.n;
+      var txt = el2("span", "d-src-txt");
+      txt.appendChild(el3("span", "d-src-t", x.s.t || host)); txt.appendChild(el3("small", "", host));
+      a.appendChild(el3("b", "", x.n)); a.appendChild(txt); li.appendChild(a); rows.appendChild(li);
+    });
+    dots.setAttribute("aria-hidden", "true");
+    btn.appendChild(dots);
+    btn.appendChild(el3("span", "", valid.length + (en ? (valid.length === 1 ? " source" : " sources") : " sumber")));
+    btn.insertAdjacentHTML("beforeend", ICON("right"));
+    btn.addEventListener("click", function () { rows.hidden = !rows.hidden; btn.setAttribute("aria-expanded", String(!rows.hidden)); });
+    box.appendChild(btn); box.appendChild(rows);
+    box.appendChild(el3("p", "d-src-note", en ? "Info may change, check official sources." : "Info bisa berubah, cek sumber resmi ya."));
+    ans.appendChild(box);
   }
-
   /* ---- slide: disusun di perangkat dari isi jawaban (tanpa panggilan AI) ---- */
   function slidesFrom(answer, title, sources) {
     var slides = [{ h: title || "Jawaban Dea", items: [], cover: true }], cur = null;
@@ -209,16 +223,7 @@
     return m;
   }
 
-  /* ---- potongan thread: tombol sumber ringkas + aksi di bawah jawaban ---- */
-  function buildSources() {
-    var d = document.createElement("div"); d.className = "t-tabs";
-    d.innerHTML = '<button type="button" class="t-src" aria-expanded="false"><span></span>' + ICON("right") + '</button>';
-    var src = d.querySelector(".t-src");
-    src.addEventListener("click", function () {
-      var open = d.classList.toggle("open"); src.setAttribute("aria-expanded", String(open));
-    });
-    return d;
-  }
+  /* ---- potongan thread: aksi di bawah jawaban ---- */
   /* ---- tab Image / Video: diambil dari Worker saat tab dibuka, disimpan di memori ---- */
   var mediaCache = {};
   function loadMedia(type, q) {
@@ -262,7 +267,7 @@
     }).catch(function (e) { box.textContent = e.message || T("Gagal memuat. Ketuk tab lagi untuk mencoba."); });
   }
   function context(actions) {
-    var ans = actions.previousElementSibling, bar = ans && ans.previousElementSibling, q = bar && bar.previousElementSibling;
+    var ans = actions.previousElementSibling, q = ans && ans.previousElementSibling;
     return {
       a: rawOf(ans && ans.querySelector(".bubble")),
       q: q && q.querySelector(".bubble") ? q.querySelector(".bubble").textContent : ""
@@ -372,21 +377,9 @@
         }
       });
       inner.querySelectorAll(".msg.user").forEach(function (u) {
-        var bar = u.nextElementSibling;
-        if (!bar || !bar.classList.contains("t-tabs")) { bar = buildSources(); u.after(bar); }
-        var ans = bar.nextElementSibling;
+        var ans = u.nextElementSibling;
         var isAns = ans && ans.classList.contains("msg") && !ans.classList.contains("user");
-        var n = 0;
-        var list = isAns ? sourcesOf(ans.querySelector(".bubble")) : [];
-        paintSources(bar, list);
-        if (isAns) {
-          var seen = {};
-          rawOf(ans.querySelector(".bubble")).replace(/\[(\d{1,2})\]/g, function (_, k) { seen[k] = 1; return ""; });
-          n = Object.keys(seen).length;
-        }
-        if (list.length) n = list.length;
-        bar.hidden = !list.length;
-        bar.querySelector(".t-src span").textContent = n + (window.DeaI18n && window.DeaI18n.lang === "en" ? (n === 1 ? " source" : " sources") : " sumber");
+        if (isAns && !ans.classList.contains("live")) paintSources(ans, sourcesOf(ans.querySelector(".bubble")));
         if (isAns && !ans.classList.contains("live")) {
           var nx = ans.nextElementSibling;
           if (!nx || !nx.classList.contains("t-actions")) { nx = buildActions(); ans.after(nx); }
@@ -416,6 +409,13 @@
   function toggleActions(e) {
     var b = e.target.closest && e.target.closest(".msg:not(.user) .bubble");
     if (!b || e.target.closest("a, button")) return false;
+    var cite = e.target.closest("sup.cite"), box = cite && b.closest(".msg").querySelector(".d-src");
+    if (box) {
+      var btn = box.querySelector(".d-src-btn"), li = box.querySelector('li[data-n="' + cite.textContent + '"]');
+      if (btn.getAttribute("aria-expanded") !== "true") btn.click();
+      if (li) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return false;
+    }
     var bar = b.closest(".msg").nextElementSibling;
     if (!bar || !bar.classList.contains("t-actions")) return false;
     if (e.type === "click" && String(window.getSelection && window.getSelection())) return false; // sedang memilih teks
