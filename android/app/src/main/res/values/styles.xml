@@ -1,0 +1,5 @@
+<resources><style name="Dea" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+  <item name="android:statusBarColor">#f0eee9</item><item name="android:navigationBarColor">#f0eee9</item>
+  <item name="android:windowBackground">@android:color/white</item>
+  <item name="android:windowLightStatusBar">true</item>
+</style></resources>
