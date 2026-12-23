@@ -243,36 +243,6 @@ button, a, .hist { touch-action: manipulation; }
 .d-src-list small { color: var(--cl-mute); font-size: 11.5px; }
 .d-src-note { margin: 6px 2px 0; color: var(--cl-mute); font-size: 11.5px; }
 
-/* panel akun: inisial nama dan baris menu */
-.login-card:has(#login-akun:not([hidden])) .voice-top[data-initial]::before { content: attr(data-initial); display: grid; place-items: center; background: linear-gradient(135deg, var(--pink), var(--pink-ink)); color: #fff; font: 600 20px var(--sans); }
-.akun-menu { border: 1px solid var(--cl-line); border-radius: 16px; background: var(--cl-card); overflow: hidden; }
-.akun-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px; border: 0; background: transparent; color: var(--cl-ink); font: 500 14.5px var(--sans); text-align: left; cursor: pointer; }
-.akun-row + .akun-row { border-top: 1px solid var(--cl-line); }
-.akun-row:active { background: var(--cl-soft); }
-.akun-row .lu { width: 18px; height: 18px; flex: none; }
-.akun-row span { flex: 1; }
-.akun-row small { color: var(--cl-mute); font-size: 13px; }
-#login-akun #ingat-open { justify-content: flex-start; text-align: left; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--cl-line); background: var(--cl-card); font: 500 14.5px var(--sans); }
-.akun-more { color: var(--cl-mute); font-size: 12.5px; line-height: 1.55; }
-.akun-more summary { display: inline-block; padding: 8px 0 2px; color: var(--cl-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.akun-more p { margin: 6px 0 0; }
-.akun-hapus { order: 1; border: 1px solid var(--cl-line); border-radius: 16px; background: var(--cl-card); overflow: hidden; flex: none; }
-.akun-hapus .akun-row { color: var(--pink-ink); }
-.akun-hapus .akun-row[hidden], .akun-tanya[hidden] { display: none; }
-.akun-tanya { padding: 14px; font-size: 13px; line-height: 1.55; }
-.akun-tanya p { margin: 0 0 12px; }
-.akun-aksi { display: flex; justify-content: flex-end; gap: 8px; }
-.akun-aksi button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--cl-line); background: transparent; color: var(--cl-ink); font: 600 14px var(--sans); cursor: pointer; }
-.akun-aksi .akun-ya { border-color: #dc2626; background: #dc2626; color: #fff; }
-.akun-status { margin: 0; padding: 0 14px 12px; color: var(--cl-mute); font-size: 12.5px; }
-.akun-status:empty { display: none; }
-.akun-pilihan { border-top: 1px solid var(--cl-line); }
-.akun-pilihan[hidden] { display: none; }
-.akun-menu .akun-pilihan + .akun-row { border-top: 1px solid var(--cl-line); }
-.akun-row.akun-opsi { justify-content: space-between; padding-left: 44px; }
-.akun-row.akun-opsi[aria-pressed="true"] { font-weight: 700; }
-.akun-row.akun-opsi[aria-pressed="true"]::after { content: "✓"; color: var(--pink-ink); }
-
 /* panel riwayat ala Claude */
 .rw .history::before { content: attr(data-label); display: block; margin: 4px 12px 8px; color: var(--cl-mute); font: 500 13px var(--hf); }
 .rw .history:not(:has(.hist))::before { display: none; }
@@ -302,3 +272,47 @@ button, a, .hist { touch-action: manipulation; }
 #studio .rail .r-new { display: none; }
 #studio .rail.rw .r-new { display: none !important; }
 .rw.rw-memilih .hd-top { display: none; }
+
+/* halaman Pengaturan */
+.st { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; background: var(--cl-bg); color: var(--cl-ink); font-family: var(--sans); }
+.st[hidden], .st [hidden] { display: none !important; }
+body.st-buka #chatlogBar { display: none; }
+.st-isi { max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
+.st-x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--cl-card); color: var(--cl-ink); cursor: pointer; }
+.st h2 { margin: 0 4px; font: 700 30px/1.2 var(--sans); }
+.st h3 { margin: 0 6px 8px; color: var(--cl-mute); font: 600 13px var(--sans); }
+.st-kartu { flex: none; border-radius: 20px; background: var(--cl-card); overflow: hidden; }
+.st-kartu > * + * { border-top: 2px solid var(--cl-bg); }
+.st-profil { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.st-profil > * + * { border-top: 0; }
+.st-profil div { display: flex; flex-direction: column; min-width: 0; }
+.st-profil strong { font-size: 17px; }
+.st-profil small { color: var(--cl-mute); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+.st-av { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, var(--pink), var(--pink-ink)); color: #fff; font-size: 20px; }
+.st .st-row, .st #ingat-open { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 0; background: transparent; color: var(--cl-ink); font: 500 15px var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.st .st-row:active, .st #ingat-open:active { background: var(--cl-soft); }
+.st .lu { width: 20px; height: 20px; flex: none; }
+.st-row span { flex: 1; }
+.st-row small { color: var(--cl-mute); font-size: 13.5px; }
+.st .st-bahaya { color: #dc2626; }
+html.dark .st .st-bahaya { color: #f87171; }
+.st-pilihan > * { border-top: 2px solid var(--cl-bg); }
+.st .st-opsi { justify-content: space-between; padding-left: 50px; }
+.st .st-opsi[aria-pressed="true"]::after { content: "✓"; color: var(--pink-ink); font-weight: 700; }
+.st #ingat-body { padding: 0 16px 14px; }
+.st .chatlog-set { margin: 0; padding: 14px 16px; border-top: 0; }
+.st .chatlog-row input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--cl-mute) 38%, transparent); cursor: pointer; }
+.st .chatlog-row input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.st .chatlog-row input:checked { background: var(--mint); }
+.st .chatlog-row input:checked::after { transform: translateX(18px); }
+.st .chatlog-set .fine { margin: 10px 0 0; color: var(--cl-mute); font-size: 12.5px; }
+.st-more { color: var(--cl-mute); font-size: 12.5px; line-height: 1.55; }
+.st-more summary { display: inline-block; padding: 8px 0 2px; color: var(--cl-ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.st-more p { margin: 6px 0 0; }
+.st-tanya { padding: 14px 16px; font-size: 13px; line-height: 1.55; }
+.st-tanya p { margin: 0 0 12px; }
+.st-aksi { display: flex; justify-content: flex-end; gap: 8px; }
+.st-aksi button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--cl-line); background: transparent; color: var(--cl-ink); font: 600 14px var(--sans); cursor: pointer; }
+.st-aksi .st-ya { border-color: #dc2626; background: #dc2626; color: #fff; }
+.st-status { margin: 0; padding: 0 16px 12px; color: var(--cl-mute); font-size: 12.5px; }
+.st-status:empty { display: none; }

@@ -35,7 +35,7 @@
     list.before(bar, tanya);
 
     var bawah = el("div", "rw-bawah");
-    var akun = btn("rw-ico", "", "user", L("Akun", "Account"));
+    var akun = btn("rw-ico", "", "gear", L("Pengaturan", "Settings"));
     var baru = btn("rw-baru", L("Obrolan baru", "New chat"), "pen");
     bawah.appendChild(akun); bawah.appendChild(baru); list.after(bawah);
 
@@ -96,7 +96,7 @@
     }, true);
 
     function tutupLaci() { var x = panel.querySelector("#h-close-hist, #close-rail"); if (x) x.click(); }
-    akun.addEventListener("click", function () { tutupLaci(); var a = document.querySelector("[data-auth]"); if (a) a.click(); });
+    akun.addEventListener("click", function () { tutupLaci(); if (window.DeaSetel) window.DeaSetel.buka(); });
     baru.addEventListener("click", function () { tutupLaci(); var n = document.getElementById("new-chat"); if (n) n.click(); });
 
     new MutationObserver(paint).observe(list, { childList: true });
