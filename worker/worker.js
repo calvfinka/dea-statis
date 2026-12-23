@@ -18,6 +18,7 @@ import { compactHistory, ringkasNote } from './ringkas.js';
 import { pahamLayer } from './paham.js';
 import { hitungNote } from './hitung.js';
 import { waktuNote } from './waktu.js';
+import { situasiNote } from './situasi.js';
 const KB_ALL = KB.concat(KB2);
 import { plan } from './mind.js';
 import { tolakBaku, gantiTolak, bersihkanRiwayat, saringAliran, CATATAN_TOLAK } from './tolak.js';
@@ -102,7 +103,7 @@ const EMPATHY_LAYER = [
 const CUT_MARK = '\n\n<!--cut-->'; // penanda untuk layar: jawaban terputus di tengah dan tidak bisa dilanjutkan server (dibuang klien, diganti catatan)
 const CONTINUE_NOTE = '(Sistem: jawabanmu barusan terputus di tengah kalimat. Lanjutkan LANGSUNG dari kata terakhir, jangan mengulang, jangan membuka dengan sapaan atau permintaan maaf, dan jangan menyebut bahwa kamu terputus.)';
 const THINK_LINE = '_Dea lagi mikir..._\n\n';
-const BUILD = 'dea-2026-12-23-waktu';
+const BUILD = 'dea-2026-12-23-situasi';
 const NETFAIL_MARK = '<!--netfail-->'; // penanda untuk layar: pencarian internet GAGAL (dibuang klien)
 const NET_DOWN_TEXT = 'Pencarian internet lagi nggak bisa dijalankan dari server aku, jadi aku belum bisa cek info live (kurs, harga, berita) sekarang. Bukan karena infonya nggak ada ya. Coba lagi sebentar lagi, atau cek langsung di Google / situs resmi.';
 const NET_MARK = '<!--net-->\n'; // penanda untuk layar: pencarian internet BENAR-BENAR sedang berjalan (dibuang klien, tidak tampil)
@@ -1232,6 +1233,7 @@ const deaCore = {
     if (items.length) system += '\n\n' + ATTACH_NOTE + '\n\n' + ATTACH_PLUS;
     let pz = { text: '', deep: false };
     if (isNgobrol && !mind.crisis) { pz = pahamLayer({ history, hasAtt: items.length > 0, hasMedia: hasImg || hasPdf || hasAudio }); if (pz.text) { system += '\n\n' + pz.text; droppable.push(pz.text); } }
+    if (isNgobrol && !mind.crisis) { const st = situasiNote(history); if (st) { system += '\n\n' + st; droppable.push(st); } } // situasi.js; ikut juga di obrolan santai
     if (!isSearch && hasOldAtt(history)) system += '\n\n' + OLD_ATT_NOTE;
     if (isNgobrol) { const rn = ringkasNote(history); if (rn) system += '\n\n' + rn; }
     if (mode === 'ngobrol' && mind && (mind.serious || mind.lonely || mind.romance || mind.crisis || mind.complex)) system += '\n\n' + EMPATHY_LAYER; // lapis 2: empati hanya bila perlu

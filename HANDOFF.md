@@ -162,3 +162,7 @@ Tes ujung ke ujung `tests/ingatan-e2e.test.mjs` (Worker asli, Supabase dan model
 ## Cerdas harian nomor 1: ngerti waktu (23 Des 2026)
 `worker/waktu.js` (baru): hari, tanggal, jam WIB, bagian hari, hari kerja/akhir pekan, besok/lusa; ditempel di `worker.js` setelah DATE_NOTE (tidak saat krisis, mode search, atau wifi). Pertanyaan sholat/imsak: dilarang mengarang jam. Libur nasional tidak ada datanya. Memori dan mode aman tidak diubah. `BUILD` = `dea-2026-12-23-waktu`. 378 tes lulus; BELUM di-deploy. Berikutnya: 2 (situasi), 3 (nyambung), 4 (nada/emosi).
 Pasang: `git pull ; unzip -o dea-waktu.zip ; git add worker/waktu.js worker/worker.js tests/waktu.test.mjs HANDOFF.md ; git commit -m "ngerti waktu" ; git pull --rebase ; git push`.
+
+## Cerdas harian nomor 2: ngerti situasi (23 Des 2026)
+`worker/situasi.js` (baru): capek, baru pulang, kerjaan padat, dompet tipis, galau, senang, kurang enak badan, di jalan; dibaca dari 4 pesan pengguna terakhir, tidak disimpan. Ikut juga di obrolan santai (sebelumnya petunjuk perasaan `mind.js` hanya terkirim bila krisis/serius/kesepian/kompleks/minor). Tidak saat krisis; bisa dibuang `fitPrompt`. `BUILD` = `dea-2026-12-23-situasi`. 382 tes lulus; BELUM di-deploy. Berikutnya: 3 (nyambung), 4 (nada), 5 (akal sehat), 6 (jujur, blok kode kosong).
+Pasang (memuat nomor 1 + 2): `git pull ; unzip -o dea-situasi.zip ; git add worker/waktu.js worker/situasi.js worker/worker.js tests/waktu.test.mjs tests/situasi.test.mjs HANDOFF.md ; git commit -m "ngerti waktu dan situasi" ; git pull --rebase ; git push`.
