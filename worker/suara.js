@@ -6,7 +6,7 @@ const GEMINI_TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
 export const CHIRP = 'id-ID-Chirp3-HD-Leda';
 const BUCKET = 'dea-suara';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NAMA = /^[0-7]-(gemini\.wav|chirp\.mp3)$/;
+const NAMA = /^[0-7]-(gemini\.(wav|mp3)|chirp\.mp3)$/;
 const MIME = { wav: 'audio/wav', mp3: 'audio/mpeg' };
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 export const bersihkan = (t) => String(t || '').replace(/<!--[\s\S]*?-->/g, '').replace(/[*_`#<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
@@ -19,17 +19,24 @@ async function kirim(url, headers, body) {
 export const gayaSuara = (t) => /sedih|maaf|capek|nangis|berat|pelan-pelan|dokter|bidan|darurat/i.test(t) ? 'soft, calm, gentle'
   : /wkwk|haha|hehe|sayang|\bbeb\b|ihh|😜|😘|😆|🤭/i.test(t) ? 'playful, teasing, cute' : 'casual, warm, cheerful';
 
+/* MP3 jauh lebih kecil daripada WAV (suara dan modelnya sama). Bila API menolak MP3 (400), ulang dengan format bawaan (WAV). */
+const MP3 = { responseFormat: { audio: { mimeType: 'AUDIO_MP3', bitRate: 48000 } } };
+const jenis = (b) => (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 ? 'wav' : 'mp3'); // "RIFF" = WAV
+
 export async function geminiSuara(env, text) {
   if (!env.GEMINI_API_KEY) return null;
   for (const model of new Set([env.GEMINI_TTS_MODEL || GEMINI_TTS[0], GEMINI_TTS[1]])) {
     try {
-      const r = await kirim('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': env.GEMINI_API_KEY }, {
+      const minta = (format) => kirim('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': env.GEMINI_API_KEY }, {
         contents: [{ role: 'user', parts: [{ text, speech_metadata: { style: gayaSuara(text) } }] }],
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } } },
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: env.GEMINI_VOICE || 'Leda' } }, ...format },
       });
+      let r = await minta(MP3);
+      if (r.status === 400) { console.error('TTS_MP3_DITOLAK', model); r = await minta({}); }
       if (!r.ok) { console.error('TTS_FAIL gemini', model, r.status); continue; }
       const j = await r.json();
-      return { mesin: 'gemini', ext: 'wav', bytes: b64(j.candidates[0].content.parts[0].inlineData.data) };
+      const bytes = b64(j.candidates[0].content.parts[0].inlineData.data);
+      return { mesin: 'gemini', ext: jenis(bytes), bytes };
     } catch (e) { console.error('TTS_FAIL gemini', model, e && e.message); }
   }
   return null;
@@ -52,21 +59,25 @@ const sb = (env, path, o = {}) => fetch(String(env.SUPABASE_URL).replace(/\/+$/,
 
 /* Simpanan bersama: suara Gemini yang pernah jadi disimpan permanen, dipakai ulang untuk teks yang sama persis
    (semua pengguna, termasuk tamu) tanpa memanggil Gemini dan tanpa memotong jatah. Nama berkas = hash suara + teks. */
-async function kunciBersama(env, text) {
+async function kunciBersama(env, text, ext) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((env.GEMINI_VOICE || 'Leda') + '\n' + text));
-  return `/storage/v1/object/${BUCKET}/_bersama/${[...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('')}.wav`;
+  return `/storage/v1/object/${BUCKET}/_bersama/${[...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('')}.${ext}`;
 }
+// MP3 dulu, lalu WAV lama yang sudah tersimpan.
 async function ambilBersama(env, text) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
-  try {
-    const r = await sb(env, await kunciBersama(env, text));
-    return r.ok ? r : null;
-  } catch (e) { return null; }
+  for (const ext of ['mp3', 'wav']) {
+    try {
+      const r = await sb(env, await kunciBersama(env, text, ext));
+      if (r.ok) return { body: r.body, ext };
+    } catch (e) { return null; }
+  }
+  return null;
 }
 async function simpanBersama(env, text, audio) {
   if (audio.mesin !== 'gemini' || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return;
   try {
-    const r = await sb(env, await kunciBersama(env, text), { method: 'POST', headers: { 'Content-Type': MIME.wav, 'x-upsert': 'true' }, body: audio.bytes });
+    const r = await sb(env, await kunciBersama(env, text, audio.ext), { method: 'POST', headers: { 'Content-Type': MIME[audio.ext], 'x-upsert': 'true' }, body: audio.bytes });
     if (!r.ok) console.error('SUARA_BERSAMA', r.status);
   } catch (e) { console.error('SUARA_BERSAMA', e && e.message); }
 }
@@ -112,7 +123,7 @@ export async function layaniSuara(request, env, data, origin, { json, cors }) {
   if (!text) return gagal();
   // tersimpan=false: perangkat ikut menyimpan salinannya di IndexedDB.
   const bersama = await ambilBersama(env, text);
-  if (bersama) return audioRes(bersama.body, MIME.wav, 'gemini', false);
+  if (bersama) return audioRes(bersama.body, MIME[bersama.ext], 'gemini', false);
   if (!(env.GEMINI_API_KEY || env.GOOGLE_TTS_API_KEY)) return gagal();
   const used = await charge(env, who, 1);
   if (!used.ok) return json({ code: used.reason, message: denyMessage(used, who.kind) }, 429, origin, quotaHeaders(used));
